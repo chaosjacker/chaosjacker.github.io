@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>chaosjacker | GitHub主页</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+body{
+    background-color:#f4f6fb;
+    background-image:url("torinoaqua_394aa6b23d9042e18c0026784cad3fbf.jpg");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    padding:20px 16px 40px;
+    max-width:1080px;
+    margin:0 auto;
+    color:#2d2a32;
+}
+/* 顶部用户信息卡片 */
+.profile-card{
+    background:rgba(255,255,255,0.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-radius:24px;
+    padding:36px 28px 28px;
+    box-shadow:0 8px 32px rgba(120,100,180,0.08);
+    margin-bottom:18px;
+    text-align:center;
+    border:1px solid rgba(255,255,255,0.6);
+}
+.avatar-wrap{
+    position:relative;
+    display:inline-block;
+}
+.avatar-wrap a{
+    display:block;
+    text-decoration:none;
+}
+.avatar-wrap::before{
+    content:"";
+    position:absolute;
+    inset:-12px;
+    border-radius:50%;
+    background:conic-gradient(from 0deg,#ff8ec8,#b794f6,#63b3ed,#68d391,#f6e05e,#ff8ec8);
+    z-index:-1;
+    filter:blur(16px);
+    opacity:0;
+    transition:opacity 0.35s ease;
+    animation:rotateGlow 8s linear infinite;
+}
+.avatar{
+    width:96px;
+    height:96px;
+    border-radius:50%;
+    border:4px solid #fff;
+    object-fit:cover;
+    background:#fff;
+    cursor:pointer;
+    transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s ease;
+    position:relative;
+    z-index:2;
+    box-shadow:0 4px 16px rgba(0,0,0,0.08);
+}
+.avatar-wrap:hover .avatar{
+    animation:shake 0.55s ease-in-out;
+    box-shadow:0 0 24px rgba(255,140,200,0.7), 0 0 48px rgba(183,148,246,0.45);
+    transform:scale(1.1) rotate(2deg);
+}
+.avatar-wrap:hover::before{
+    opacity:0.85;
+}
+@keyframes shake {
+    0% { transform:scale(1.1) rotate(0deg); }
+    20% { transform:scale(1.1) rotate(-8deg); }
+    40% { transform:scale(1.1) rotate(8deg); }
+    60% { transform:scale(1.1) rotate(-5deg); }
+    80% { transform:scale(1.1) rotate(5deg); }
+    100% { transform:scale(1.1) rotate(0deg); }
+}
+@keyframes rotateGlow {
+    from { transform:rotate(0deg); }
+    to { transform:rotate(360deg); }
+}
+.username{
+    margin-top:18px;
+    font-size:24px;
+    font-weight:700;
+    color:#2d2a32;
+    letter-spacing:0.3px;
+}
+.username a{
+    color:#2d2a32;
+    text-decoration:none;
+    transition:color 0.2s ease;
+}
+.username a:hover{
+    color:#7c5cbf;
+}
+.bio{
+    color:#6b6680;
+    margin:10px 0 18px;
+    font-size:14.5px;
+    line-height:1.5;
+}
+.tag-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+}
+.tag{
+    background:linear-gradient(135deg,#fff5e6,#ffe8c8);
+    color:#6b4c1e;
+    padding:5px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:500;
+    border:1px solid rgba(255,210,140,0.4);
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tag:hover{
+    transform:translateY(-1px);
+    box-shadow:0 4px 12px rgba(255,180,80,0.2);
+}
+.github-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:16px;
+    padding:8px 18px;
+    background:linear-gradient(135deg,#7c5cbf,#9f7aea);
+    color:#fff;
+    border-radius:999px;
+    font-size:13.5px;
+    font-weight:600;
+    text-decoration:none;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow:0 4px 14px rgba(124,92,191,0.3);
+}
+.github-link:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 20px rgba(124,92,191,0.4);
+}
+/* 独立横幅卡片 */
+.banner-card{
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 8px 28px rgba(100,80,160,0.1);
+    margin-bottom:20px;
+    border:1px solid rgba(255,255,255,0.5);
+}
+.banner{
+    width:100%;
+    height:300px;
+    object-fit:cover;
+    display:block;
+    transition:transform 0.6s ease;
+}
+.banner-card:hover .banner{
+    transform:scale(1.03);
+}
+/* 三栏统计卡片 */
+.row-3{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:16px;
+    margin-bottom:20px;
+}
+.stat-card{
+    background:rgba(255,255,255,0.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-radius:20px;
+    padding:22px 20px;
+    box-shadow:0 6px 24px rgba(120,100,180,0.07);
+    border:1px solid rgba(255,255,255,0.55);
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+}
+.stat-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 32px rgba(120,100,180,0.12);
+}
+.stat-card h3{
+    font-size:14px;
+    color:#7a748c;
+    margin-bottom:14px;
+    font-weight:600;
+    letter-spacing:0.3px;
+}
+.stat-value{
+    font-size:28px;
+    font-weight:700;
+    color:#7c5cbf;
+    letter-spacing:-0.5px;
+}
+.stat-desc{
+    font-size:13px;
+    color:#8a8498;
+    margin-top:8px;
+    line-height:1.4;
+}
+.gh-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:8px;
+    text-align:center;
+    padding:6px 0 4px;
+}
+.gh-grid .num{
+    font-size:22px;
+    font-weight:700;
+    color:#2d2a32;
+}
+.gh-grid .label{
+    font-size:12px;
+    color:#8a8498;
+    margin-top:3px;
+}
+.gh-tip{
+    font-size:11.5px;
+    color:#a29bb0;
+    text-align:center;
+    margin-top:10px;
+}
+.lang-list{
+    min-height:90px;
+}
+.lang-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:11px 0;
+    font-size:13.5px;
+}
+.lang-name{
+    width:78px;
+    color:#5a5468;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.lang-bar{
+    flex:1;
+    height:7px;
+    background:#ebe8f2;
+    border-radius:99px;
+    overflow:hidden;
+}
+.lang-fill{
+    height:100%;
+    border-radius:99px;
+    transition:width 0.6s ease;
+}
+.lang-percent{
+    width:38px;
+    text-align:right;
+    color:#7a748c;
+    font-size:12.5px;
+}
+.lang-loading, .lang-empty{
+    font-size:13px;
+    color:#a29bb0;
+    padding:12px 0;
+    text-align:center;
+}
+/* 仓库动态表格 */
+.repo-card{
+    background:rgba(255,255,255,0.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-radius:20px;
+    padding:22px 20px 16px;
+    box-shadow:0 6px 24px rgba(120,100,180,0.07);
+    border:1px solid rgba(255,255,255,0.55);
+}
+.repo-card h3{
+    font-size:14px;
+    color:#7a748c;
+    margin-bottom:14px;
+    font-weight:600;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    letter-spacing:0.3px;
+}
+.repo-table-head{
+    display:grid;
+    grid-template-columns:2.2fr 1fr 0.8fr 1fr;
+    padding:8px 4px;
+    font-size:12px;
+    color:#a29bb0;
+    border-bottom:1px solid #ebe8f2;
+    font-weight:500;
+}
+.repo-row{
+    display:grid;
+    grid-template-columns:2.2fr 1fr 0.8fr 1fr;
+    padding:13px 4px;
+    border-bottom:1px solid #f3f1f7;
+    font-size:14px;
+    align-items:center;
+    transition:background 0.2s ease;
+}
+.repo-row:last-child{
+    border-bottom:none;
+}
+.repo-row:hover{
+    background:rgba(124,92,191,0.04);
+    border-radius:8px;
+}
+.repo-name a{
+    color:#6b46c1;
+    text-decoration:none;
+    font-weight:600;
+    transition:color 0.2s ease;
+}
+.repo-name a:hover{
+    color:#9f7aea;
+}
+@media (max-width:640px){
+    .banner{ height:200px; }
+    .repo-table-head, .repo-row{
+        grid-template-columns:1.8fr 0.9fr 0.7fr 1fr;
+        font-size:13px;
+    }
+}
+</style>
+</head>
+<body>
+<!-- 顶部用户信息卡片 -->
+<div class="profile-card">
+    <div class="avatar-wrap">
+        <a href="https://github.com/chaosjacker" target="_blank" rel="noopener">
+            <img class="avatar" src="AI_1787483789040.png" alt="头像">
+        </a>
+    </div>
+    <div class="username">
+        <a href="https://github.com/chaosjacker" target="_blank" rel="noopener">chaosjacker</a>
+    </div>
+    <div class="bio" id="bio">ACG爱好者 | 前端摸鱼中</div>
+    <div class="tag-group">
+        <span class="tag">前端</span>
+        <span class="tag">GitHub</span>
+        <span class="tag">ACG</span>
+        <span class="tag">JavaScript</span>
+    </div>
+    <a class="github-link" href="https://github.com/chaosjacker" target="_blank" rel="noopener">
+        前往 GitHub 主页 →
+    </a>
+</div>
+<!-- 独立横幅卡片 -->
+<div class="banner-card">
+    <img class="banner" src="AI_1790003503497.png" alt="横幅">
+</div>
+<!-- 三个统计卡片 -->
+<div class="row-3">
+    <div class="stat-card">
+        <h3>摸鱼状态</h3>
+        <div class="stat-value" id="lastCommitTime">--</div>
+        <div class="stat-desc" id="lastCommitDesc">最后一次提交：加载中...</div>
+    </div>
+    <div class="stat-card">
+        <h3>GitHub 概览</h3>
+        <div class="gh-grid">
+            <div>
+                <div class="num" id="repoNum">--</div>
+                <div class="label">仓库</div>
+            </div>
+            <div>
+                <div class="num" id="starNum">--</div>
+                <div class="label">Star</div>
+            </div>
+            <div>
+                <div class="num" id="followerNum">--</div>
+                <div class="label">关注者</div>
+            </div>
+        </div>
+        <div class="gh-tip">数据来自 GitHub API</div>
+    </div>
+    <div class="stat-card">
+        <h3>常用语言</h3>
+        <div class="lang-list" id="langList">
+            <div class="lang-loading">正在统计语言...</div>
+        </div>
+    </div>
+</div>
+<!-- 仓库动态表格 -->
+<div class="repo-card">
+    <h3>仓库动态 <span id="repoStatus" style="font-size:12px;color:#a29bb0;font-weight:400">更新中...</span></h3>
+    <div class="repo-table-head">
+        <div>仓库</div>
+        <div>语言</div>
+        <div>Star</div>
+        <div>最近提交</div>
+    </div>
+    <div id="repoListBox">
+        <div class="repo-row">
+            <div class="repo-name"><a href="https://github.com/chaosjacker" target="_blank">加载仓库列表...</a></div>
+            <div>-</div>
+            <div>-</div>
+            <div>-</div>
+        </div>
+    </div>
+</div>
+<script>
+const USER = "chaosjacker";
+const PROFILE_URL = "https://github.com/chaosjacker";
+let lastCommitDate = null;
+let timerInterval = null;
+
+/* 语言颜色（GitHub 常用配色） */
+const LANG_COLORS = {
+    JavaScript: "#f1e05a",
+    TypeScript: "#3178c6",
+    HTML: "#e34c26",
+    CSS: "#563d7c",
+    Python: "#3572A5",
+    Java: "#b07219",
+    "C++": "#f34b7d",
+    C: "#555555",
+    Go: "#00ADD8",
+    Rust: "#dea584",
+    Vue: "#41b883",
+    SCSS: "#c6538c",
+    Shell: "#89e051",
+    Markdown: "#083fa1",
+    JSON: "#292929",
+    PHP: "#4F5D95",
+    Ruby: "#701516",
+    Swift: "#F05138",
+    Kotlin: "#A97BFF",
+    Dart: "#00B4AB",
+    GDScript: "#355570"
+};
+
+function startTimer(){
+    if(timerInterval) clearInterval(timerInterval);
+    if(!lastCommitDate) return;
+    function update(){
+        const sec = Math.max(0, Math.floor((Date.now() - lastCommitDate.getTime()) / 1000));
+        const d = Math.floor(sec / 86400);
+        const h = Math.floor((sec % 86400) / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        let text = "";
+        if(d > 0) text += d + "天";
+        text += h + "时" + m + "分" + s + "秒";
+        document.getElementById("lastCommitTime").innerText = text;
+    }
+    update();
+    timerInterval = setInterval(update, 1000);
+}
+
+function renderLanguages(langBytes){
+    const total = Object.values(langBytes).reduce((a, b) => a + b, 0);
+    const box = document.getElementById("langList");
+    if(!total){
+        box.innerHTML = '<div class="lang-empty">暂无语言数据</div>';
+        return;
+    }
+    // 按字节数排序，取前 5
+    const sorted = Object.entries(langBytes)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+    let html = "";
+    sorted.forEach(([name, bytes]) => {
+        const percent = Math.round((bytes / total) * 100);
+        const color = LANG_COLORS[name] || "#8b5cf6";
+        html += `
+        <div class="lang-row">
+            <div class="lang-name" title="${name}">${name}</div>
+            <div class="lang-bar"><div class="lang-fill" style="width:${percent}%;background:${color}"></div></div>
+            <div class="lang-percent">${percent}%</div>
+        </div>`;
+    });
+    box.innerHTML = html;
+}
+
+async function autoFetchGithubData(){
+    const statusEl = document.getElementById("repoStatus");
+    try{
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+
+        // 1. 用户基本信息
+        const userRes = await fetch("https://api.github.com/users/" + USER, {signal: controller.signal});
+        if(!userRes.ok) throw new Error("user api failed");
+        const userData = await userRes.json();
+        document.getElementById("bio").innerText = userData.bio || "ACG爱好者 | 前端摸鱼中";
+        document.getElementById("repoNum").innerText = userData.public_repos;
+        document.getElementById("followerNum").innerText = userData.followers;
+
+        // 2. 仓库列表（按最近推送排序）
+        const repoRes = await fetch("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed", {signal: controller.signal});
+        if(!repoRes.ok) throw new Error("repos api failed");
+        const repos = await repoRes.json();
+
+        // 计算总 Star
+        let totalStar = 0;
+        repos.forEach(r => totalStar += r.stargazers_count);
+        document.getElementById("starNum").innerText = totalStar;
+
+        // 3. 摸鱼状态：取所有仓库中最晚的 pushed_at
+        let maxPushed = null;
+        repos.forEach(r => {
+            if(r.pushed_at){
+                const d = new Date(r.pushed_at);
+                if(!maxPushed || d > maxPushed) maxPushed = d;
+            }
+        });
+        if(maxPushed){
+            lastCommitDate = maxPushed;
+            startTimer();
+            document.getElementById("lastCommitDesc").innerText = "最后一次提交：" + maxPushed.toLocaleString();
+        } else {
+            document.getElementById("lastCommitTime").innerText = "--";
+            document.getElementById("lastCommitDesc").innerText = "暂无提交记录";
+        }
+
+        // 4. 仓库动态表格（前 5 项）
+        let repoHtml = "";
+        repos.slice(0, 5).forEach(r => {
+            const pushDate = new Date(r.pushed_at).toLocaleDateString();
+            repoHtml += `
+            <div class="repo-row">
+                <div class="repo-name"><a href="${r.html_url}" target="_blank" rel="noopener">${r.name}</a></div>
+                <div>${r.language || "-"}</div>
+                <div>⭐${r.stargazers_count}</div>
+                <div>${pushDate}</div>
+            </div>`;
+        });
+        document.getElementById("repoListBox").innerHTML = repoHtml || '<div class="repo-row"><div>暂无仓库</div><div>-</div><div>-</div><div>-</div></div>';
+        statusEl.innerText = "已更新";
+
+        // 5. 常用语言：最近 10 个仓库的 languages 接口聚合
+        const recent10 = repos.slice(0, 10);
+        const langBytes = {};
+        await Promise.all(recent10.map(async (r) => {
+            try{
+                const langRes = await fetch(`https://api.github.com/repos/${USER}/${r.name}/languages`, {signal: controller.signal});
+                if(!langRes.ok) return;
+                const data = await langRes.json();
+                for(const [lang, bytes] of Object.entries(data)){
+                    langBytes[lang] = (langBytes[lang] || 0) + bytes;
+                }
+            }catch(e){ /* 单个失败不影响整体 */ }
+        }));
+        renderLanguages(langBytes);
+
+        clearTimeout(timeout);
+    }catch(e){
+        console.warn("GitHub API 请求失败，使用兜底数据", e);
+        // 兜底数据
+        document.getElementById("repoNum").innerText = "6";
+        document.getElementById("starNum").innerText = "4";
+        document.getElementById("followerNum").innerText = "1";
+        lastCommitDate = new Date("2026-09-24T21:00:00+08:00");
+        startTimer();
+        document.getElementById("lastCommitDesc").innerText = "最后一次提交：2026-09-24 21:00";
+        document.getElementById("repoListBox").innerHTML = `
+        <div class="repo-row">
+            <div class="repo-name"><a href="https://github.com/chaosjacker/chaosjacker.github.io" target="_blank" rel="noopener">chaosjacker.github.io</a></div>
+            <div>HTML</div>
+            <div>⭐2</div>
+            <div>2026-09-24</div>
+        </div>`;
+        statusEl.innerText = "离线模式";
+        // 兜底语言
+        renderLanguages({
+            HTML: 40,
+            JavaScript: 35,
+            CSS: 25
+        });
+    }
+}
+
+autoFetchGithubData();
+</script>
+</body>
+</html>
