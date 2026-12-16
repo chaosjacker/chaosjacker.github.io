@@ -20,7 +20,7 @@
     padding: 10px 8px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 12px);
   }
   .wrap {
-    width: min(98vw, 520px, calc((100dvh - 252px) * 0.65625));
+    width: min(98vw, 520px, calc((100dvh - 298px) * 0.65625));
     min-width: min(98vw, 300px);
     margin: 0 auto;
   }
@@ -31,20 +31,21 @@
   }
   h1 .pink { color: #ffb7d9; text-shadow: 0 0 18px rgba(255,105,180,.55); }
   .sub { margin: 4px 0 0; font-size: 13px; color: #9fd8d2; }
-  .diff {
+  .diff, .modes {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
     background: rgba(8, 44, 52, .65); border: 1px solid rgba(125,240,225,.25);
     border-radius: 999px; padding: 4px; margin-bottom: 8px;
   }
-  .diff button {
+  .modes { grid-template-columns: repeat(2, 1fr); }
+  .diff button, .modes button {
     min-height: 38px; font-size: 14.5px; color: #9fd8d2; background: transparent;
     border-radius: 999px; letter-spacing: .1em;
   }
-  .diff button[aria-pressed="true"] {
+  .diff button[aria-pressed="true"], .modes button[aria-pressed="true"] {
     color: #03302c; background: linear-gradient(135deg, #7df0e1, #39c5bb);
     box-shadow: 0 4px 14px rgba(57,197,187,.4);
   }
-  .diff button:disabled { opacity: .45; cursor: default; }
+  .diff button:disabled, .modes button:disabled { opacity: .45; cursor: default; }
   .tracks {
     display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin-bottom: 2px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -200,14 +201,14 @@
   }
   @media (max-width: 640px) {
     body { padding: 6px 3px max(env(safe-area-inset-bottom, 0px), 8px); }
-    .wrap { width: min(100vw - 6px, calc((100dvh - 224px) * 0.65625)); }
+    .wrap { width: min(100vw - 6px, calc((100dvh - 266px) * 0.65625)); }
     header { margin-bottom: 3px; }
     h1 { font-size: 22px; }
     .sub { display: none; }
-    .diff { margin-bottom: 5px; padding: 3px; }
+    .diff, .modes { margin-bottom: 5px; padding: 3px; }
     .tracks { padding-bottom: 4px; }
     .tracks button { min-height: 31px; font-size: 12.5px; padding: 3px 11px; }
-    .diff button { min-height: 34px; font-size: 14px; }
+    .diff button, .modes button { min-height: 34px; font-size: 14px; }
     .hud { gap: 4px; margin-bottom: 5px; }
     .stat { padding: 3px 1px; border-radius: 10px; }
     .stat .value { font-size: 17px; }
@@ -226,13 +227,18 @@
 <div class="wrap">
   <header>
     <h1>Miku <span class="pink">星光接拍</span></h1>
-    <p class="sub">60 秒，跟着原创电子旋律的谱面接住星光音符 ♪</p>
+    <p class="sub" id="subText">60 秒，跟着原创电子旋律的谱面接住星光音符 ♪</p>
   </header>
 
   <div class="diff" role="group" aria-label="难度选择">
     <button type="button" data-diff="easy" aria-pressed="false">简单</button>
     <button type="button" data-diff="normal" aria-pressed="true">普通</button>
     <button type="button" data-diff="hard" aria-pressed="false">困难</button>
+  </div>
+
+  <div class="modes" role="group" aria-label="模式选择">
+    <button type="button" data-mode="timed" aria-pressed="true">⏱ 60 秒挑战</button>
+    <button type="button" data-mode="endless" aria-pressed="false">♾ 无限模式</button>
   </div>
 
   <div class="tracks" role="group" aria-label="曲目选择">
@@ -248,7 +254,7 @@
     <div class="stat"><span class="label">分数</span><span class="value" id="score">0</span></div>
     <div class="stat" id="comboStat"><span class="label">连击</span><span class="value" id="combo">0</span></div>
     <div class="stat"><span class="label">命</span><span class="value" id="lives">♥♥♥</span></div>
-    <div class="stat"><span class="label">时间</span><span class="value" id="time">60</span></div>
+    <div class="stat"><span class="label" id="timeLabel">时间</span><span class="value" id="time">60</span></div>
     <div class="stat"><span class="label" id="bestLabel">最佳·普通</span><span class="value" id="best">0</span></div>
   </div>
 
@@ -324,6 +330,9 @@
   var W = 420, H = 640;
   var BASKET_W = 76, BASKET_Y = H - 58;
   var GAME_TIME = 60;
+  var ENDLESS_CHART_TIME = 1800; // 无限模式预生成 30 分钟谱面
+  var BOMB_GRACE = 4; // 开局 4 秒内不落炸弹
+  var LS_PREFIX = "miku-star-catch-";
   var FEVER_COMBO = 20, FEVER_TIME = 8;
   var MAGNET_TIME = 6, DOUBLE_TIME = 8, MAGNET_R = 155;
   var reducedMotion = false;
@@ -344,6 +353,13 @@
     if (savedDiff && DIFFS[savedDiff]) diffKey = savedDiff;
   } catch (e) {}
   function cfg() { return DIFFS[diffKey]; }
+  var modeKey = "timed"; // timed = 60 秒挑战，endless = 无限模式（命用完才结束）
+  try {
+    var savedMode = localStorage.getItem(LS_PREFIX + "mode");
+    if (savedMode === "endless" || savedMode === "timed") modeKey = savedMode;
+  } catch (e) {}
+  function isEndless() { return modeKey === "endless"; }
+  function bestKey() { return diffKey + (isEndless() ? "-endless" : ""); }
 
   // ---- 原创曲目谱面（八分音符为一步；-1 = 休止；全部 WebAudio 程序合成）----
   // 音级：0=C5 1=D5 2=E5 3=F5 4=G5 5=A5 6=B5 7=C6 8=D6 9=E6
@@ -445,18 +461,19 @@
   var canvas = document.getElementById("game");
   var ctx = canvas.getContext("2d");
   var el = {};
-  ["score","combo","lives","time","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
+  ["score","combo","lives","time","timeLabel","subText","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
    "modeTag","btnPlay","btnDemo","btnSound","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
    "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
   var trackBtns = Array.prototype.slice.call(document.querySelectorAll(".tracks button"));
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".modes button"));
 
   // ---- 本地最高分（按难度分别保存；旧版单纪录迁移到普通）----
-  var bests = { easy: 0, normal: 0, hard: 0 };
+  var bests = { easy: 0, normal: 0, hard: 0, "easy-endless": 0, "normal-endless": 0, "hard-endless": 0 };
   try {
-    ["easy", "normal", "hard"].forEach(function (k) {
+    ["easy", "normal", "hard", "easy-endless", "normal-endless", "hard-endless"].forEach(function (k) {
       bests[k] = parseInt(localStorage.getItem("miku-star-catch-best-" + k) || "0", 10) || 0;
     });
     if (!bests.normal) {
@@ -465,11 +482,12 @@
     }
   } catch (e) {}
 
-  // ---- 排行榜：每人只保留最高分（按名字去重，不分大小写）----
+  // ---- 排行榜：每人每模式只保留最高分（按名字+模式去重，不分大小写）----
+  function entryMode(e) { return e && e.mode === "endless" ? "endless" : "timed"; }
   function dedupeBoard(list, limit) {
     var best = {};
     list.forEach(function (e) {
-      var key = String(e.name || "").trim().toLowerCase();
+      var key = String(e.name || "").trim().toLowerCase() + "|" + entryMode(e);
       if (!best[key] || e.score > best[key].score) best[key] = e;
     });
     return Object.keys(best).map(function (k) { return best[k]; })
@@ -484,25 +502,26 @@
         return e && isFinite(e.score) && e.score > 0;
       }).map(function (e) {
         return { id: String(e.id || Math.random()), name: String(e.name || "无名玩家").slice(0, 12),
-                 score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal" };
+                 score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal", mode: entryMode(e) };
       });
-      leaderboard = dedupeBoard(leaderboard, 10);
+      leaderboard = dedupeBoard(leaderboard, 20); // 两模式各留 TOP 10
       try { localStorage.setItem("miku-star-catch-leaderboard-v1", JSON.stringify(leaderboard)); } catch (e2) {}
     }
   } catch (e) { leaderboard = []; }
   // ---- 联机排行榜（免费 JSON 存储；失败自动回退本机榜）----
   var LB_URL = "https://api.npoint.io/" + ["c6192642","74ae497d","4981"].join("");
   var SCORE_CAP = 5000;
+  function scoreCap(mode) { return mode === "endless" ? 30000 : SCORE_CAP; }
   var onlineBoard = [], onlineState = "loading", boardMode = "online";
   function sanitizeEntries(list) {
     if (!Array.isArray(list)) return [];
     var seen = {};
     var cleaned = list.filter(function (e) {
-      return e && isFinite(e.score) && e.score > 0 && e.score <= SCORE_CAP;
+      return e && isFinite(e.score) && e.score > 0 && e.score <= scoreCap(entryMode(e));
     }).map(function (e) {
       return { id: String(e.id || (e.name + "-" + e.score)).slice(0, 40),
                name: String(e.name || "无名玩家").replace(/[<>&"]/g, "").slice(0, 12) || "无名玩家",
-               score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal" };
+               score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal", mode: entryMode(e) };
     }).filter(function (e) {
       if (seen[e.id]) return false; seen[e.id] = 1; return true;
     });
@@ -546,9 +565,11 @@
     // 先拉最新榜合并再写回，避免覆盖别人的成绩；每人只保留最高分；失败重试
     return loadOnlineBoard().then(function (latest) {
       var base = latest || onlineBoard;
-      var key = entry.name.trim().toLowerCase();
+      var key = entry.name.trim().toLowerCase() + "|" + entryMode(entry);
       var prev = null;
-      base.forEach(function (e) { if (e.name.trim().toLowerCase() === key) prev = e; });
+      base.forEach(function (e) {
+        if (e.name.trim().toLowerCase() + "|" + entryMode(e) === key) prev = e;
+      });
       var merged = sanitizeEntries(base.concat([entry]));
       return lbFetch("POST", { entries: merged }).then(function () {
         onlineBoard = merged; onlineState = "ok"; boardMode = "online";
@@ -566,13 +587,15 @@
     var online = boardMode === "online";
     el.tabOnline.classList.toggle("on", online);
     el.tabLocal.classList.toggle("on", !online);
-    el.boardTitle.textContent = online ? "🏆 联机排名 TOP 10" : "🏆 本机排名 TOP 10";
+    el.boardTitle.textContent = (online ? "🏆 联机排名" : "🏆 本机排名") +
+      (isEndless() ? " · ♾ 无限 TOP 10" : " · 60 秒 TOP 10");
     el.boardNote.textContent = online
       ? (onlineState === "loading" ? "正在加载联机排名…"
          : onlineState === "fail" ? "联机排名加载失败，检查网络后点「🌐 联机」重试"
-         : "全网共同排名，每人只保留最高分")
-      : "只保存在这台设备上，每人只保留最高分";
-    var list = (online ? onlineBoard : leaderboard).slice(0, 10);
+         : "全网共同排名，每人每模式只保留最高分（♾ 无限单独计）")
+      : "只保存在这台设备上，每人每模式只保留最高分";
+    var list = (online ? onlineBoard : leaderboard)
+      .filter(function (e) { return entryMode(e) === modeKey; }).slice(0, 10);
     el.leaderboardList.textContent = "";
     if (!list.length) {
       var empty = document.createElement("li");
@@ -585,7 +608,7 @@
       var li = document.createElement("li");
       if (entry.id === highlightRankId) li.className = "new";
       [["rank", String(idx + 1)], ["pname", entry.name],
-       ["pdiff", DIFFS[entry.diff].name], ["pscore", String(entry.score)]].forEach(function (pair) {
+       ["pdiff", entryMode(entry) === "endless" ? "♾ 无限" : DIFFS[entry.diff].name], ["pscore", String(entry.score)]].forEach(function (pair) {
         var span = document.createElement("span");
         span.className = pair[0]; span.textContent = pair[1];
         li.appendChild(span);
@@ -593,11 +616,13 @@
       el.leaderboardList.appendChild(li);
     });
   }
-  function qualifiesForBoard(s) {
-    if (s <= 0 || s > SCORE_CAP) return false;
-    var localQ = leaderboard.length < 10 || s > leaderboard[leaderboard.length - 1].score;
-    var onlineQ = onlineState !== "ok" || onlineBoard.length < 10 ||
-                  s > onlineBoard[Math.min(9, onlineBoard.length - 1)].score;
+  function qualifiesForBoard(s, mode) {
+    if (s <= 0 || s > scoreCap(mode)) return false;
+    var localList = leaderboard.filter(function (e) { return entryMode(e) === mode; });
+    var onlineList = onlineBoard.filter(function (e) { return entryMode(e) === mode; });
+    var localQ = localList.length < 10 || s > localList[localList.length - 1].score;
+    var onlineQ = onlineState !== "ok" || onlineList.length < 10 ||
+                  s > onlineList[Math.min(9, onlineList.length - 1)].score;
     return localQ || onlineQ;
   }
   el.rankForm.addEventListener("submit", function (e) {
@@ -605,10 +630,13 @@
     if (!pendingRank) return;
     var name = el.rankName.value.trim().replace(/[<>&"]/g, "").slice(0, 12) || "无名玩家";
     var entry = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-                  name: name, score: Math.min(pendingRank.score, SCORE_CAP), diff: pendingRank.diff };
-    var nameKey = name.trim().toLowerCase(), prevLocal = null;
-    leaderboard.forEach(function (e) { if (e.name.trim().toLowerCase() === nameKey) prevLocal = e; });
-    leaderboard = dedupeBoard(leaderboard.concat([entry]), 10);
+                  name: name, score: Math.min(pendingRank.score, scoreCap(pendingRank.mode)),
+                  diff: pendingRank.diff, mode: entryMode(pendingRank) };
+    var nameKey = name.trim().toLowerCase() + "|" + entry.mode, prevLocal = null;
+    leaderboard.forEach(function (e) {
+      if (e.name.trim().toLowerCase() + "|" + entryMode(e) === nameKey) prevLocal = e;
+    });
+    leaderboard = dedupeBoard(leaderboard.concat([entry]), 20);
     highlightRankId = (prevLocal && prevLocal.score >= entry.score) ? prevLocal.id : entry.id;
     pendingRank = null;
     try {
@@ -649,7 +677,7 @@
 
   function reset() {
     score = 0; combo = 0; maxCombo = 0; lives = 3; caught = 0;
-    timeLeft = GAME_TIME; elapsed = 0;
+    timeLeft = isEndless() ? 0 : GAME_TIME; elapsed = 0;
     items = []; particles = []; floaters = [];
     basketX = W / 2; targetX = W / 2; shake = 0; flash = 0;
     magnetT = 0; doubleT = 0; shield = false;
@@ -672,11 +700,12 @@
     el.comboStat.classList.toggle("hot", combo >= 10 && feverT <= 0);
     el.comboStat.classList.toggle("fever", feverT > 0);
     el.lives.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 3 - lives));
-    var t = Math.max(0, Math.ceil(timeLeft));
+    var t = isEndless() ? Math.floor(elapsed || 0) : Math.max(0, Math.ceil(timeLeft));
     el.time.textContent = t;
-    el.time.classList.toggle("low", state === "playing" && t <= 10);
-    el.bestLabel.textContent = "最佳·" + cfg().name;
-    var shownBest = bests[diffKey];
+    el.timeLabel.textContent = isEndless() ? "用时" : "时间";
+    el.time.classList.toggle("low", !isEndless() && state === "playing" && t <= 10);
+    el.bestLabel.textContent = isEndless() ? "最佳·无限" : "最佳·" + cfg().name;
+    var shownBest = bests[bestKey()];
     if (state === "playing" && !demo && score > shownBest) shownBest = score;
     el.best.textContent = shownBest;
     setChip(el.chipFever, el.chipFeverText, el.chipFeverBar, feverT > 0,
@@ -863,7 +892,7 @@
       return;
     }
     var eighth = 60 / curBpm() / 2;
-    while (bgmStep * eighth <= elapsed + 0.15 && bgmStep * eighth < GAME_TIME) {
+    while (bgmStep * eighth <= elapsed + 0.15 && (isEndless() || bgmStep * eighth < GAME_TIME)) {
       var stepTime = bgmStep * eighth;
       scheduleStep(bgmStep, audio.currentTime + Math.max(0, stepTime - elapsed));
       bgmStep++;
@@ -875,12 +904,13 @@
     var c = cfg();
     var eighth = 60 / curBpm() / 2;
     var dist = BASKET_Y + 30; // 从 y=-30 落到篮口
+    var duration = isEndless() ? ENDLESS_CHART_TIME : GAME_TIME;
     var events = [];
-    var prevX = W / 2, prevTime = 0;
+    var prevX = W / 2, prevTime = 0, prevType = null, lastBombTime = -10;
     var powerTypes = ["magnet", "shield", "double"];
     var powerIdx = 0, lastPowerTime = -6;
     var noteIdxInLoop = 0;
-    for (var step = 0; step * eighth < GAME_TIME - 0.2; step++) {
+    for (var step = 0; step * eighth < duration - 0.2; step++) {
       var time = step * eighth;
       var posInLoop = step % loopLen();
       if (posInLoop === 0) noteIdxInLoop = 0;
@@ -893,15 +923,24 @@
       } else if (diffKey === "hard" && curTrack.hardFill[posInLoop] !== undefined) {
         type = "note"; freq = degFreq(curTrack.hardFill[posInLoop]);
       }
-      if (!type && step >= curTrack.stepsPerBar && time < GAME_TIME - 1.5) {
+      if (!type && step >= curTrack.stepsPerBar && time < duration - 1.5) {
         var sincePower = time - lastPowerTime;
         if (sincePower > 11 || (sincePower > 5 && Math.random() < c.powerP)) {
           type = powerTypes[powerIdx % 3]; powerIdx++;
           lastPowerTime = time; freq = 880;
         } else {
           var roll = Math.random();
-          if (roll < c.bombP) type = "bomb";
-          else if (roll < c.bombP + c.starP) { type = "star"; freq = degFreq([4, 7, 9][Math.floor(Math.random() * 3)]); }
+          // 无限模式：炸弹率随时间爬升（封顶，避免后期成墙）
+          var bombP = isEndless() ? Math.min(0.22, c.bombP * (1 + Math.min(1.6, time / 75))) : c.bombP;
+          if (roll < bombP) {
+            // 公平性：开局宽限 + 炸弹最小间隔 0.8 秒，不出现无解炸弹墙
+            if (time >= BOMB_GRACE && time - lastBombTime >= 0.8) type = "bomb";
+          }
+          else if (roll < bombP + c.starP) { type = "star"; freq = degFreq([4, 7, 9][Math.floor(Math.random() * 3)]); }
+          else if (isEndless() && time > 45 && Math.random() < Math.min(0.16, (time - 45) / 600)) {
+            // 无限模式后期密度爬升：休止拍偶尔补一个音符
+            type = "note"; freq = degFreq(Math.floor(Math.random() * 8));
+          }
         }
       }
       if (!type) continue;
@@ -911,14 +950,24 @@
       var x = 28 + Math.random() * (W - 56);
       x = Math.max(prevX - maxDx, Math.min(prevX + maxDx, x));
       x = Math.max(28, Math.min(W - 28, x));
-      if (type === "bomb" && gap < 0.5 && Math.abs(x - prevX) < 52) {
-        x = Math.max(28, Math.min(W - 28, x + (x <= prevX ? -64 : 64)));
+      // 公平性：炸弹与相邻可接物（0.5 秒内）横向至少拉开 124px，
+      // 接音符不必贴着炸弹、躲炸弹也有明确落点；没地方放的炸弹直接取消
+      if ((type === "bomb" || prevType === "bomb") && time - prevTime < 0.5 &&
+          Math.abs(x - prevX) < 124) {
+        var dir = x >= prevX ? 1 : -1;
+        var nx = prevX + dir * 132;
+        if (nx < 28 || nx > W - 28) nx = prevX - dir * 132;
+        if (nx >= 28 && nx <= W - 28) x = nx;
+        else if (type === "bomb") continue;
       }
-      var speedFactor = 1 + 0.5 * Math.min(1, time / GAME_TIME);
+      var speedFactor = isEndless()
+        ? 1 + Math.min(1.1, time * 0.008) // 无限：落速持续爬升至约 2.1 倍封顶
+        : 1 + 0.5 * Math.min(1, time / GAME_TIME);
       var vyBase = c.spdMin + Math.random() * (c.spdMax - c.spdMin);
       var travel = dist / (vyBase * speedFactor);
       events.push({ type: type, x: x, freq: freq, arrive: time, spawnAt: time - travel });
-      prevX = x; prevTime = time;
+      if (type === "bomb") lastBombTime = time;
+      prevX = x; prevTime = time; prevType = type;
     }
     events.sort(function (a, b) { return a.spawnAt - b.spawnAt; });
     return events;
@@ -928,7 +977,7 @@
     var remain = Math.max(0.35, ev.arrive - elapsed);
     var isPower = ev.type === "magnet" || ev.type === "shield" || ev.type === "double";
     items.push({
-      type: ev.type, x: ev.x, y: -30, freq: ev.freq,
+      type: ev.type, x: ev.x, y: -30, freq: ev.freq, vx: 0,
       vy: dist / remain,
       r: isPower ? 20 : (ev.type === "star" ? 19 : 18),
       rot: (Math.random() - 0.5) * (isPower ? 0.25 : 0.6),
@@ -939,7 +988,28 @@
   // ---- 游戏流程 ----
   function setDiffButtonsEnabled(enabled) {
     diffBtns.forEach(function (b) { b.disabled = !enabled; });
+    modeBtns.forEach(function (b) { b.disabled = !enabled; });
   }
+  function refreshModeUI() {
+    modeBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === modeKey ? "true" : "false");
+    });
+    el.subText.textContent = isEndless()
+      ? "♾ 无限模式：没有时间限制，命用完才结束，越久越快！"
+      : "60 秒，跟着原创电子旋律的谱面接住星光音符 ♪";
+  }
+  function setMode(key) {
+    if ((key !== "timed" && key !== "endless") || state === "playing") return;
+    modeKey = key;
+    try { localStorage.setItem(LS_PREFIX + "mode", key); } catch (e) {}
+    reset();
+    refreshModeUI();
+    refreshDiffUI();
+    renderLeaderboard();
+  }
+  modeBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
+  });
   function refreshDiffUI() {
     diffBtns.forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-diff") === diffKey ? "true" : "false");
@@ -947,7 +1017,9 @@
     var trackInfo = trackChoice === "shuffle"
       ? "曲目：🔀 随机轮换（每局从 5 首原创曲里抽一首）。"
       : "曲目：" + curTrack.icon + " " + curTrack.name + "（" + curTrack.desc + "，约 " + Math.round(curBpm()) + " BPM）。";
-    el.diffInfo.textContent = cfg().desc + " " + trackInfo +
+    el.diffInfo.textContent = cfg().desc +
+      (isEndless() ? " ♾ 无限模式：不计时，落速与密度随时间爬升，命用完结束，成绩单独上榜。" : "") +
+      " " + trackInfo +
       " 全部音乐为 WebAudio 程序合成的原创曲目，音符按当前曲目的谱面节拍掉落，接住它们奏出主旋律。最高分与本机排名保存在这台设备上。";
     syncHud();
   }
@@ -1016,7 +1088,7 @@
     setDiffButtonsEnabled(false);
     trackBtns.forEach(function (b) { b.disabled = true; });
     syncPauseUI();
-    banner = cfg().name + " · " + curTrack.icon + " " + curTrack.name + " ♪";
+    banner = (isEndless() ? "♾ 无限 · " : "") + cfg().name + " · " + curTrack.icon + " " + curTrack.name + " ♪";
     bannerColor = "#7df0e1"; bannerT = 1.1;
     syncHud();
   }
@@ -1059,7 +1131,7 @@
     el.ovTitle.textContent = "准备好上场了吗？";
     el.ovRecord.classList.remove("on");
     el.ovScore.style.display = "none";
-    el.ovText.textContent = "选好难度，跟着节拍移动接拍篮\n接住 ♪ 音符奏出旋律，★ 金星 +30\n小心 ✕ 炸弹，道具和 20 连击狂热在等你！\n手机：在画面下半部左右滑动，篮子相对移动，不会被手指挡住";
+    el.ovText.textContent = "选好难度和模式，跟着节拍移动接拍篮\n接住 ♪ 音符奏出旋律，★ 金星 +30\n小心 ✕ 炸弹，道具和 20 连击狂热在等你！\n♾ 无限模式不计时，越久越快，命用完才结束\n手机：在画面下半部左右滑动，篮子相对移动，不会被手指挡住";
     el.ovDetail.textContent = "";
     pendingRank = null; highlightRankId = null;
     el.rankForm.classList.remove("on");
@@ -1098,9 +1170,9 @@
     setDiffButtonsEnabled(true);
     trackBtns.forEach(function (b) { b.disabled = false; });
     var isRecord = false;
-    if (!demo && score > bests[diffKey]) {
-      bests[diffKey] = score; isRecord = true;
-      try { localStorage.setItem("miku-star-catch-best-" + diffKey, String(score)); } catch (e) {}
+    if (!demo && score > bests[bestKey()]) {
+      bests[bestKey()] = score; isRecord = true;
+      try { localStorage.setItem(LS_PREFIX + "best-" + bestKey(), String(score)); } catch (e) {}
     }
     el.ovTitle.textContent = demo ? "Miku 自己玩的成绩"
       : (reason === "lives" ? "哎呀，命用完了…" : "演出结束！");
@@ -1111,13 +1183,15 @@
       ? "哼哼，这就是 Miku 亲自下场的实力 ♪\n换你来挑战看看？"
       : comment(score);
     el.ovDetail.textContent =
-      cfg().name + "难度 · 本局 " + score + " 分 · 最高分 " + bests[diffKey] + "\n" +
+      (isEndless() ? "♾ 无限模式 · " + cfg().name + "难度 · 坚持了 " + Math.floor(elapsed) + " 秒"
+                   : cfg().name + "难度") +
+      " · 本局 " + score + " 分 · 最高分 " + bests[bestKey()] + "\n" +
       "接住 " + caught + " 个 · 最高连击 " + maxCombo +
       " · 狂热 " + feverCount + " 次 · 道具 " + powerCount + " 个";
     highlightRankId = null;
     el.rankMsg.classList.remove("on");
-    if (!demo && qualifiesForBoard(score)) {
-      pendingRank = { score: score, diff: diffKey };
+    if (!demo && qualifiesForBoard(score, modeKey)) {
+      pendingRank = { score: score, diff: diffKey, mode: modeKey };
       try { el.rankName.value = localStorage.getItem("miku-star-catch-player-name") || ""; } catch (e) {}
       el.rankForm.classList.add("on");
     } else {
@@ -1270,8 +1344,12 @@
   function update(dt) {
     if (state !== "playing") return;
     elapsed += dt;
-    timeLeft -= dt;
-    if (timeLeft <= 0) { timeLeft = 0; syncHud(); endGame("time"); return; }
+    if (isEndless()) {
+      timeLeft = elapsed; // 无限模式：显示用时，不结束
+    } else {
+      timeLeft -= dt;
+      if (timeLeft <= 0) { timeLeft = 0; syncHud(); endGame("time"); return; }
+    }
     updateBgm();
 
     if (magnetT > 0) magnetT = Math.max(0, magnetT - dt);
@@ -1307,15 +1385,36 @@
       var it = items[i];
       it.y += it.vy * dt;
       it.rot += it.vr * dt;
-      // 磁铁吸附附近音符/金星
-      if (magnetT > 0 && (it.type === "note" || it.type === "star")) {
+      // 磁铁吸附：带阻尼的限速吸引（目标速度随距离收敛），不会过冲/甩飞/绕圈
+      var isNoteLike = it.type === "note" || it.type === "star";
+      if (magnetT > 0 && isNoteLike) {
         var dx = basketX - it.x;
-        if (Math.abs(dx) < MAGNET_R && it.y > BASKET_Y - 280 && it.y < BASKET_Y + 10) {
-          it.x += dx * Math.min(1, dt * 6.5);
+        if (Math.abs(dx) < MAGNET_R + 25 && it.y > BASKET_Y - 300 && it.y < BASKET_Y + 16) {
+          var desiredVx = Math.max(-430, Math.min(430, dx * 4.2));
+          var dv = desiredVx - (it.vx || 0), maxDv = 1900 * dt;
+          it.vx = (it.vx || 0) + Math.max(-maxDv, Math.min(maxDv, dv));
+          if (Math.abs(dx) < 16) { // 贴近篮心：轻柔对齐并强阻尼，杜绝来回甩
+            it.x += dx * Math.min(1, dt * 10);
+            it.vx *= Math.max(0, 1 - dt * 8);
+          }
+        } else if (it.vx) {
+          var dec1 = 1400 * dt;
+          it.vx = Math.abs(it.vx) <= dec1 ? 0 : it.vx - Math.sign(it.vx) * dec1;
         }
+      } else if (it.vx) { // 磁铁结束/非音符：横向速度快速衰减，不带惯性飞走
+        var dec2 = 1400 * dt;
+        it.vx = Math.abs(it.vx) <= dec2 ? 0 : it.vx - Math.sign(it.vx) * dec2;
       }
-      var caughtIt = it.y > BASKET_Y - 16 && it.y < BASKET_Y + 22 &&
-                     Math.abs(it.x - basketX) <= BASKET_W / 2 + it.r * 0.45;
+      if (it.vx) {
+        it.x += it.vx * dt;
+        if (it.x < 18) { it.x = 18; it.vx = 0; }
+        if (it.x > W - 18) { it.x = W - 18; it.vx = 0; }
+      }
+      var magnetCatch = magnetT > 0 && isNoteLike &&
+        Math.sqrt(Math.pow(it.x - basketX, 2) + Math.pow(BASKET_Y - 12 - it.y, 2)) <= 54;
+      var caughtIt = magnetCatch ||
+                     (it.y > BASKET_Y - 16 && it.y < BASKET_Y + 22 &&
+                      Math.abs(it.x - basketX) <= BASKET_W / 2 + it.r * 0.45);
       if (caughtIt) {
         items.splice(i, 1);
         catchItem(it);
@@ -1641,6 +1740,7 @@
 
   reset();
   refreshTrackUI();
+  refreshModeUI();
   refreshDiffUI();
   renderLeaderboard();
   loadOnlineBoard();
