@@ -479,6 +479,13 @@
   // 音级：0=C5 1=D5 2=E5 3=F5 4=G5 5=A5 6=B5 7=C6 8=D6 9=E6
   var DEG_SEMI = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
   function degFreq(d) { return 523.25 * Math.pow(2, DEG_SEMI[d] / 12); }
+  // 无限模式音乐强化：每 30 秒升一档（最高 4 档），转调 +1 半音/档、加层、滤波打开
+  function endlessTier() {
+    if (typeof isEndless !== "function" || !isEndless()) return 0;
+    return Math.min(4, Math.floor((typeof elapsed === "number" ? elapsed : 0) / 30));
+  }
+  function endlessSemi() { return endlessTier(); } // +0..+4 半音
+  function transposeFreq(f) { return f * Math.pow(2, endlessSemi() / 12); }
   // 和弦：root = 贝斯根音频率，tones = 相对 C4 的半音（琶音/铺底）
   var CH = {
     C:  { root: 130.81, tones: [0, 4, 7, 12] },
@@ -797,7 +804,7 @@
     magnetT = 0; doubleT = 0; shield = false;
     feverT = 0; feverReady = true; feverCount = 0; powerCount = 0;
     chart = []; chartIdx = 0; bgmStep = 0;
-    banner = ""; bannerT = 0;
+    banner = ""; bannerT = 0; update._tier = 0;
     syncHud();
   }
 
@@ -918,7 +925,7 @@
       toneAt(freq * 2, t0, 0.18, "sine", vol * 0.25);
     }
   }
-  function sfxLead(freq) { if (audio) leadAt(freq, audio.currentTime, 0.15); }
+  function sfxLead(freq) { if (audio) leadAt(transposeFreq(freq), audio.currentTime, 0.15); }
   function sfxStar() { tone(1318.51, 0.14, "sine", 0.13); tone(1567.98, 0.14, "sine", 0.13, 0.07); tone(2093, 0.22, "sine", 0.12, 0.14); }
   function sfxBomb() { tone(140, 0.32, "sawtooth", 0.16); tone(82, 0.4, "square", 0.1, 0.02); if (audio) noiseAt(audio.currentTime, 0.25, "lowpass", 700, 0.14); }
   function sfxMiss() { tone(330, 0.12, "sine", 0.05); }
@@ -941,11 +948,13 @@
     var bar = Math.floor(step / spb) % tr.chords.length;
     var s = step % spb;
     var chord = tr.chords[bar];
+    var tier = endlessTier(), semiUp = endlessSemi();
+    var filtMul = 1 + tier * 0.45; // 滤波随档位打开，音色越来越亮
     function ctone(semi, dur, type, vol, filt, delay) {
-      toneAt(261.63 * Math.pow(2, semi / 12), t0 + (delay || 0), dur, type, vol, filt);
+      toneAt(261.63 * Math.pow(2, (semi + semiUp) / 12), t0 + (delay || 0), dur, type, vol, filt ? filt * filtMul : filt);
     }
     function bass(semi, dur, vol, type, filt) {
-      toneAt(chord.root * Math.pow(2, semi / 12), t0, dur, type || "triangle", vol, filt || 700);
+      toneAt(chord.root * Math.pow(2, (semi + semiUp) / 12), t0, dur, type || "triangle", vol, (filt || 700) * filtMul);
     }
     if (tr.style === "pop") {
       if (s === 0 || s === 4) kickAt(t0, 0.42);
@@ -995,9 +1004,28 @@
       if (feverT > 0) ctone(chord.tones[arpIdx] + 12, 0.12, "sine", 0.028);
       if (s === 0) for (var k5 = 0; k5 < 3; k5++) ctone(chord.tones[k5], eighth * 8, "sawtooth", 0.016, 900);
     }
-    // 引导旋律（很弱，接住音符时才是主唱）
+    // 引导旋律（很弱，接住音符时才是主唱）；无限模式高档位更突出
     var deg = tr.melody[step % loopLen()];
-    if (deg >= 0) toneAt(degFreq(deg), t0, 0.3, "sine", 0.028);
+    if (deg >= 0) toneAt(transposeFreq(degFreq(deg)), t0, 0.3, "sine", 0.028 + tier * 0.008);
+    // ---- 无限模式加层（限时模式 tier=0 不触发）----
+    if (tier >= 1) { // 十六分音符踩镲 + 高八度琶音
+      noiseAt(t0 + eighth / 2, 0.035, "highpass", 8500, 0.03 + tier * 0.006);
+      ctone(chord.tones[s % 4] + 24, 0.14, "sine", 0.018);
+    }
+    if (tier >= 2) { // 额外底鼓（华尔兹落在第 2 拍）+ 贝斯八度跳动
+      if (spb === 6 ? s === 3 : (s === 2 || s === 6)) kickAt(t0, 0.34);
+      if (s % 2 === 1) bass(12, eighth * 0.7, 0.07, "triangle", 800);
+    }
+    if (tier >= 3) { // 和声铺底 + 琶音回声，接近狂热强度
+      if (s === 0) for (var kh = 0; kh < 3; kh++) ctone(chord.tones[kh] + 12, eighth * spb, "sawtooth", 0.014, 1400);
+      ctone(chord.tones[(s + 2) % 4] + 12, 0.12, "triangle", 0.026, 3000, eighth / 2);
+      if (spb === 8 && (s === 2 || s === 6)) noiseAt(t0, 0.1, "bandpass", 2600, 0.1);
+    }
+    if (tier >= 4) { // 满档：闪烁高音 + 每拍底鼓推动
+      if (s % 2 === 0) kickAt(t0, 0.3);
+      ctone(chord.tones[s % 4] + 36, 0.2, "sine", 0.014);
+      noiseAt(t0 + eighth * 0.75, 0.03, "highpass", 9000, 0.035);
+    }
   }
   function updateBgm() {
     if (!audio) { // 无音频时也推进步数，保持谱面同步
@@ -1462,6 +1490,15 @@
       if (timeLeft <= 0) { timeLeft = 0; syncHud(); endGame("time"); return; }
     }
     updateBgm();
+    if (isEndless()) { // 每 30 秒升档：上升音效 + 横幅提示转调
+      var tierNow = endlessTier();
+      if (tierNow > (update._tier || 0)) {
+        update._tier = tierNow;
+        if (audio && !muted) for (var ri = 0; ri < 5; ri++)
+          tone(transposeFreq(523.25 * Math.pow(2, [0,4,7,12,16][ri] / 12)), 0.22, "sawtooth", 0.07, ri * 0.06, 3200);
+        showBanner("🎵 升调！音乐强化 Lv." + tierNow, "#ffd95e");
+      }
+    } else update._tier = 0;
 
     if (magnetT > 0) magnetT = Math.max(0, magnetT - dt);
     if (doubleT > 0) doubleT = Math.max(0, doubleT - dt);
