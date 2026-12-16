@@ -441,6 +441,16 @@
     }
   } catch (e) {}
 
+  // ---- 排行榜：每人只保留最高分（按名字去重，不分大小写）----
+  function dedupeBoard(list, limit) {
+    var best = {};
+    list.forEach(function (e) {
+      var key = String(e.name || "").trim().toLowerCase();
+      if (!best[key] || e.score > best[key].score) best[key] = e;
+    });
+    return Object.keys(best).map(function (k) { return best[k]; })
+      .sort(function (a, b) { return b.score - a.score; }).slice(0, limit);
+  }
   // ---- 本机排行榜（localStorage TOP 10，无后端）----
   var leaderboard = [], pendingRank = null, highlightRankId = null;
   try {
@@ -451,7 +461,9 @@
       }).map(function (e) {
         return { id: String(e.id || Math.random()), name: String(e.name || "无名玩家").slice(0, 12),
                  score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal" };
-      }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
+      });
+      leaderboard = dedupeBoard(leaderboard, 10);
+      try { localStorage.setItem("miku-star-catch-leaderboard-v1", JSON.stringify(leaderboard)); } catch (e2) {}
     }
   } catch (e) { leaderboard = []; }
   // ---- 联机排行榜（免费 JSON 存储；失败自动回退本机榜）----
@@ -461,7 +473,7 @@
   function sanitizeEntries(list) {
     if (!Array.isArray(list)) return [];
     var seen = {};
-    return list.filter(function (e) {
+    var cleaned = list.filter(function (e) {
       return e && isFinite(e.score) && e.score > 0 && e.score <= SCORE_CAP;
     }).map(function (e) {
       return { id: String(e.id || (e.name + "-" + e.score)).slice(0, 40),
@@ -469,7 +481,8 @@
                score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal" };
     }).filter(function (e) {
       if (seen[e.id]) return false; seen[e.id] = 1; return true;
-    }).sort(function (a, b) { return b.score - a.score; }).slice(0, 50);
+    });
+    return dedupeBoard(cleaned, 50);
   }
   function lbFetch(method, body, tries) {
     tries = tries || 3;
@@ -506,16 +519,21 @@
     });
   }
   function submitOnline(entry) {
-    // 先拉最新榜合并再写回，避免覆盖别人的成绩；失败重试
+    // 先拉最新榜合并再写回，避免覆盖别人的成绩；每人只保留最高分；失败重试
     return loadOnlineBoard().then(function (latest) {
       var base = latest || onlineBoard;
+      var key = entry.name.trim().toLowerCase();
+      var prev = null;
+      base.forEach(function (e) { if (e.name.trim().toLowerCase() === key) prev = e; });
       var merged = sanitizeEntries(base.concat([entry]));
       return lbFetch("POST", { entries: merged }).then(function () {
         onlineBoard = merged; onlineState = "ok"; boardMode = "online";
+        var keptPrev = !!(prev && prev.score >= entry.score);
+        if (keptPrev) highlightRankId = prev.id;
         renderLeaderboard();
-        return true;
+        return { ok: true, keptPrev: keptPrev, bestScore: keptPrev ? prev.score : entry.score };
       });
-    }).catch(function () { return false; });
+    }).catch(function () { return { ok: false }; });
   }
   el.tabOnline.addEventListener("click", function () { boardMode = "online"; renderLeaderboard(); loadOnlineBoard(); });
   el.tabLocal.addEventListener("click", function () { boardMode = "local"; renderLeaderboard(); });
@@ -528,8 +546,8 @@
     el.boardNote.textContent = online
       ? (onlineState === "loading" ? "正在加载联机排名…"
          : onlineState === "fail" ? "联机排名加载失败，检查网络后点「🌐 联机」重试"
-         : "全网共同排名，朋友的成绩也会出现在这里")
-      : "只保存在这台设备上";
+         : "全网共同排名，每人只保留最高分")
+      : "只保存在这台设备上，每人只保留最高分";
     var list = (online ? onlineBoard : leaderboard).slice(0, 10);
     el.leaderboardList.textContent = "";
     if (!list.length) {
@@ -564,10 +582,10 @@
     var name = el.rankName.value.trim().replace(/[<>&"]/g, "").slice(0, 12) || "无名玩家";
     var entry = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
                   name: name, score: Math.min(pendingRank.score, SCORE_CAP), diff: pendingRank.diff };
-    leaderboard.push(entry);
-    leaderboard.sort(function (a, b) { return b.score - a.score; });
-    leaderboard = leaderboard.slice(0, 10);
-    highlightRankId = entry.id;
+    var nameKey = name.trim().toLowerCase(), prevLocal = null;
+    leaderboard.forEach(function (e) { if (e.name.trim().toLowerCase() === nameKey) prevLocal = e; });
+    leaderboard = dedupeBoard(leaderboard.concat([entry]), 10);
+    highlightRankId = (prevLocal && prevLocal.score >= entry.score) ? prevLocal.id : entry.id;
     pendingRank = null;
     try {
       localStorage.setItem("miku-star-catch-leaderboard-v1", JSON.stringify(leaderboard));
@@ -578,10 +596,11 @@
     el.rankMsg.classList.add("on");
     boardMode = "online";
     renderLeaderboard();
-    submitOnline(entry).then(function (ok) {
-      el.rankMsg.textContent = ok ? "🏆 已上榜！联机排名同步成功"
-                                  : "🏆 已存本机榜；联机同步失败，网络恢复后下局再试";
-      if (!ok) { boardMode = "local"; renderLeaderboard(); }
+    submitOnline(entry).then(function (res) {
+      el.rankMsg.textContent = !res.ok ? "🏆 已存本机榜；联机同步失败，网络恢复后下局再试"
+        : res.keptPrev ? "🏆 这局没超过你的最高分 " + res.bestScore + "，榜上保留最高分"
+        : "🏆 已上榜！联机排名同步成功";
+      if (!res.ok) { boardMode = "local"; renderLeaderboard(); }
     });
   });
 
