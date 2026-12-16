@@ -393,6 +393,30 @@
   <footer id="diffInfo"></footer>
 </div>
 
+<div class="gacha-modal" id="gachaModal" role="dialog" aria-label="抽卡">
+  <div class="gacha-panel">
+    <h2 id="gachaTitle">🎴 星光卡池</h2>
+    <div class="gacha-wallet" id="gachaWallet"></div>
+    <div class="gacha-rates" id="gachaRates"></div>
+    <div class="gacha-stage" id="gachaStage"></div>
+    <div class="gacha-result" id="gachaResult"></div>
+    <div class="gacha-actions">
+      <button class="btn-draw" id="btnDraw" type="button">抽一张</button>
+      <button class="btn-gclose" id="btnGachaClose" type="button">关闭</button>
+    </div>
+    <button class="btn-dust" id="btnDust" type="button"></button>
+  </div>
+</div>
+<div class="gacha-modal" id="albumModal" role="dialog" aria-label="卡片图鉴">
+  <div class="gacha-panel">
+    <h2>📖 星光图鉴</h2>
+    <div class="gacha-wallet" id="albumWallet"></div>
+    <div class="album-grid" id="albumGrid"></div>
+    <div class="gacha-actions">
+      <button class="btn-gclose" id="btnAlbumClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
 <script>
 (function () {
   "use strict";
@@ -2000,30 +2024,5 @@
   requestAnimationFrame(frame);
 })();
 </script>
-
-<div class="gacha-modal" id="gachaModal" role="dialog" aria-label="抽卡">
-  <div class="gacha-panel">
-    <h2 id="gachaTitle">🎴 星光卡池</h2>
-    <div class="gacha-wallet" id="gachaWallet"></div>
-    <div class="gacha-rates" id="gachaRates"></div>
-    <div class="gacha-stage" id="gachaStage"></div>
-    <div class="gacha-result" id="gachaResult"></div>
-    <div class="gacha-actions">
-      <button class="btn-draw" id="btnDraw" type="button">抽一张</button>
-      <button class="btn-gclose" id="btnGachaClose" type="button">关闭</button>
-    </div>
-    <button class="btn-dust" id="btnDust" type="button"></button>
-  </div>
-</div>
-<div class="gacha-modal" id="albumModal" role="dialog" aria-label="卡片图鉴">
-  <div class="gacha-panel">
-    <h2>📖 星光图鉴</h2>
-    <div class="gacha-wallet" id="albumWallet"></div>
-    <div class="album-grid" id="albumGrid"></div>
-    <div class="gacha-actions">
-      <button class="btn-gclose" id="btnAlbumClose" type="button">关闭</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
