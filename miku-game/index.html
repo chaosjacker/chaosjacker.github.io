@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Miku 星光接拍</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100dvh;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    color: #eafffb;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(57, 197, 187, .28), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(255, 105, 180, .14), transparent 60%),
+      linear-gradient(180deg, #062a33 0%, #04161f 55%, #020b12 100%);
+    padding: 14px 12px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 16px);
+  }
+  .wrap {
+    width: min(94vw, 420px, calc((100dvh - 318px) * 0.65625));
+    min-width: min(94vw, 300px);
+    margin: 0 auto;
+  }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 {
+    margin: 0; font-size: clamp(24px, 6.5vw, 32px); letter-spacing: .06em; font-weight: 800;
+    color: #b8fff4; text-shadow: 0 0 18px rgba(57,197,187,.65);
+  }
+  h1 .pink { color: #ffb7d9; text-shadow: 0 0 18px rgba(255,105,180,.55); }
+  .sub { margin: 4px 0 0; font-size: 13px; color: #9fd8d2; }
+  .diff {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: rgba(8, 44, 52, .65); border: 1px solid rgba(125,240,225,.25);
+    border-radius: 999px; padding: 4px; margin-bottom: 8px;
+  }
+  .diff button {
+    min-height: 38px; font-size: 14.5px; color: #9fd8d2; background: transparent;
+    border-radius: 999px; letter-spacing: .1em;
+  }
+  .diff button[aria-pressed="true"] {
+    color: #03302c; background: linear-gradient(135deg, #7df0e1, #39c5bb);
+    box-shadow: 0 4px 14px rgba(57,197,187,.4);
+  }
+  .diff button:disabled { opacity: .45; cursor: default; }
+  .hud {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px;
+  }
+  .stat {
+    background: rgba(10, 60, 66, .55); border: 1px solid rgba(125, 240, 225, .28);
+    border-radius: 12px; padding: 6px 2px 5px; text-align: center; backdrop-filter: blur(4px);
+  }
+  .stat .label { display: block; font-size: 11px; letter-spacing: .1em; color: #8fd6cf; white-space: nowrap; }
+  .stat .value { display: block; font-size: 19px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .stat.hot .value { color: #ffd95e; text-shadow: 0 0 12px rgba(255,205,60,.8); }
+  .stat.fever .value { color: #ff9de2; text-shadow: 0 0 14px rgba(255,105,180,.95); }
+  #lives { color: #ff8fb8; letter-spacing: 2px; font-size: 16px; padding-top: 2px; }
+  #time.low { color: #ff8f8f; }
+  .stage { position: relative; }
+  canvas {
+    display: block; width: 100%; aspect-ratio: 420 / 640; height: auto;
+    border-radius: 20px; border: 1px solid rgba(125,240,225,.4);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 4px rgba(57,197,187,.08), 0 0 34px rgba(57,197,187,.22);
+    touch-action: none; cursor: pointer; background: #04141d;
+  }
+  .chips {
+    position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column;
+    gap: 6px; pointer-events: none; z-index: 3;
+  }
+  .chip {
+    display: none; width: 104px; padding: 5px 9px 7px; border-radius: 10px;
+    background: rgba(3, 30, 38, .78); border: 1px solid rgba(125,240,225,.4);
+    font-size: 12.5px; font-weight: 700; color: #eafffb; backdrop-filter: blur(4px);
+  }
+  .chip.on { display: block; }
+  .chip .bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); margin-top: 4px; overflow: hidden; }
+  .chip .bar i { display: block; height: 100%; border-radius: 2px; }
+  .chip.magnet { border-color: rgba(199,146,255,.7); } .chip.magnet .bar i { background: #c792ff; }
+  .chip.shield { border-color: rgba(110,231,255,.7); } .chip.shield .bar i { background: #6ee7ff; }
+  .chip.double { border-color: rgba(255,157,226,.75); } .chip.double .bar i { background: #ff9de2; }
+  .chip.fever { border-color: rgba(255,160,60,.85); color: #ffe3c2; } .chip.fever .bar i { background: linear-gradient(90deg,#ffb03c,#ff69b4); }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; text-align: center;
+    padding: 24px; border-radius: 20px; z-index: 4;
+    background: radial-gradient(closest-side, rgba(3,32,40,.52), rgba(2,16,24,.78));
+    transition: opacity .25s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay .big { font-size: 30px; font-weight: 800; color: #c9fff6; text-shadow: 0 0 16px rgba(57,197,187,.7); }
+  .overlay .score-big { font-size: 56px; font-weight: 900; line-height: 1; color: #ffd95e; text-shadow: 0 0 22px rgba(255,205,60,.65); font-variant-numeric: tabular-nums; }
+  .overlay p { margin: 0; font-size: 15px; line-height: 1.65; color: #c9efe9; max-width: 310px; white-space: pre-line; }
+  .overlay .detail { font-size: 13.5px; color: #8fd6cf; line-height: 1.8; }
+  .overlay .record {
+    display: none; font-size: 16px; font-weight: 900; color: #3a2400;
+    background: linear-gradient(135deg, #ffe98a, #ffb03c); padding: 6px 18px;
+    border-radius: 999px; box-shadow: 0 6px 20px rgba(255,176,60,.55); letter-spacing: .06em;
+  }
+  .overlay .record.on { display: block; }
+  .mode-tag {
+    display: none; position: absolute; top: 10px; right: 10px; z-index: 3;
+    background: rgba(255,105,180,.9); color: #fff; font-size: 12.5px; font-weight: 700;
+    padding: 5px 14px; border-radius: 999px; letter-spacing: .08em; pointer-events: none;
+    box-shadow: 0 4px 16px rgba(255,105,180,.45); white-space: nowrap;
+  }
+  .mode-tag.on { display: block; }
+  .controls { display: flex; gap: 10px; margin-top: 12px; }
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 999px;
+    min-height: 48px; font-weight: 800; letter-spacing: .04em;
+    transition: transform .08s ease, filter .15s ease;
+  }
+  button:active { transform: scale(.97); }
+  .btn-main {
+    flex: 1.25; font-size: 17px; color: #03302c;
+    background: linear-gradient(135deg, #7df0e1, #39c5bb 60%, #1fae9f);
+    box-shadow: 0 8px 22px rgba(57,197,187,.4);
+  }
+  .btn-demo {
+    flex: 1; font-size: 15.5px; color: #ffe3f0;
+    background: linear-gradient(135deg, rgba(255,105,180,.9), rgba(214,64,140,.9));
+    box-shadow: 0 8px 22px rgba(255,105,180,.32);
+  }
+  .btn-sound {
+    flex: 0 0 52px; font-size: 19px; color: #b8fff4;
+    background: rgba(10,60,66,.7); border: 1px solid rgba(125,240,225,.35);
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px;
+    margin-top: 12px; font-size: 13px; color: #b7e6e0;
+  }
+  .legend b.note { color: #5ff2df; } .legend b.star { color: #ffd95e; } .legend b.bomb { color: #ff7b7b; }
+  .legend b.magnet { color: #c792ff; } .legend b.shield { color: #6ee7ff; }
+  .legend b.double { color: #ff9de2; } .legend b.fever { color: #ffb03c; }
+  .howto { text-align: center; font-size: 12.5px; color: #7fb8b2; margin: 8px 0 0; line-height: 1.7; }
+  footer {
+    margin-top: 14px; text-align: center; font-size: 11.5px; line-height: 1.7; color: #649b96;
+  }
+  @media (prefers-reduced-motion: reduce) { .overlay, button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Miku <span class="pink">星光接拍</span></h1>
+    <p class="sub">60 秒，跟着原创电子旋律的谱面接住星光音符 ♪</p>
+  </header>
+
+  <div class="diff" role="group" aria-label="难度选择">
+    <button type="button" data-diff="easy" aria-pressed="false">简单</button>
+    <button type="button" data-diff="normal" aria-pressed="true">普通</button>
+    <button type="button" data-diff="hard" aria-pressed="false">困难</button>
+  </div>
+
+  <div class="hud" aria-label="游戏状态">
+    <div class="stat"><span class="label">分数</span><span class="value" id="score">0</span></div>
+    <div class="stat" id="comboStat"><span class="label">连击</span><span class="value" id="combo">0</span></div>
+    <div class="stat"><span class="label">命</span><span class="value" id="lives">♥♥♥</span></div>
+    <div class="stat"><span class="label">时间</span><span class="value" id="time">60</span></div>
+    <div class="stat"><span class="label" id="bestLabel">最佳·普通</span><span class="value" id="best">0</span></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="840" height="1280" aria-label="星光接拍游戏画面：拖动手指或鼠标，或用左右方向键移动接拍篮，跟着节拍接住音符"></canvas>
+    <div class="chips">
+      <div class="chip fever" id="chipFever"><span id="chipFeverText">🔥 狂热</span><div class="bar"><i id="chipFeverBar"></i></div></div>
+      <div class="chip magnet" id="chipMagnet"><span id="chipMagnetText">🧲 磁铁</span><div class="bar"><i id="chipMagnetBar"></i></div></div>
+      <div class="chip shield" id="chipShield"><span>🛡 护盾待命</span><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="chip double" id="chipDouble"><span id="chipDoubleText">×2 双倍分</span><div class="bar"><i id="chipDoubleBar"></i></div></div>
+    </div>
+    <div class="mode-tag" id="modeTag">♪ Miku 自己玩中…</div>
+    <div class="overlay" id="overlay">
+      <div class="big" id="ovTitle">准备好上场了吗？</div>
+      <div class="record" id="ovRecord">🎉 新纪录！</div>
+      <div class="score-big" id="ovScore" style="display:none">0</div>
+      <p id="ovText">选好难度，跟着节拍移动接拍篮
+接住 ♪ 音符奏出旋律，★ 金星 +30
+小心 ✕ 炸弹，道具和 20 连击狂热在等你！</p>
+      <p class="detail" id="ovDetail"></p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-main" id="btnPlay" type="button">▶ 开始玩</button>
+    <button class="btn-demo" id="btnDemo" type="button">看 Miku 自己玩</button>
+    <button class="btn-sound" id="btnSound" type="button" aria-label="静音开关">🔊</button>
+  </div>
+
+  <div class="legend">
+    <span><b class="note">♪ 音符</b> +10</span>
+    <span><b class="star">★ 金星</b> +30</span>
+    <span><b class="bomb">✕ 炸弹</b> −20・扣 1 命</span>
+    <span><b class="magnet">🧲 磁铁</b> 吸附音符 6 秒</span>
+    <span><b class="shield">🛡 护盾</b> 挡一次炸弹</span>
+    <span><b class="double">×2 双倍</b> 得分翻倍 8 秒</span>
+    <span><b class="fever">🔥 狂热</b> 20 连击触发・得分 ×1.5</span>
+  </div>
+  <p class="howto">拖动手指／鼠标，或用 ← → 方向键移动接拍篮；漏接只断连击，不扣命。键盘 1/2/3 切难度，M 静音。</p>
+
+  <footer id="diffInfo"></footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var W = 420, H = 640;
+  var BASKET_W = 76, BASKET_Y = H - 58;
+  var GAME_TIME = 60;
+  var FEVER_COMBO = 20, FEVER_TIME = 8;
+  var MAGNET_TIME = 6, DOUBLE_TIME = 8, MAGNET_R = 155;
+  var reducedMotion = false;
+  try { reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  // ---- 难度参数（普通 = v4 平衡：落速 230–340 并加速至 +50%、炸弹约 13%、金星约 8%）----
+  var DIFFS = {
+    easy:   { name: "简单", bpm: 124, spdMin: 200, spdMax: 290, bombP: 0.025, starP: 0.030, powerP: 0.020, aiSpeed: 480,
+              desc: "简单：BPM 124・谱面更疏・落速 200–290 px/s・炸弹约 8%。先熟悉节拍吧 ♪" },
+    normal: { name: "普通", bpm: 132, spdMin: 230, spdMax: 340, bombP: 0.060, starP: 0.037, powerP: 0.022, aiSpeed: 520,
+              desc: "普通：BPM 132・落速 230–340 px/s 并随时间加速至 +50%・炸弹约 13%・金星约 8%（v4 平衡参数）。" },
+    hard:   { name: "困难", bpm: 144, spdMin: 280, spdMax: 400, bombP: 0.150, starP: 0.050, powerP: 0.030, aiSpeed: 580,
+              desc: "困难：BPM 144・谱面加音・落速 280–400 px/s・炸弹约 18%。手速和耳朵一起上！" }
+  };
+  var diffKey = "normal";
+  try {
+    var savedDiff = localStorage.getItem("miku-star-catch-diff");
+    if (savedDiff && DIFFS[savedDiff]) diffKey = savedDiff;
+  } catch (e) {}
+  function cfg() { return DIFFS[diffKey]; }
+
+  // ---- 原创电子旋律谱面（8 小节循环，八分音符为一步；-1 = 休止）----
+  // 音级：0=C5 1=D5 2=E5 3=F5 4=G5 5=A5 6=B5 7=C6 8=D6 9=E6
+  var DEG_SEMI = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+  function degFreq(d) { return 523.25 * Math.pow(2, DEG_SEMI[d] / 12); }
+  var MELODY = [
+    -1,-1,-1,-1,-1,-1,-1,-1,   // 第 1 小节：前奏
+    -1,-1, 4,-1,-1, 2,-1,-1,   // G
+     1,-1,-1, 0,-1,-1, 2,-1,   // Am
+     3,-1,-1,-1, 2,-1,-1,-1,   // F
+     4,-1,-1, 7,-1,-1, 4,-1,   // C（高潮）
+     5,-1,-1, 4,-1, 2,-1,-1,   // G
+     3,-1,-1, 2,-1,-1, 1,-1,   // F
+     2,-1,-1,-1, 0,-1,-1,-1    // G → 回主音
+  ];
+  // 困难档在休止步加音（和弦内音）
+  var HARD_FILL = { 12: 2, 15: 1, 21: 2, 26: 3, 30: 2, 37: 5, 50: 3, 58: 1 };
+  // 每小节和弦：root = 贝斯根音频率，tones = 相对 C4 的半音（琶音/铺底）
+  var CHORDS = [
+    { root: 130.81, tones: [0, 4, 7, 12] },   // C
+    { root: 98.00,  tones: [-5, -1, 2, 7] },  // G
+    { root: 110.00, tones: [-3, 0, 4, 9] },   // Am
+    { root: 87.31,  tones: [-7, -3, 0, 5] },  // F
+    { root: 130.81, tones: [0, 4, 7, 12] },   // C
+    { root: 98.00,  tones: [-5, -1, 2, 7] },  // G
+    { root: 87.31,  tones: [-7, -3, 0, 5] },  // F
+    { root: 98.00,  tones: [-5, -1, 2, 7] }   // G
+  ];
+
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var el = {};
+  ["score","combo","lives","time","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
+   "modeTag","btnPlay","btnDemo","btnSound","diffInfo",
+   "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar",
+   "chipShield","chipDouble","chipDoubleText","chipDoubleBar"]
+    .forEach(function (id) { el[id] = document.getElementById(id); });
+  var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
+
+  // ---- 本地最高分（按难度分别保存；旧版单纪录迁移到普通）----
+  var bests = { easy: 0, normal: 0, hard: 0 };
+  try {
+    ["easy", "normal", "hard"].forEach(function (k) {
+      bests[k] = parseInt(localStorage.getItem("miku-star-catch-best-" + k) || "0", 10) || 0;
+    });
+    if (!bests.normal) {
+      var legacy = parseInt(localStorage.getItem("miku-star-catch-best") || "0", 10) || 0;
+      if (legacy) { bests.normal = legacy; localStorage.setItem("miku-star-catch-best-normal", String(legacy)); }
+    }
+  } catch (e) {}
+
+  // 星空
+  var stars = [];
+  for (var i = 0; i < 110; i++) {
+    stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.4,
+                 p: Math.random() * Math.PI * 2, s: 0.6 + Math.random() * 1.8 });
+  }
+
+  var state = "idle"; // idle | playing | ended
+  var demo = false;
+  var score, combo, maxCombo, lives, caught, timeLeft, elapsed;
+  var items = [], particles = [], floaters = [];
+  var basketX = W / 2, targetX = W / 2, shake = 0, flash = 0, now = 0;
+  var keys = {};
+  var magnetT = 0, doubleT = 0, shield = false;
+  var feverT = 0, feverReady = true, feverCount = 0, powerCount = 0;
+  var chart = [], chartIdx = 0, bgmStep = 0;
+  var banner = "", bannerT = 0, bannerColor = "#ffd95e";
+
+  function reset() {
+    score = 0; combo = 0; maxCombo = 0; lives = 3; caught = 0;
+    timeLeft = GAME_TIME; elapsed = 0;
+    items = []; particles = []; floaters = [];
+    basketX = W / 2; targetX = W / 2; shake = 0; flash = 0;
+    magnetT = 0; doubleT = 0; shield = false;
+    feverT = 0; feverReady = true; feverCount = 0; powerCount = 0;
+    chart = []; chartIdx = 0; bgmStep = 0;
+    banner = ""; bannerT = 0;
+    syncHud();
+  }
+
+  function setChip(chip, textEl, barEl, on, text, frac) {
+    chip.classList.toggle("on", !!on);
+    if (on) {
+      if (textEl && text) textEl.textContent = text;
+      if (barEl) barEl.style.width = Math.max(0, Math.min(100, frac * 100)) + "%";
+    }
+  }
+  function syncHud() {
+    el.score.textContent = score;
+    el.combo.textContent = combo;
+    el.comboStat.classList.toggle("hot", combo >= 10 && feverT <= 0);
+    el.comboStat.classList.toggle("fever", feverT > 0);
+    el.lives.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 3 - lives));
+    var t = Math.max(0, Math.ceil(timeLeft));
+    el.time.textContent = t;
+    el.time.classList.toggle("low", state === "playing" && t <= 10);
+    el.bestLabel.textContent = "最佳·" + cfg().name;
+    var shownBest = bests[diffKey];
+    if (state === "playing" && !demo && score > shownBest) shownBest = score;
+    el.best.textContent = shownBest;
+    setChip(el.chipFever, el.chipFeverText, el.chipFeverBar, feverT > 0,
+            "🔥 狂热 ×1.5 · " + Math.ceil(feverT) + "s", feverT / FEVER_TIME);
+    setChip(el.chipMagnet, el.chipMagnetText, el.chipMagnetBar, magnetT > 0,
+            "🧲 磁铁 · " + Math.ceil(magnetT) + "s", magnetT / MAGNET_TIME);
+    el.chipShield.classList.toggle("on", shield);
+    setChip(el.chipDouble, el.chipDoubleText, el.chipDoubleBar, doubleT > 0,
+            "×2 双倍分 · " + Math.ceil(doubleT) + "s", doubleT / DOUBLE_TIME);
+  }
+
+  // ---- 音频：WebAudio 合成原创电子旋律（伴奏 + 接音符奏主旋律）----
+  var audio = null, master = null, noiseBuf = null, muted = false;
+  function ensureAudio() {
+    if (!audio) {
+      try {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        var comp = audio.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.ratio.value = 6;
+        comp.connect(audio.destination);
+        master = audio.createGain();
+        master.gain.value = muted ? 0 : 0.9;
+        master.connect(comp);
+        noiseBuf = audio.createBuffer(1, audio.sampleRate * 0.5, audio.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1;
+      } catch (e) { audio = null; }
+    }
+    if (audio && audio.state === "suspended") audio.resume();
+  }
+  function toneAt(freq, t0, dur, type, vol, filterFreq, detune) {
+    if (!audio || !master) return;
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+    if (detune) o.detune.value = detune;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var node = o;
+    if (filterFreq) {
+      var f = audio.createBiquadFilter();
+      f.type = "lowpass"; f.frequency.value = filterFreq;
+      o.connect(f); node = f;
+    }
+    node.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function tone(freq, dur, type, vol, delay, filterFreq) {
+    if (!audio) return;
+    toneAt(freq, audio.currentTime + (delay || 0), dur, type, vol, filterFreq);
+  }
+  function noiseAt(t0, dur, filterType, filterFreq, vol) {
+    if (!audio || !master || !noiseBuf) return;
+    var src = audio.createBufferSource(); src.buffer = noiseBuf;
+    src.loop = true;
+    var f = audio.createBiquadFilter(); f.type = filterType; f.frequency.value = filterFreq;
+    var g = audio.createGain();
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+  function kickAt(t0, vol) {
+    if (!audio || !master) return;
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(150, t0);
+    o.frequency.exponentialRampToValueAtTime(48, t0 + 0.12);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+    o.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + 0.2);
+  }
+  // 主旋律音色：明亮合成器（锯齿+方波叠加）
+  function leadAt(freq, t0, vol) {
+    toneAt(freq, t0, 0.38, "sawtooth", vol, 2600);
+    toneAt(freq, t0, 0.3, "square", vol * 0.45, 3200, 4);
+    toneAt(freq * 2, t0, 0.18, "sine", vol * 0.25);
+  }
+  function sfxLead(freq) { if (audio) leadAt(freq, audio.currentTime, 0.15); }
+  function sfxStar() { tone(1318.51, 0.14, "sine", 0.13); tone(1567.98, 0.14, "sine", 0.13, 0.07); tone(2093, 0.22, "sine", 0.12, 0.14); }
+  function sfxBomb() { tone(140, 0.32, "sawtooth", 0.16); tone(82, 0.4, "square", 0.1, 0.02); if (audio) noiseAt(audio.currentTime, 0.25, "lowpass", 700, 0.14); }
+  function sfxMiss() { tone(330, 0.12, "sine", 0.05); }
+  function sfxPower() { [880, 1174.66, 1567.98].forEach(function (f, k) { tone(f, 0.16, "triangle", 0.13, k * 0.06); }); }
+  function sfxShieldBlock() { tone(1567.98, 0.2, "sine", 0.14); tone(2093, 0.28, "sine", 0.11, 0.05); if (audio) noiseAt(audio.currentTime, 0.12, "highpass", 4000, 0.05); }
+  function sfxFever() { [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach(function (f, k) { tone(f, 0.22, "sawtooth", 0.09, k * 0.055, 3000); }); }
+
+  el.btnSound.addEventListener("click", function () {
+    muted = !muted;
+    el.btnSound.textContent = muted ? "🔇" : "🔊";
+    el.btnSound.setAttribute("aria-label", muted ? "取消静音" : "静音开关");
+    if (!muted) ensureAudio();
+    if (master && audio) master.gain.setTargetAtTime(muted ? 0 : 0.9, audio.currentTime, 0.02);
+  });
+
+  // BGM 一步（八分音符）：电子鼓点 + 贝斯 + 琶音 + 铺底 + 极弱引导旋律
+  function scheduleStep(step, t0) {
+    var c = cfg();
+    var eighth = 60 / c.bpm / 2;
+    var bar = Math.floor(step / 8) % 8;
+    var s = step % 8;
+    var chord = CHORDS[bar];
+    // 鼓：底鼓在 1、3 拍（狂热时四踩），军鼓在 2、4 拍，踩镲在反拍
+    if (s === 0 || s === 4 || (feverT > 0 && (s === 2 || s === 6))) kickAt(t0, 0.5);
+    if (s === 2 || s === 6) noiseAt(t0, 0.13, "bandpass", 1900, 0.16);
+    if (s % 2 === 1) noiseAt(t0, 0.05, "highpass", 7500, feverT > 0 ? 0.07 : 0.045);
+    // 贝斯：根音律动
+    var bassSemi = [0, 0, 12, 0, 0, 12, 0, 7][s];
+    toneAt(chord.root * Math.pow(2, bassSemi / 12), t0, eighth * 0.92, "triangle", 0.16, 700);
+    toneAt(chord.root * Math.pow(2, bassSemi / 12), t0, eighth * 0.6, "square", 0.045, 500);
+    // 琶音：和弦音快速滚动
+    var arpIdx = [0, 1, 2, 3, 2, 1, 2, 3][s];
+    var arpFreq = 261.63 * Math.pow(2, chord.tones[arpIdx] / 12);
+    toneAt(arpFreq, t0, 0.16, "triangle", 0.05);
+    if (feverT > 0) toneAt(arpFreq * 2, t0, 0.12, "sine", 0.028);
+    // 铺底：每小节一次
+    if (s === 0) {
+      for (var k = 0; k < 3; k++) {
+        var pf = 261.63 * Math.pow(2, chord.tones[k] / 12);
+        toneAt(pf, t0, eighth * 8, "sawtooth", 0.016, 900, -6);
+        toneAt(pf, t0, eighth * 8, "sawtooth", 0.016, 900, 6);
+      }
+    }
+    // 引导旋律（很弱，接住音符时才是主唱）
+    var deg = MELODY[step % 64];
+    if (deg >= 0) toneAt(degFreq(deg), t0, 0.3, "sine", 0.028);
+  }
+  function updateBgm() {
+    if (!audio) { // 无音频时也推进步数，保持谱面同步
+      var eighth0 = 60 / cfg().bpm / 2;
+      while (bgmStep * eighth0 <= elapsed + 0.15) bgmStep++;
+      return;
+    }
+    var eighth = 60 / cfg().bpm / 2;
+    while (bgmStep * eighth <= elapsed + 0.15 && bgmStep * eighth < GAME_TIME) {
+      var stepTime = bgmStep * eighth;
+      scheduleStep(bgmStep, audio.currentTime + Math.max(0, stepTime - elapsed));
+      bgmStep++;
+    }
+  }
+
+  // ---- 谱面生成：事件到达篮口的时刻对齐节拍，提前按落速生成 ----
+  function buildChart() {
+    var c = cfg();
+    var eighth = 60 / c.bpm / 2;
+    var dist = BASKET_Y + 30; // 从 y=-30 落到篮口
+    var events = [];
+    var prevX = W / 2, prevTime = 0;
+    var powerTypes = ["magnet", "shield", "double"];
+    var powerIdx = 0, lastPowerTime = -6;
+    var noteIdxInLoop = 0;
+    for (var step = 0; step * eighth < GAME_TIME - 0.2; step++) {
+      var time = step * eighth;
+      var posInLoop = step % 64;
+      if (posInLoop === 0) noteIdxInLoop = 0;
+      var deg = MELODY[posInLoop];
+      var type = null, freq = 0;
+      if (deg >= 0) {
+        var drop = (diffKey === "easy" && noteIdxInLoop % 4 === 3);
+        noteIdxInLoop++;
+        if (!drop) { type = "note"; freq = degFreq(deg); }
+      } else if (diffKey === "hard" && HARD_FILL[posInLoop] !== undefined) {
+        type = "note"; freq = degFreq(HARD_FILL[posInLoop]);
+      }
+      if (!type && step >= 8 && time < GAME_TIME - 1.5) {
+        var sincePower = time - lastPowerTime;
+        if (sincePower > 11 || (sincePower > 5 && Math.random() < c.powerP)) {
+          type = powerTypes[powerIdx % 3]; powerIdx++;
+          lastPowerTime = time; freq = 880;
+        } else {
+          var roll = Math.random();
+          if (roll < c.bombP) type = "bomb";
+          else if (roll < c.bombP + c.starP) { type = "star"; freq = degFreq([4, 7, 9][Math.floor(Math.random() * 3)]); }
+        }
+      }
+      if (!type) continue;
+      // 横向位置：保证相邻事件来得及移动
+      var gap = Math.max(0.2, time - prevTime);
+      var maxDx = 90 + 270 * gap;
+      var x = 28 + Math.random() * (W - 56);
+      x = Math.max(prevX - maxDx, Math.min(prevX + maxDx, x));
+      x = Math.max(28, Math.min(W - 28, x));
+      if (type === "bomb" && gap < 0.5 && Math.abs(x - prevX) < 52) {
+        x = Math.max(28, Math.min(W - 28, x + (x <= prevX ? -64 : 64)));
+      }
+      var speedFactor = 1 + 0.5 * Math.min(1, time / GAME_TIME);
+      var vyBase = c.spdMin + Math.random() * (c.spdMax - c.spdMin);
+      var travel = dist / (vyBase * speedFactor);
+      events.push({ type: type, x: x, freq: freq, arrive: time, spawnAt: time - travel });
+      prevX = x; prevTime = time;
+    }
+    events.sort(function (a, b) { return a.spawnAt - b.spawnAt; });
+    return events;
+  }
+  function spawnEvent(ev) {
+    var dist = BASKET_Y + 30;
+    var remain = Math.max(0.35, ev.arrive - elapsed);
+    var isPower = ev.type === "magnet" || ev.type === "shield" || ev.type === "double";
+    items.push({
+      type: ev.type, x: ev.x, y: -30, freq: ev.freq,
+      vy: dist / remain,
+      r: isPower ? 20 : (ev.type === "star" ? 19 : 18),
+      rot: (Math.random() - 0.5) * (isPower ? 0.25 : 0.6),
+      vr: (Math.random() - 0.5) * (isPower ? 0.5 : 1.6)
+    });
+  }
+
+  // ---- 游戏流程 ----
+  function setDiffButtonsEnabled(enabled) {
+    diffBtns.forEach(function (b) { b.disabled = !enabled; });
+  }
+  function refreshDiffUI() {
+    diffBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-diff") === diffKey ? "true" : "false");
+    });
+    el.diffInfo.textContent = cfg().desc +
+      " 音乐为 WebAudio 合成的原创电子旋律，音符按谱面节拍掉落，接住它们奏出主旋律。最高分按难度保存在本机。";
+    syncHud();
+  }
+  function setDiff(key) {
+    if (!DIFFS[key] || state === "playing") return;
+    diffKey = key;
+    try { localStorage.setItem("miku-star-catch-diff", key); } catch (e) {}
+    refreshDiffUI();
+  }
+  diffBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setDiff(b.getAttribute("data-diff")); });
+  });
+
+  function start(isDemo) {
+    ensureAudio();
+    demo = isDemo;
+    reset();
+    chart = buildChart();
+    state = "playing";
+    el.overlay.classList.add("hidden");
+    el.ovRecord.classList.remove("on");
+    el.modeTag.classList.toggle("on", demo);
+    el.btnPlay.textContent = "↻ 重新开始";
+    setDiffButtonsEnabled(false);
+    banner = cfg().name + " · 开始 ♪";
+    bannerColor = "#7df0e1"; bannerT = 1.1;
+    syncHud();
+  }
+  el.btnPlay.addEventListener("click", function () { start(false); });
+  el.btnDemo.addEventListener("click", function () { start(true); });
+  el.overlay.addEventListener("pointerdown", function () {
+    if (state !== "playing") start(false);
+  });
+
+  function comment(s) {
+    if (s >= 1000) return "太厉害了！这节奏感，简直是天生的舞台搭档 ♪";
+    if (s >= 700) return "搞定！这场演出超闪亮，星光全被你接住了～";
+    if (s >= 450) return "不错嘛！哼，Miku 认可你的接拍实力了 ♪";
+    if (s >= 220) return "还可以啦，再练一次会更亮哦。加油！";
+    return "别灰心，Miku 陪你再来一局，下一场一定闪闪发光！";
+  }
+  function endGame(reason) {
+    state = "ended";
+    el.modeTag.classList.remove("on");
+    setDiffButtonsEnabled(true);
+    var isRecord = false;
+    if (!demo && score > bests[diffKey]) {
+      bests[diffKey] = score; isRecord = true;
+      try { localStorage.setItem("miku-star-catch-best-" + diffKey, String(score)); } catch (e) {}
+    }
+    el.ovTitle.textContent = demo ? "Miku 自己玩的成绩"
+      : (reason === "lives" ? "哎呀，命用完了…" : "演出结束！");
+    el.ovRecord.classList.toggle("on", isRecord);
+    el.ovScore.style.display = "block";
+    el.ovScore.textContent = score;
+    el.ovText.textContent = demo
+      ? "哼哼，这就是 Miku 亲自下场的实力 ♪\n换你来挑战看看？"
+      : comment(score);
+    el.ovDetail.textContent =
+      cfg().name + "难度 · 本局 " + score + " 分 · 最高分 " + bests[diffKey] + "\n" +
+      "接住 " + caught + " 个 · 最高连击 " + maxCombo +
+      " · 狂热 " + feverCount + " 次 · 道具 " + powerCount + " 个";
+    el.overlay.classList.remove("hidden");
+    el.btnPlay.textContent = "▶ 再玩一次";
+    syncHud();
+    if (audio && reason === "time") {
+      // 收尾和弦 C 大调
+      [261.63, 329.63, 392, 523.25].forEach(function (f) {
+        tone(f, 1.1, "triangle", 0.09, 0);
+      });
+      tone(1046.5, 0.5, "sine", 0.08, 0.05);
+    } else if (score >= 450) {
+      tone(1046.5, .18, "triangle", .12); tone(1318.51, .18, "triangle", .12, .12); tone(1567.98, .3, "triangle", .12, .24);
+    }
+  }
+
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 190;
+      particles.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70,
+                       life: 0.55 + Math.random() * 0.35, t: 0, color: color, r: 2 + Math.random() * 3 });
+    }
+  }
+  function floater(x, y, text, color) {
+    floaters.push({ x: x, y: y, text: text, color: color, t: 0 });
+  }
+  function showBanner(text, color) { banner = text; bannerColor = color; bannerT = 1.25; }
+
+  function multiplier() {
+    return (doubleT > 0 ? 2 : 1) * (feverT > 0 ? 1.5 : 1);
+  }
+  function bumpCombo() {
+    combo++; caught++;
+    if (combo > maxCombo) maxCombo = combo;
+    if (combo >= FEVER_COMBO && feverT <= 0 && feverReady) {
+      feverT = FEVER_TIME; feverReady = false; feverCount++;
+      showBanner("🔥 狂热模式！得分 ×1.5", "#ffb03c");
+      burst(basketX, BASKET_Y - 30, "#ffb03c", 30);
+      burst(basketX, BASKET_Y - 30, "#ff69b4", 22);
+      sfxFever();
+    }
+  }
+  function breakCombo() {
+    combo = 0;
+    feverReady = true;
+  }
+
+  function catchItem(it) {
+    if (it.type === "bomb") {
+      if (shield) {
+        shield = false;
+        burst(it.x, BASKET_Y, "#6ee7ff", 24);
+        floater(it.x, BASKET_Y - 36, "🛡 护盾挡下！", "#6ee7ff");
+        sfxShieldBlock();
+        shake = Math.max(shake, 0.12);
+        return;
+      }
+      lives--; score = Math.max(0, score - 20);
+      breakCombo(); feverT = 0;
+      shake = reducedMotion ? 0.12 : 0.35;
+      flash = reducedMotion ? 0.08 : 0.25;
+      burst(it.x, BASKET_Y, "#ff7b7b", 22);
+      floater(it.x, BASKET_Y - 34, "−20 💥", "#ff9b9b");
+      sfxBomb();
+      if (lives <= 0) { syncHud(); endGame("lives"); }
+      return;
+    }
+    if (it.type === "magnet" || it.type === "shield" || it.type === "double") {
+      bumpCombo(); powerCount++;
+      sfxPower();
+      if (it.type === "magnet") {
+        magnetT = MAGNET_TIME;
+        burst(it.x, BASKET_Y, "#c792ff", 20);
+        floater(it.x, BASKET_Y - 36, "🧲 磁铁启动！", "#d9b3ff");
+      } else if (it.type === "double") {
+        doubleT = DOUBLE_TIME;
+        burst(it.x, BASKET_Y, "#ff9de2", 20);
+        floater(it.x, BASKET_Y - 36, "×2 双倍分！", "#ffb7e6");
+      } else if (shield) {
+        var bonus = Math.round(50 * multiplier());
+        score += bonus;
+        burst(it.x, BASKET_Y, "#6ee7ff", 20);
+        floater(it.x, BASKET_Y - 36, "🛡 已有护盾 +" + bonus, "#6ee7ff");
+      } else {
+        shield = true;
+        burst(it.x, BASKET_Y, "#6ee7ff", 20);
+        floater(it.x, BASKET_Y - 36, "🛡 护盾就位！", "#6ee7ff");
+      }
+      return;
+    }
+    bumpCombo();
+    var base, label, color;
+    if (it.type === "star") {
+      base = 30; color = "#ffd95e";
+      burst(it.x, BASKET_Y, "#ffd95e", 20); sfxStar();
+      if (it.freq) sfxLead(it.freq);
+    } else {
+      base = 10 + (combo >= 10 ? 5 : 0); color = "#5ff2df";
+      burst(it.x, BASKET_Y, "#39c5bb", 12);
+      if (it.freq) sfxLead(it.freq);
+    }
+    var gain = Math.round(base * multiplier());
+    score += gain;
+    label = "+" + gain + (it.type === "star" ? " ★" : " ♪") +
+            (doubleT > 0 ? " ×2" : "") + (feverT > 0 ? " 🔥" : "");
+    floater(it.x, BASKET_Y - 34, label, color);
+  }
+
+  // ---- AI：追最早落地的音符/金星/道具，炸弹将落地且靠近时闪开（有护盾则不躲）----
+  function aiMove(dt) {
+    var i, it, tLand;
+    if (!shield) {
+      for (i = 0; i < items.length; i++) {
+        it = items[i];
+        if (it.type !== "bomb") continue;
+        tLand = (BASKET_Y - it.y) / it.vy;
+        if (tLand > -0.05 && tLand < 0.5 && Math.abs(it.x - basketX) < BASKET_W / 2 + 34) {
+          var dir = basketX <= it.x ? -1 : 1;
+          if (basketX < 70) dir = 1;
+          if (basketX > W - 70) dir = -1;
+          basketX += dir * cfg().aiSpeed * dt;
+          return;
+        }
+      }
+    }
+    var target = null, bestT = Infinity;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (it.type === "bomb") continue;
+      tLand = (BASKET_Y - it.y) / it.vy;
+      if (tLand < -0.05) continue;
+      // 道具稍微优先
+      var weighted = (it.type === "note" || it.type === "star") ? tLand : tLand - 0.25;
+      if (weighted < bestT) { bestT = weighted; target = it; }
+    }
+    if (target) {
+      var dx = target.x - basketX;
+      var step = Math.max(-cfg().aiSpeed * dt, Math.min(cfg().aiSpeed * dt, dx));
+      basketX += step;
+    }
+  }
+
+  function update(dt) {
+    if (state !== "playing") return;
+    elapsed += dt;
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; syncHud(); endGame("time"); return; }
+    updateBgm();
+
+    if (magnetT > 0) magnetT = Math.max(0, magnetT - dt);
+    if (doubleT > 0) doubleT = Math.max(0, doubleT - dt);
+    if (feverT > 0) feverT = Math.max(0, feverT - dt);
+
+    while (chartIdx < chart.length && chart[chartIdx].spawnAt <= elapsed) {
+      spawnEvent(chart[chartIdx]);
+      chartIdx++;
+    }
+
+    if (demo) {
+      aiMove(dt);
+    } else if (keys.left || keys.right) {
+      basketX += (keys.right ? 1 : -1) * 560 * dt;
+      targetX = basketX;
+    } else {
+      basketX += (targetX - basketX) * Math.min(1, dt * 22);
+    }
+    basketX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, basketX));
+
+    // 狂热尾迹粒子
+    if (feverT > 0 && !reducedMotion) {
+      for (var p = 0; p < 2; p++) {
+        particles.push({ x: basketX + (Math.random() - 0.5) * BASKET_W, y: BASKET_Y + 18,
+                         vx: (Math.random() - 0.5) * 40, vy: 60 + Math.random() * 80,
+                         life: 0.45, t: 0, color: Math.random() < 0.5 ? "#ffb03c" : "#ff69b4",
+                         r: 2 + Math.random() * 2.5 });
+      }
+    }
+
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      it.y += it.vy * dt;
+      it.rot += it.vr * dt;
+      // 磁铁吸附附近音符/金星
+      if (magnetT > 0 && (it.type === "note" || it.type === "star")) {
+        var dx = basketX - it.x;
+        if (Math.abs(dx) < MAGNET_R && it.y > BASKET_Y - 280 && it.y < BASKET_Y + 10) {
+          it.x += dx * Math.min(1, dt * 6.5);
+        }
+      }
+      var caughtIt = it.y > BASKET_Y - 16 && it.y < BASKET_Y + 22 &&
+                     Math.abs(it.x - basketX) <= BASKET_W / 2 + it.r * 0.45;
+      if (caughtIt) {
+        items.splice(i, 1);
+        catchItem(it);
+        if (state !== "playing") return;
+      } else if (it.y > H + 34) {
+        items.splice(i, 1);
+        if (it.type === "note" || it.type === "star") {
+          if (combo > 0) sfxMiss();
+          breakCombo();
+        }
+      }
+    }
+    syncHud();
+  }
+
+  // ---- 绘制 ----
+  function beatPhase() {
+    var beat = 60 / cfg().bpm;
+    return (elapsed / beat) % 1;
+  }
+  function drawBackground() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    if (feverT > 0) {
+      g.addColorStop(0, "#3d1030"); g.addColorStop(0.55, "#2a0f2e"); g.addColorStop(1, "#160a1e");
+    } else {
+      g.addColorStop(0, "#07303e"); g.addColorStop(0.55, "#04202e"); g.addColorStop(1, "#02121c");
+    }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 五线谱轨道（竖线）
+    ctx.strokeStyle = feverT > 0 ? "rgba(255,157,226,.16)" : "rgba(125,240,225,.13)";
+    ctx.lineWidth = 1.5;
+    for (var lane = 1; lane <= 5; lane++) {
+      var lx = lane * W / 6;
+      ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H - 44); ctx.stroke();
+    }
+    // 谱面横线：随节拍滚动的拍线
+    if (state === "playing") {
+      var beat = 60 / cfg().bpm;
+      var scroll = (elapsed / beat) % 1;
+      ctx.strokeStyle = "rgba(125,240,225,.07)";
+      ctx.lineWidth = 1;
+      for (var row = 0; row < 9; row++) {
+        var ry = ((row + scroll) / 9) * (H - 44);
+        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
+      }
+    }
+    // 月亮
+    var mg = ctx.createRadialGradient(356, 74, 6, 356, 74, 70);
+    mg.addColorStop(0, "rgba(255,246,200,.95)"); mg.addColorStop(0.35, "rgba(255,240,180,.35)"); mg.addColorStop(1, "rgba(255,240,180,0)");
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(356, 74, 70, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.arc(356, 74, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(230,205,140,.5)";
+    ctx.beginPath(); ctx.arc(348, 66, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(364, 82, 4, 0, Math.PI * 2); ctx.fill();
+    // 星星
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = 0.35 + 0.65 * Math.abs(Math.sin(now * s.s + s.p));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = i % 7 === 0 ? "#ffe9a8" : "#c9fff6";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 舞台地板 + 判定线（随节拍脉冲）
+    var fg = ctx.createLinearGradient(0, H - 44, 0, H);
+    fg.addColorStop(0, feverT > 0 ? "rgba(255,105,180,.24)" : "rgba(57,197,187,.20)");
+    fg.addColorStop(1, "rgba(57,197,187,.02)");
+    ctx.fillStyle = fg; ctx.fillRect(0, H - 44, W, 44);
+    var pulse = state === "playing" && !reducedMotion ? (1 - beatPhase()) : 0.4;
+    ctx.strokeStyle = feverT > 0
+      ? "rgba(255,176,60," + (0.45 + 0.55 * pulse) + ")"
+      : "rgba(125,240,225," + (0.3 + 0.55 * pulse) + ")";
+    ctx.lineWidth = 2 + 2 * pulse;
+    ctx.beginPath(); ctx.moveTo(0, BASKET_Y - 14); ctx.lineTo(W, BASKET_Y - 14); ctx.stroke();
+    ctx.strokeStyle = "rgba(125,240,225,.45)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, H - 44); ctx.lineTo(W, H - 44); ctx.stroke();
+    // 节拍指示：4 个拍点 + 小节进度
+    if (state === "playing") {
+      var beatLen = 60 / cfg().bpm;
+      var curBeat = Math.floor(elapsed / beatLen) % 4;
+      var barProg = (elapsed / (beatLen * 4)) % 1;
+      for (var b = 0; b < 4; b++) {
+        var bx = W / 2 - 33 + b * 22;
+        var active = b === curBeat;
+        ctx.globalAlpha = active ? 1 : 0.32;
+        ctx.fillStyle = feverT > 0 ? "#ffb03c" : "#7df0e1";
+        ctx.beginPath();
+        ctx.arc(bx, 56, active ? 5 + 2.5 * pulse : 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = "rgba(125,240,225,.35)";
+      ctx.fillRect(W / 2 - 44, 68, 88, 3);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = feverT > 0 ? "#ffb03c" : "#7df0e1";
+      ctx.fillRect(W / 2 - 44, 68, 88 * barProg, 3);
+    }
+    // 狂热边缘辉光
+    if (feverT > 0) {
+      var glowA = reducedMotion ? 0.35 : 0.3 + 0.25 * Math.sin(now * 9);
+      ctx.strokeStyle = "rgba(255,105,180," + glowA + ")";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(3, 3, W - 6, H - 6);
+    }
+  }
+
+  function drawItem(it) {
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    var isPower = it.type === "magnet" || it.type === "shield" || it.type === "double";
+    if (isPower && !reducedMotion) {
+      var sc = 1 + 0.09 * Math.sin(now * 6 + it.x);
+      ctx.scale(sc, sc);
+    }
+    ctx.rotate(it.rot);
+    var conf = {
+      note:   { bg: "rgba(20,140,135,.92)", ring: "#5ff2df", fg: "#eafffb", ch: "♪", fs: 23 },
+      star:   { bg: "rgba(150,105,10,.92)", ring: "#ffd95e", fg: "#fff6d8", ch: "★", fs: 24 },
+      bomb:   { bg: "rgba(90,18,24,.95)",   ring: "#ff7b7b", fg: "#ffd9d9", ch: "✕", fs: 23 },
+      magnet: { bg: "rgba(74,32,110,.95)",  ring: "#c792ff", fg: "#f3e8ff", ch: "🧲", fs: 20 },
+      shield: { bg: "rgba(14,70,96,.95)",   ring: "#6ee7ff", fg: "#e6fbff", ch: "🛡", fs: 20 },
+      double: { bg: "rgba(110,26,80,.95)",  ring: "#ff9de2", fg: "#ffe3f4", ch: "×2", fs: 17 }
+    }[it.type];
+    ctx.shadowColor = conf.ring; ctx.shadowBlur = it.type === "bomb" ? 14 : 18;
+    ctx.fillStyle = conf.bg;
+    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = conf.ring; ctx.lineWidth = isPower ? 3 : 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.stroke();
+    if (isPower) {
+      ctx.strokeStyle = conf.ring; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, it.r + 4.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = conf.fg;
+    ctx.font = "800 " + conf.fs + "px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(conf.ch, 0, 1);
+    ctx.restore();
+  }
+
+  function drawBasket() {
+    var bob = state === "playing" ? 0 : Math.sin(now * 2.2) * 3;
+    var x = basketX, y = BASKET_Y + bob, hw = BASKET_W / 2;
+    // 磁铁吸附圈
+    if (magnetT > 0) {
+      var mr = MAGNET_R * 0.62 + (reducedMotion ? 0 : Math.sin(now * 5) * 5);
+      ctx.strokeStyle = "rgba(199,146,255,.4)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 7]);
+      ctx.beginPath(); ctx.arc(x, y - 8, mr, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // 影子
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.beginPath(); ctx.ellipse(x, H - 36, hw * 0.95, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(x, y);
+    // 篮身
+    var g = ctx.createLinearGradient(0, -14, 0, 30);
+    if (feverT > 0) { g.addColorStop(0, "#ffb03c"); g.addColorStop(1, "#e64a8c"); }
+    else if (doubleT > 0) { g.addColorStop(0, "#ffe98a"); g.addColorStop(1, "#d98a1f"); }
+    else { g.addColorStop(0, "#5ff2df"); g.addColorStop(1, "#128a7e"); }
+    ctx.shadowColor = feverT > 0 ? "rgba(255,140,60,.9)"
+      : doubleT > 0 ? "rgba(255,205,60,.85)" : "rgba(57,197,187,.8)";
+    ctx.shadowBlur = feverT > 0 ? 30 : 20;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-hw, -14); ctx.lineTo(hw, -14);
+    ctx.lineTo(hw - 11, 26); ctx.quadraticCurveTo(0, 34, -(hw - 11), 26);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    // 篮口
+    ctx.fillStyle = feverT > 0 ? "#6e1f3f" : "#0b5a52";
+    ctx.beginPath(); ctx.ellipse(0, -14, hw, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#b8fff4"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, -14, hw, 9, 0, 0, Math.PI * 2); ctx.stroke();
+    // 编织纹
+    ctx.strokeStyle = "rgba(3,48,44,.35)"; ctx.lineWidth = 2;
+    [-22, 0, 22].forEach(function (ox) {
+      ctx.beginPath(); ctx.moveTo(ox, -6); ctx.lineTo(ox * 0.8, 26); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(-hw + 5, 6); ctx.lineTo(hw - 5, 6); ctx.stroke();
+    // 麦克风
+    ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("🎤", hw - 2, -26);
+    // 蝴蝶结（粉）
+    ctx.fillStyle = "#ff69b4";
+    ctx.beginPath(); ctx.ellipse(-11, -22, 10, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(11, -22, 10, 6, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ff8fc4";
+    ctx.beginPath(); ctx.arc(0, -22, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // 护盾环
+    if (shield) {
+      ctx.strokeStyle = "rgba(110,231,255,.85)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 6]);
+      ctx.lineDashOffset = reducedMotion ? 0 : -now * 26;
+      ctx.shadowColor = "rgba(110,231,255,.8)"; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.ellipse(x, y - 2, hw + 13, 34, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawFx(dt) {
+    var i, p, f;
+    for (i = particles.length - 1; i >= 0; i--) {
+      p = particles[i]; p.t += dt;
+      if (p.t >= p.life) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+      ctx.globalAlpha = 1 - p.t / p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (i = floaters.length - 1; i >= 0; i--) {
+      f = floaters[i]; f.t += dt;
+      if (f.t > 0.85) { floaters.splice(i, 1); continue; }
+      ctx.globalAlpha = 1 - f.t / 0.85;
+      ctx.fillStyle = f.color;
+      ctx.font = "800 19px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(f.text, f.x, f.y - f.t * 46);
+    }
+    ctx.globalAlpha = 1;
+    // 中央横幅（开始/狂热）
+    if (bannerT > 0) {
+      bannerT -= dt;
+      var bt = Math.max(0, bannerT);
+      var scale = reducedMotion ? 1 : 1 + 0.25 * Math.max(0, bt - 1);
+      ctx.save();
+      ctx.translate(W / 2, 210);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = Math.min(1, bt * 2.2);
+      ctx.font = "900 30px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = bannerColor; ctx.shadowBlur = 22;
+      ctx.fillStyle = bannerColor;
+      ctx.fillText(banner, 0, 0);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  var last = performance.now();
+  function frame(ts) {
+    var dt = Math.min(0.033, (ts - last) / 1000);
+    last = ts; now = ts / 1000;
+    update(dt);
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    if (shake > 0) {
+      shake -= dt;
+      ctx.translate((Math.random() - 0.5) * 12 * shake / 0.35, (Math.random() - 0.5) * 10 * shake / 0.35);
+    }
+    drawBackground();
+    items.forEach(drawItem);
+    drawBasket();
+    drawFx(dt);
+    if (flash > 0) {
+      flash -= dt;
+      ctx.fillStyle = "rgba(255,60,60," + Math.max(0, flash) * 0.9 + ")";
+      ctx.fillRect(-20, -20, W + 40, H + 40);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---- 操作 ----
+  function pointerToX(e) {
+    var rect = canvas.getBoundingClientRect();
+    return (e.clientX - rect.left) / rect.width * W;
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    ensureAudio();
+    if (state === "playing" && !demo) targetX = pointerToX(e);
+    else if (state !== "playing") start(false);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (state === "playing" && !demo &&
+        (e.pointerType === "mouse" || e.buttons > 0 || e.pointerType === "touch")) {
+      targetX = pointerToX(e);
+    }
+  });
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { keys.left = true; e.preventDefault(); }
+    if (e.key === "ArrowRight") { keys.right = true; e.preventDefault(); }
+    if ((e.key === " " || e.key === "Enter") && state !== "playing") { start(false); e.preventDefault(); }
+    if (e.key === "1") setDiff("easy");
+    if (e.key === "2") setDiff("normal");
+    if (e.key === "3") setDiff("hard");
+    if (e.key === "m" || e.key === "M") el.btnSound.click();
+  });
+  window.addEventListener("keyup", function (e) {
+    if (e.key === "ArrowLeft") keys.left = false;
+    if (e.key === "ArrowRight") keys.right = false;
+  });
+
+  reset();
+  refreshDiffUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
