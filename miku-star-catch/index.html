@@ -339,7 +339,7 @@
         <button class="btn-pause-sub" id="btnRestart" type="button">↻ 重新开始</button>
         <button class="btn-pause-sub" id="btnMenu" type="button">⌂ 回主菜单</button>
       </div>
-      <p class="detail">点任意空白处或按 Esc / P 也可继续</p>
+      <p class="detail">按 Esc / P 也可继续</p>
     </div>
     <div class="overlay" id="overlay">
       <div class="big" id="ovTitle">准备好上场了吗？</div>
@@ -1239,10 +1239,6 @@
   el.btnResume.addEventListener("click", function () { resumeGame(); });
   el.btnRestart.addEventListener("click", function () { start(demo); });
   el.btnMenu.addEventListener("click", function () { toMenu(); });
-  el.pauseOverlay.addEventListener("pointerdown", function (e) {
-    if (e.target.closest && e.target.closest("button")) return;
-    resumeGame(); // 点空白处继续
-  });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) pauseGame(); // 切后台/来电话自动暂停
   });
