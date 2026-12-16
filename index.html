@@ -79,7 +79,7 @@ header{
   filter:blur(28px) saturate(.55) brightness(1.18);
 }
 .hero-inner{position:relative;padding:56px 8% 48px;text-align:center}
-.hero-card{
+.hero-card{transition:opacity 1.2s ease;
   width:min(560px,92%);aspect-ratio:16/9;object-fit:cover;
   border-radius:24px;box-shadow:0 18px 44px rgba(23,63,61,.22);
   display:block;margin:0 auto;
@@ -277,9 +277,11 @@ body,header,.card,.work-card,.heatmap{transition:background .4s ease,color .4s e
   .repo-meta.date{display:none}
   .more{display:none}
 }
+.bg-layer{position:fixed;inset:0;z-index:-1;background:center top/cover no-repeat;opacity:0;transition:opacity 2s ease;pointer-events:none}
 </style>
 </head>
 <body>
+<div class="bg-layer" id="bgLayer"></div>
 
 <header>
   <a class="logo" href="#top"><b>chaosjacker</b><span>CHAOS JACKER</span></a>
@@ -747,6 +749,26 @@ bgmBtn.addEventListener("click", () => {
 });
 
 autoFetchGithubData();
+/* rotating hero + background */
+(function(){
+  const heroImgs=["moon-banner.jpg","AI_1790003503497.png"];
+  const bgImgs=["yachiyo-bg.jpg","torinoaqua_394aa6b23d9042e18c0026784cad3fbf.jpg"];
+  heroImgs.concat(bgImgs).forEach(src=>{const i=new Image();i.src=src;});
+  const card=document.querySelector(".hero-card");
+  const heroBg=document.querySelector(".hero-bg");
+  const layer=document.getElementById("bgLayer");
+  let idx=0;
+  setInterval(()=>{
+    idx=(idx+1)%2;
+    if(card){card.style.opacity=0;setTimeout(()=>{card.src=heroImgs[idx];card.style.opacity=1;},600);}
+    if(heroBg){heroBg.style.backgroundImage='url("'+heroImgs[idx]+'")';}
+    if(layer){
+      const dark=document.documentElement.getAttribute("data-theme")==="dark";
+      layer.style.backgroundImage='linear-gradient('+(dark?'rgba(11,22,34,.86),rgba(11,22,34,.93)':'rgba(255,255,255,.93),rgba(255,255,255,.96)')+'),url("'+bgImgs[idx]+'")';
+      layer.style.opacity=idx?1:0;
+    }
+  },8000);
+})();
 </script>
 </body>
 </html>
