@@ -228,6 +228,28 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
 #miniSpeech.show{opacity:1;transform:none}
 @media (max-width:640px){#miniYachiyo{width:50px;right:12px;bottom:12px}#miniSpeech{right:68px;bottom:52px}}
 
+
+/* ---------- music playlist ---------- */
+.playlist{background:#fff;border-radius:28px;padding:14px 22px;box-shadow:var(--shadow)}
+.playlist-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 4px 12px;border-bottom:1px solid #e3f0ee}
+.playlist-head b{font-size:17px}
+.playlist-head a{color:var(--teal-dark);font-weight:700;font-size:13px;white-space:nowrap;border:1.5px solid var(--teal);padding:4px 16px;border-radius:999px;transition:background .2s ease,transform .2s ease}
+.playlist-head a:hover{background:var(--pale);transform:translateY(-2px)}
+.track{display:flex;align-items:center;gap:16px;padding:15px 8px;border-bottom:1px solid #eef5f4;border-radius:16px;transition:background .2s ease,transform .2s ease}
+.track:last-of-type{border-bottom:none}
+.track:hover{background:var(--pale);transform:translateY(-2px)}
+.track .play{flex:none;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:3px;box-shadow:0 6px 16px rgba(57,197,187,.35);transition:transform .2s ease}
+.track:hover .play{transform:scale(1.1)}
+.track .tinfo{flex:1;min-width:0}
+.track .ttitle{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track .tartist{color:var(--muted);font-size:13px}
+.track .ttag{flex:none;border:1.5px solid var(--teal);color:var(--teal-dark);padding:2px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.playlist-note{color:var(--muted);font-size:12.5px;text-align:center;padding:12px 0 8px;letter-spacing:1px}
+html[data-theme="dark"] .playlist{background:rgba(18,38,56,.85);backdrop-filter:blur(10px)}
+html[data-theme="dark"] .playlist-head{border-bottom-color:rgba(57,197,187,.15)}
+html[data-theme="dark"] .track{border-bottom-color:rgba(57,197,187,.1)}
+@media (max-width:640px){.track .ttag{display:none}}
+
 /* ---------- dark mode ---------- */
 html[data-theme="dark"]{
   --ink:#dceeea;--muted:#8fb5b0;--pale:#12303a;--teal-dark:#5fd8cd;
@@ -281,6 +303,7 @@ body,header,.card,.work-card,.heatmap{transition:background .4s ease,color .4s e
     <a href="#profile">PROFILE</a>
     <a href="#projects">PROJECTS</a>
     <a href="#works">WORKS</a>
+    <a href="#music">MUSIC</a>
     <a href="#activity">ACTIVITY</a>
     <a href="#stack">STACK</a>
     <a href="https://github.com/chaosjacker" target="_blank" rel="noopener">GITHUB</a>
@@ -378,9 +401,49 @@ body,header,.card,.work-card,.heatmap{transition:background .4s ease,color .4s e
     </div>
   </section>
 
+  <!-- music -->
+  <section id="music" class="reveal">
+    <div class="sec-head right">
+      <h2>MUSIC</h2>
+      <div class="sec-sub">最近在听</div>
+    </div>
+    <div class="playlist">
+      <div class="playlist-head">
+        <b>chaos 的歌单</b>
+        <a href="https://open.spotify.com/playlist/63H42dJ8yBHzL002Ka2leb" target="_blank" rel="noopener">汽水点赞 · 完整歌单 →</a>
+      </div>
+      <a class="track" href="https://open.spotify.com/track/4yNk9iz9WVJikRFle3XEvn" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <span class="tinfo"><span class="ttitle">golden hour</span><br><span class="tartist">JVKE</span></span>
+        <span class="ttag">黄昏</span>
+      </a>
+      <a class="track" href="https://open.spotify.com/track/0jjygW2mhgfVT8OOgEyp7U" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <span class="tinfo"><span class="ttitle">AIYOU</span><br><span class="tartist">Eve</span></span>
+        <span class="ttag">日系</span>
+      </a>
+      <a class="track" href="https://open.spotify.com/search/%E6%88%91%E7%94%A8%E4%BB%80%E4%B9%88%E6%8A%8A%E4%BD%A0%E7%95%99%E4%BD%8F%20%E7%A6%8F%E7%A6%84%E5%AF%BF" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <span class="tinfo"><span class="ttitle">我用什么把你留住</span><br><span class="tartist">福禄寿</span></span>
+        <span class="ttag">治愈</span>
+      </a>
+      <a class="track" href="https://open.spotify.com/search/blue%20yung%20kai" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <span class="tinfo"><span class="ttitle">blue</span><br><span class="tartist">yung kai</span></span>
+        <span class="ttag">蓝色</span>
+      </a>
+      <a class="track" href="https://open.spotify.com/track/1TbxAY9cb9MbvTifjcvSkJ" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <span class="tinfo"><span class="ttitle">this is what winter feels like</span><br><span class="tartist">JVKE</span></span>
+        <span class="ttag">冬天</span>
+      </a>
+      <div class="playlist-note">点任意一首，在 Spotify 播放</div>
+    </div>
+  </section>
+
   <!-- activity -->
   <section id="activity" class="reveal">
-    <div class="sec-head right">
+    <div class="sec-head left">
       <h2>ACTIVITY</h2>
     </div>
     <div class="cards">
@@ -411,7 +474,7 @@ body,header,.card,.work-card,.heatmap{transition:background .4s ease,color .4s e
 
   <!-- stack -->
   <section id="stack" class="reveal">
-    <div class="sec-head left">
+    <div class="sec-head right">
       <h2>STACK</h2>
     </div>
     <div class="stack-icons">
