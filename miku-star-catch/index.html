@@ -221,6 +221,69 @@
     .overlay p { font-size: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .overlay, button { transition: none; } }
+
+  .gacha-bar { display: flex; gap: 10px; margin-top: 10px; }
+  .gacha-bar button { flex: 1; min-height: 46px; font-size: 15.5px; }
+  .btn-gacha { color: #3a2400; background: linear-gradient(135deg,#ffe98a,#ffb03c 60%,#ff8fb8); box-shadow: 0 8px 22px rgba(255,176,60,.35); }
+  .btn-album { color: #e6dcff; background: linear-gradient(135deg, rgba(140,110,255,.85), rgba(90,60,200,.85)); box-shadow: 0 8px 22px rgba(140,110,255,.3); }
+  .gacha-modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+    background: rgba(2,10,16,.82); backdrop-filter: blur(5px); padding: 14px; }
+  .gacha-modal.on { display: flex; }
+  .gacha-panel { width: min(440px, 96vw); max-height: 92dvh; overflow-y: auto; border-radius: 20px; padding: 16px 14px;
+    background: linear-gradient(180deg,#0a2e3a,#051a24); border: 1px solid rgba(125,240,225,.4);
+    box-shadow: 0 24px 60px rgba(0,0,0,.6); text-align: center; }
+  .gacha-panel h2 { margin: 0 0 4px; font-size: 21px; color: #c9fff6; letter-spacing: .06em; }
+  .gacha-wallet { font-size: 14px; color: #ffe98a; font-weight: 800; margin-bottom: 4px; }
+  .gacha-rates { font-size: 12px; color: #8fd6cf; line-height: 1.7; margin-bottom: 10px; }
+  .gacha-stage { min-height: 252px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .gacha-hint { color: #9fd8d2; font-size: 14.5px; line-height: 1.8; padding: 0 12px; }
+  .card3d { width: 176px; height: 246px; perspective: 800px; }
+  .card3d .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.7,.3,1.2); }
+  .card3d.flipped .inner { transform: rotateY(180deg); }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 14px; overflow: hidden; }
+  .card-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: radial-gradient(circle at 50% 38%, rgba(255,233,138,.35), transparent 55%), linear-gradient(160deg,#123f52,#071c2c);
+    border: 2px solid rgba(255,217,94,.65); color: #ffe98a; font-size: 44px; }
+  .card-back small { font-size: 13px; letter-spacing: .3em; color: #b8fff4; }
+  .card-front { transform: rotateY(180deg); }
+  .ccard { width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; position: relative; background: #0a2432; }
+  .ccard .art { flex: 1; min-height: 0; }
+  .ccard .art svg { width: 100%; height: 100%; display: block; }
+  .ccard .cmeta { padding: 6px 8px 8px; background: rgba(3,20,28,.92); text-align: center; }
+  .ccard .cname { font-size: 16px; font-weight: 900; color: #fff; line-height: 1.25; }
+  .ccard .ctitle { font-size: 11.5px; color: #9fd8d2; }
+  .ccard .rarity { position: absolute; top: 7px; left: 7px; z-index: 2; font-size: 13px; font-weight: 900;
+    padding: 2px 10px; border-radius: 999px; letter-spacing: .08em; }
+  .ccard .duptag { position: absolute; top: 7px; right: 7px; z-index: 2; font-size: 11.5px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; background: rgba(3,20,28,.8); color: #ffe98a; }
+  .r-N { border: 2px solid #9fb6bd; } .r-N .rarity { background: #9fb6bd; color: #22303a; }
+  .r-R { border: 2px solid #57b8ff; box-shadow: 0 0 16px rgba(87,184,255,.45); } .r-R .rarity { background: #57b8ff; color: #04283f; }
+  .r-SR { border: 2px solid #c792ff; box-shadow: 0 0 22px rgba(199,146,255,.65); } .r-SR .rarity { background: linear-gradient(135deg,#e3c2ff,#a86bff); color: #2a0a4a; }
+  .r-SSR { border: 2px solid #ffd95e; box-shadow: 0 0 34px rgba(255,217,94,.85), 0 0 70px rgba(255,105,180,.4); }
+  .r-SSR .rarity { background: linear-gradient(135deg,#ffe98a,#ffb03c,#ff8fb8); color: #4a2400; }
+  .r-SSR::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 62%);
+    background-size: 250% 100%; animation: ssrshine 1.6s ease-in-out infinite; }
+  @keyframes ssrshine { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
+  .gacha-result { min-height: 24px; font-size: 15px; font-weight: 800; color: #ffe98a; margin: 8px 0 2px; }
+  .gacha-actions { display: flex; gap: 9px; margin-top: 10px; }
+  .gacha-actions button { flex: 1; min-height: 48px; font-size: 15.5px; }
+  .btn-draw { color: #3a2400; background: linear-gradient(135deg,#ffe98a,#ffb03c); }
+  .btn-draw:disabled { opacity: .45; cursor: default; }
+  .btn-gclose { color: #b8fff4; background: rgba(10,60,66,.75); border: 1px solid rgba(125,240,225,.4); }
+  .btn-dust { width: 100%; min-height: 40px; margin-top: 9px; font-size: 13.5px; color: #e6dcff;
+    background: rgba(90,60,200,.35); border: 1px solid rgba(199,146,255,.5); }
+  .btn-dust:disabled { opacity: .4; cursor: default; }
+  .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .album-cell { aspect-ratio: 176/246; }
+  .album-cell .ccard .cname { font-size: 12.5px; }
+  .album-cell .ccard .ctitle { font-size: 10px; }
+  .album-cell .ccard .rarity { font-size: 10.5px; padding: 1px 7px; top: 5px; left: 5px; }
+  .album-cell .ccard .duptag { font-size: 10px; top: 5px; right: 5px; }
+  .album-cell.missing .ccard { filter: grayscale(1) brightness(.45); }
+  .album-cell.missing .cname, .album-cell.missing .ctitle { color: #7d949c; }
+  .confetti { position: absolute; width: 8px; height: 12px; top: 46%; left: 50%; pointer-events: none; z-index: 5; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { .card3d .inner { transition: none; } .r-SSR::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -308,6 +371,12 @@
     <button class="btn-main" id="btnPlay" type="button">▶ 开始玩</button>
     <button class="btn-demo" id="btnDemo" type="button">看 Miku 自己玩</button>
     <button class="btn-sound" id="btnSound" type="button" aria-label="静音开关">🔊</button>
+  </div>
+
+
+  <div class="gacha-bar">
+    <button class="btn-gacha" id="btnGacha" type="button">🎴 抽卡</button>
+    <button class="btn-album" id="btnAlbum" type="button">📖 图鉴</button>
   </div>
 
   <div class="legend">
@@ -1188,6 +1257,7 @@
       " · 本局 " + score + " 分 · 最高分 " + bests[bestKey()] + "\n" +
       "接住 " + caught + " 个 · 最高连击 " + maxCombo +
       " · 狂热 " + feverCount + " 次 · 道具 " + powerCount + " 个";
+    awardTickets(score, demo);
     highlightRankId = null;
     el.rankMsg.classList.remove("on");
     if (!demo && qualifiesForBoard(score, modeKey)) {
@@ -1718,6 +1788,7 @@
   canvas.addEventListener("pointercancel", endTouchDrag);
   window.addEventListener("keydown", function (e) {
     if (document.activeElement === el.rankName) return;
+    if (document.querySelector(".gacha-modal.on")) { if (e.key === "Escape") document.querySelectorAll(".gacha-modal.on").forEach(function (m) { m.classList.remove("on"); }); return; }
     if (e.key === "ArrowLeft") { keys.left = true; e.preventDefault(); }
     if (e.key === "ArrowRight") { keys.right = true; e.preventDefault(); }
     if ((e.key === " " || e.key === "Enter") && state !== "playing") { start(false); e.preventDefault(); }
@@ -1738,6 +1809,188 @@
     if (e.key === "ArrowRight") keys.right = false;
   });
 
+
+  // ---- 🎴 抽卡集卡：16 位原创角色（程序绘制，无外部图片）----
+  var CARDS = [
+    { id:"aoi",   name:"小葵",   title:"向日葵信使", rarity:"N",  hair:"#f2b04e", eye:"#8a5a1e", bg:["#ffe9b8","#ffb03c"], acc:"flower", dress:"#ff9d5c", emoji:"🌻", quote:"今天也要朝着太阳笑！" },
+    { id:"mio",   name:"阿澪",   title:"雨巷诗人",   rarity:"N",  hair:"#5b7fa6", eye:"#2e4a66", bg:["#cfe6f5","#7fa8c9"], acc:"ribbon", dress:"#4a6b8a", emoji:"🌧", quote:"雨声里藏着没写完的诗。" },
+    { id:"tuan",  name:"团团",   title:"糯米团子娘", rarity:"N",  hair:"#f5e6d3", eye:"#a66a3f", bg:["#fff3e0","#f2c894"], acc:"cat",    dress:"#e8a87c", emoji:"🍡", quote:"软乎乎的，就是正义！" },
+    { id:"man",   name:"小满",   title:"麦田守望者", rarity:"N",  hair:"#a8c256", eye:"#4a6420", bg:["#eef7c8","#a8c256"], acc:"hat",    dress:"#7a9a3e", emoji:"🌾", quote:"小满未满，刚刚好。" },
+    { id:"luo",   name:"洛洛",   title:"街机少女",   rarity:"N",  hair:"#ff7b9c", eye:"#a62b4a", bg:["#ffd9e6","#ff8fb8"], acc:"bow",    dress:"#e0527a", emoji:"🕹", quote:"再来一局，这次必过！" },
+    { id:"ya",    name:"芽芽",   title:"春日园丁",   rarity:"N",  hair:"#7ed6a5", eye:"#1e6b45", bg:["#dcf7e6","#7ed6a5"], acc:"leaf",   dress:"#3e9a6b", emoji:"🌱", quote:"慢慢长大，不着急。" },
+    { id:"lan",   name:"澜音",   title:"深海歌者",   rarity:"R",  hair:"#2e7fb8", eye:"#0e3a5c", bg:["#bfe3f7","#2e7fb8"], acc:"shell",  dress:"#1a5c8a", emoji:"🐚", quote:"听，海在唱歌。" },
+    { id:"feng",  name:"枫铃",   title:"红叶巫女",   rarity:"R",  hair:"#c0392b", eye:"#6b1408", bg:["#ffd9c9","#e06a4e"], acc:"bell",   dress:"#a62b1e", emoji:"🍁", quote:"铃声响起，秋天就到了。" },
+    { id:"you",   name:"柚希",   title:"柑橘魔法师", rarity:"R",  hair:"#f7d154", eye:"#9a7410", bg:["#fff6c9","#f2c94c"], acc:"star",   dress:"#d9a41e", emoji:"🍋", quote:"酸酸甜甜的魔法，要尝吗？" },
+    { id:"wu",    name:"雾芽",   title:"晨雾精灵",   rarity:"R",  hair:"#b8c9d9", eye:"#5c748c", bg:["#eef3f7","#a9bfd1"], acc:"wing",   dress:"#7d99b3", emoji:"🌫", quote:"雾散之前，先许个愿。" },
+    { id:"qing",  name:"晴岚",   title:"云端邮差",   rarity:"R",  hair:"#6ec6e8", eye:"#14557a", bg:["#d9f2fc","#6ec6e8"], acc:"cloud",  dress:"#2e8ab8", emoji:"☁️", quote:"你的信，我乘风送到。" },
+    { id:"fei",   name:"绯月",   title:"夜樱姬",     rarity:"SR", hair:"#8e2a5c", eye:"#ffb7d9", bg:["#4a1030","#c94e8a"], acc:"sakura", dress:"#6b1a45", emoji:"🌸", quote:"月下樱落，只为一人。" },
+    { id:"che",   name:"澈",     title:"苍蓝祭司",   rarity:"SR", hair:"#3a5fc9", eye:"#bfe3ff", bg:["#12245c","#3a5fc9"], acc:"horn",   dress:"#22397a", emoji:"🔷", quote:"星辰的轨迹，我已读懂。" },
+    { id:"noa",   name:"诺娅",   title:"极光歌姬",   rarity:"SR", hair:"#3ee6c4", eye:"#0a5c4a", bg:["#063a33","#2eb89a"], acc:"aurora", dress:"#0e7a66", emoji:"🌌", quote:"极光之下，歌声不散。" },
+    { id:"astra", name:"艾斯特拉", title:"星穹女王", rarity:"SSR", hair:"#c9a6ff", eye:"#ffd95e", bg:["#2a0a4a","#8a4ee0"], acc:"crown", dress:"#5c2a9a", emoji:"👑", quote:"群星皆为吾之臣民。" },
+    { id:"luojia",name:"珞珈",   title:"时之守望者", rarity:"SSR", hair:"#e8e8f2", eye:"#c94e8a", bg:["#1a1a33","#5c5c9a"], acc:"gear",   dress:"#33335c", emoji:"⏳", quote:"时间长河，我守望至今。" }
+  ];
+  var RATES = { N: 55, R: 32, SR: 10, SSR: 3 };
+  var DUST_DUP = { N: 10, R: 30, SR: 100, SSR: 300 };
+  var PITY_SR = 10; // 每 10 抽保底 SR+
+  var gacha = { tickets: 3, dust: 0, pity: 0, owned: {}, draws: 0 };
+  try {
+    var savedGacha = JSON.parse(localStorage.getItem(LS_PREFIX + "gacha-v1") || "null");
+    if (savedGacha && typeof savedGacha === "object") gacha = savedGacha;
+  } catch (e) {}
+  function saveGacha() { try { localStorage.setItem(LS_PREFIX + "gacha-v1", JSON.stringify(gacha)); } catch (e) {} }
+  function ownedCount() { return CARDS.filter(function (c) { return gacha.owned[c.id] > 0; }).length; }
+  function cardById(id) { for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i]; return null; }
+
+  function cardArt(c) {
+    var acc = "";
+    if (c.acc === "cat") acc = '<path d="M38 34 L30 12 L54 24 Z" fill="' + c.hair + '"/><path d="M122 34 L130 12 L106 24 Z" fill="' + c.hair + '"/><path d="M40 30 L36 19 L49 25 Z" fill="#ffb7d9"/><path d="M120 30 L124 19 L111 25 Z" fill="#ffb7d9"/>';
+    else if (c.acc === "bow") acc = '<path d="M80 26 L52 10 Q44 26 52 40 Z" fill="#ff4e7a"/><path d="M80 26 L108 10 Q116 26 108 40 Z" fill="#ff4e7a"/><circle cx="80" cy="26" r="8" fill="#d92b5c"/>';
+    else if (c.acc === "ribbon") acc = '<path d="M118 30 Q140 14 136 38 Q128 52 114 42 Z" fill="#7df0e1"/><circle cx="116" cy="36" r="6" fill="#39c5bb"/>';
+    else if (c.acc === "flower" || c.acc === "sakura") acc = '<g fill="' + (c.acc === "sakura" ? "#ffb7d9" : "#fff3b8") + '"><circle cx="122" cy="26" r="9"/><circle cx="134" cy="36" r="9"/><circle cx="126" cy="46" r="9"/><circle cx="112" cy="42" r="9"/><circle cx="112" cy="30" r="9"/></g><circle cx="123" cy="36" r="6" fill="#ffb03c"/>';
+    else if (c.acc === "hat") acc = '<ellipse cx="80" cy="34" rx="52" ry="11" fill="#f2d98c"/><path d="M48 34 Q52 8 80 8 Q108 8 112 34 Z" fill="#f7e3a3"/>';
+    else if (c.acc === "leaf") acc = '<path d="M96 18 Q122 2 126 26 Q106 36 96 18Z" fill="#3e9a6b"/><path d="M98 20 Q112 14 124 24" stroke="#1e6b45" fill="none" stroke-width="2"/>';
+    else if (c.acc === "star") acc = '<path d="M124 14 L129 28 L144 29 L132 38 L136 52 L124 44 L112 52 L116 38 L104 29 L119 28Z" fill="#ffd95e" stroke="#d9a41e" stroke-width="2"/>';
+    else if (c.acc === "shell") acc = '<path d="M108 44 Q104 16 130 14 Q148 26 136 46 Q120 54 108 44Z" fill="#ffe3ee"/><path d="M114 42 Q118 26 130 18 M124 46 Q128 30 138 24" stroke="#f2a6c4" fill="none" stroke-width="2.5"/>';
+    else if (c.acc === "bell") acc = '<circle cx="124" cy="34" r="13" fill="#ffd95e"/><circle cx="124" cy="40" r="4" fill="#b8860b"/><rect x="112" y="16" width="24" height="7" rx="3" fill="#c0392b"/>';
+    else if (c.acc === "wing" || c.acc === "aurora") acc = '<path d="M34 52 Q6 34 14 12 Q38 16 42 40Z" fill="rgba(255,255,255,.85)"/><path d="M126 52 Q154 34 146 12 Q122 16 118 40Z" fill="rgba(255,255,255,.85)"/>';
+    else if (c.acc === "cloud") acc = '<g fill="#ffffff"><ellipse cx="118" cy="32" rx="20" ry="12"/><ellipse cx="104" cy="38" rx="14" ry="9"/><ellipse cx="132" cy="38" rx="14" ry="9"/></g>';
+    else if (c.acc === "horn") acc = '<path d="M44 36 Q30 8 48 2 Q56 20 56 34Z" fill="#dfe9ff"/><path d="M116 36 Q130 8 112 2 Q104 20 104 34Z" fill="#dfe9ff"/>';
+    else if (c.acc === "crown") acc = '<path d="M52 30 L58 6 L72 22 L80 2 L88 22 L102 6 L108 30Z" fill="#ffd95e" stroke="#d9a41e" stroke-width="2"/><circle cx="80" cy="24" r="4.5" fill="#ff4e7a"/>';
+    else if (c.acc === "gear") acc = '<g fill="#c9c9e8"><circle cx="126" cy="30" r="15"/><circle cx="126" cy="30" r="7" fill="' + c.bg[0] + '"/></g><g fill="#c9c9e8"><rect x="122" y="8" width="8" height="10"/><rect x="122" y="42" width="8" height="10"/><rect x="104" y="26" width="10" height="8"/><rect x="138" y="26" width="10" height="8"/></g>';
+    var spark = (c.rarity === "SR" || c.rarity === "SSR")
+      ? '<g fill="#fff" opacity=".9"><path d="M22 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5-6 -6-2.5 6-2.5Z"/><path d="M138 96 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2Z"/><circle cx="30" cy="120" r="2.4"/><circle cx="140" cy="60" r="2.4"/></g>' : "";
+    return '<svg viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + c.name + '">' +
+      '<defs><linearGradient id="bg' + c.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.bg[0] + '"/><stop offset="1" stop-color="' + c.bg[1] + '"/></linearGradient></defs>' +
+      '<rect width="160" height="190" fill="url(#bg' + c.id + ')"/>' + spark +
+      '<path d="M28 190 Q24 92 44 52 Q80 26 116 52 Q136 92 132 190Z" fill="' + c.hair + '"/>' +
+      '<path d="M52 190 Q56 148 80 146 Q104 148 108 190Z" fill="' + c.dress + '"/>' +
+      '<path d="M66 150 L80 164 L94 150 L88 144 L80 152 L72 144Z" fill="#ffffff" opacity=".9"/>' +
+      '<circle cx="80" cy="164" r="5" fill="#ffd95e"/>' +
+      '<ellipse cx="80" cy="92" rx="40" ry="38" fill="#ffe9dc"/>' +
+      '<path d="M40 88 Q36 44 80 42 Q124 44 120 88 Q112 62 96 66 Q100 54 88 58 Q78 70 64 62 Q48 66 40 88Z" fill="' + c.hair + '"/>' +
+      acc +
+      '<ellipse cx="63" cy="96" rx="6.5" ry="9" fill="' + c.eye + '"/><ellipse cx="97" cy="96" rx="6.5" ry="9" fill="' + c.eye + '"/>' +
+      '<circle cx="65.5" cy="92.5" r="2.4" fill="#fff"/><circle cx="99.5" cy="92.5" r="2.4" fill="#fff"/>' +
+      '<path d="M55 84 Q63 80 71 84 M89 84 Q97 80 105 84" stroke="' + c.hair + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="110" rx="8" ry="4.5" fill="#ffb7c9" opacity=".75"/><ellipse cx="110" cy="110" rx="8" ry="4.5" fill="#ffb7c9" opacity=".75"/>' +
+      '<path d="M73 112 Q80 118 87 112" stroke="#c95c7a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<text x="146" y="182" font-size="19" text-anchor="middle">' + c.emoji + '</text></svg>';
+  }
+  function cardHTML(c, dupText) {
+    return '<div class="ccard r-' + c.rarity + '"><span class="rarity">' + c.rarity + '</span>' +
+      (dupText ? '<span class="duptag">' + dupText + '</span>' : '') +
+      '<div class="art">' + cardArt(c) + '</div>' +
+      '<div class="cmeta"><div class="cname">' + c.name + '</div><div class="ctitle">' + c.title + '</div></div></div>';
+  }
+  var gEl = {};
+  ["btnGacha","btnAlbum","gachaModal","albumModal","gachaWallet","gachaRates","gachaStage","gachaResult","btnDraw","btnGachaClose","btnDust","albumWallet","albumGrid","btnAlbumClose"].forEach(function (id) { gEl[id] = document.getElementById(id); });
+  function refreshGachaUI() {
+    gEl.btnGacha.textContent = "🎴 抽卡 · 券 " + gacha.tickets;
+    gEl.btnAlbum.textContent = "📖 图鉴 " + ownedCount() + "/" + CARDS.length;
+    gEl.gachaWallet.textContent = "🎟 抽卡券 " + gacha.tickets + "　✨ 星尘 " + gacha.dust + "　已集 " + ownedCount() + "/" + CARDS.length;
+    gEl.gachaRates.innerHTML = "概率 N " + RATES.N + "% · R " + RATES.R + "% · SR " + RATES.SR + "% · SSR " + RATES.SSR + "%<br>" +
+      "保底：每 " + PITY_SR + " 抽必出 SR+（当前 " + gacha.pity + "/" + PITY_SR + "）· 完成一局得券（分数越高越多）<br>重复卡自动变星尘，200 星尘换 1 券";
+    gEl.btnDraw.disabled = gacha.tickets <= 0;
+    gEl.btnDraw.textContent = gacha.tickets > 0 ? "抽一张（券 " + gacha.tickets + "）" : "没券了，先打一局";
+    gEl.btnDust.disabled = gacha.dust < 200;
+    gEl.btnDust.textContent = "✨ 200 星尘换 1 张抽卡券（现有 " + gacha.dust + "）";
+    gEl.albumWallet.textContent = "已收集 " + ownedCount() + " / " + CARDS.length + "　✨ 星尘 " + gacha.dust + "　🎟 券 " + gacha.tickets;
+  }
+  function openGacha() {
+    refreshGachaUI();
+    gEl.gachaStage.innerHTML = '<div class="gacha-hint">16 位星光少女等你来集<br>新玩家送 3 券，打完一局继续赚券<br>SSR 只有 3%，祝欧气爆棚 ✨</div>';
+    gEl.gachaResult.textContent = "";
+    gEl.gachaModal.classList.add("on");
+  }
+  function openAlbum() {
+    refreshGachaUI();
+    gEl.albumGrid.innerHTML = CARDS.map(function (c) {
+      var n = gacha.owned[c.id] || 0;
+      return '<div class="album-cell' + (n ? "" : " missing") + '" title="' + (n ? c.quote : "尚未获得") + '">' +
+        cardHTML(c, n > 1 ? "×" + n : "") + '</div>';
+    }).join("");
+    gEl.albumModal.classList.add("on");
+  }
+  function rollCard() {
+    var forced = gacha.pity >= PITY_SR - 1;
+    var r = Math.random() * 100, rarity;
+    if (forced) rarity = Math.random() < 0.05 ? "SSR" : "SR";
+    else if (r < RATES.SSR) rarity = "SSR";
+    else if (r < RATES.SSR + RATES.SR) rarity = "SR";
+    else if (r < RATES.SSR + RATES.SR + RATES.R) rarity = "R";
+    else rarity = "N";
+    var pool = CARDS.filter(function (c) { return c.rarity === rarity; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  var drawing = false;
+  function doDraw() {
+    if (drawing || gacha.tickets <= 0) return;
+    drawing = true;
+    gacha.tickets--; gacha.draws++;
+    var c = rollCard();
+    var isDup = (gacha.owned[c.id] || 0) > 0;
+    gacha.owned[c.id] = (gacha.owned[c.id] || 0) + 1;
+    if (c.rarity === "SR" || c.rarity === "SSR") gacha.pity = 0; else gacha.pity++;
+    var dustGain = isDup ? DUST_DUP[c.rarity] : 0;
+    gacha.dust += dustGain;
+    saveGacha();
+    gEl.gachaResult.textContent = "";
+    gEl.gachaStage.innerHTML = '<div class="card3d" id="drawCard"><div class="inner">' +
+      '<div class="card-face card-back">✦<small>星 光 卡 池</small></div>' +
+      '<div class="card-face card-front">' + cardHTML(c, isDup ? "重复 +" + dustGain + "✨" : "NEW!") + '</div>' +
+      '</div></div>';
+    refreshGachaUI();
+    ensureAudio();
+    tone(880, .12, "triangle", .1); tone(1174.66, .12, "triangle", .1, .1);
+    setTimeout(function () {
+      var dc = document.getElementById("drawCard");
+      if (dc) dc.classList.add("flipped");
+      if (c.rarity === "SSR") {
+        [1046.5, 1318.51, 1567.98, 2093].forEach(function (f, i) { tone(f, .35, "triangle", .13, i * .11); });
+        for (var i = 0; i < 26; i++) {
+          var s = document.createElement("div");
+          s.className = "confetti";
+          s.style.background = ["#ffd95e","#ff8fb8","#7df0e1","#c792ff"][i % 4];
+          gEl.gachaStage.appendChild(s);
+          var ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 130;
+          s.animate([
+            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+            { transform: "translate(" + Math.cos(ang) * dist + "px," + (Math.sin(ang) * dist - 40) + "px) rotate(" + (Math.random() * 540 - 270) + "deg)", opacity: 0 }
+          ], { duration: 1100 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = (function (node) { return function () { node.remove(); }; })(s);
+        }
+      } else if (c.rarity === "SR") {
+        [880, 1108.73, 1318.51].forEach(function (f, i) { tone(f, .25, "triangle", .11, i * .09); });
+      }
+      gEl.gachaResult.textContent = c.rarity + " · " + c.name + "「" + c.quote + "」" +
+        (isDup ? "（重复，+" + dustGain + " 星尘）" : "（新卡！图鉴 " + ownedCount() + "/" + CARDS.length + "）");
+      drawing = false;
+      refreshGachaUI();
+    }, reducedMotion ? 60 : 420);
+  }
+  function awardTickets(finalScore, isDemo) {
+    if (isDemo) return;
+    var n = Math.min(6, 1 + Math.floor(finalScore / 800));
+    gacha.tickets += n;
+    saveGacha();
+    refreshGachaUI();
+    el.ovDetail.textContent += "\n🎟 获得抽卡券 +" + n + "（现有 " + gacha.tickets + " 张，点下方🎴抽卡）";
+  }
+  gEl.btnGacha.addEventListener("click", openGacha);
+  gEl.btnAlbum.addEventListener("click", openAlbum);
+  gEl.btnDraw.addEventListener("click", doDraw);
+  gEl.btnGachaClose.addEventListener("click", function () { gEl.gachaModal.classList.remove("on"); });
+  gEl.btnAlbumClose.addEventListener("click", function () { gEl.albumModal.classList.remove("on"); });
+  gEl.btnDust.addEventListener("click", function () {
+    if (gacha.dust < 200) return;
+    gacha.dust -= 200; gacha.tickets++;
+    saveGacha(); refreshGachaUI();
+    gEl.gachaResult.textContent = "兑换成功，抽卡券 +1 🎟";
+  });
+  [gEl.gachaModal, gEl.albumModal].forEach(function (m) {
+    m.addEventListener("pointerdown", function (e) { if (e.target === m) m.classList.remove("on"); });
+  });
+  refreshGachaUI();
+
   reset();
   refreshTrackUI();
   refreshModeUI();
@@ -1747,5 +2000,30 @@
   requestAnimationFrame(frame);
 })();
 </script>
+
+<div class="gacha-modal" id="gachaModal" role="dialog" aria-label="抽卡">
+  <div class="gacha-panel">
+    <h2 id="gachaTitle">🎴 星光卡池</h2>
+    <div class="gacha-wallet" id="gachaWallet"></div>
+    <div class="gacha-rates" id="gachaRates"></div>
+    <div class="gacha-stage" id="gachaStage"></div>
+    <div class="gacha-result" id="gachaResult"></div>
+    <div class="gacha-actions">
+      <button class="btn-draw" id="btnDraw" type="button">抽一张</button>
+      <button class="btn-gclose" id="btnGachaClose" type="button">关闭</button>
+    </div>
+    <button class="btn-dust" id="btnDust" type="button"></button>
+  </div>
+</div>
+<div class="gacha-modal" id="albumModal" role="dialog" aria-label="卡片图鉴">
+  <div class="gacha-panel">
+    <h2>📖 星光图鉴</h2>
+    <div class="gacha-wallet" id="albumWallet"></div>
+    <div class="album-grid" id="albumGrid"></div>
+    <div class="gacha-actions">
+      <button class="btn-gclose" id="btnAlbumClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
