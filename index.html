@@ -111,7 +111,8 @@ header{
 
 /* ---------- mascot ---------- */
 .mascot{text-align:center;margin:64px 0 0;position:relative}
-.mascot img{width:150px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mascot img{width:150px;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:idleJump 1.1s ease-in-out infinite}
+@keyframes idleJump{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(3px) scale(1.04,.94)}60%{transform:translateY(-14px) scale(.97,1.03)}}
 .mascot img.jump{animation:jump .55s cubic-bezier(.34,1.56,.64,1)}
 @keyframes jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(6px) scale(1.08,.88)}55%{transform:translateY(-46px) scale(.94,1.06)}75%{transform:translateY(0) scale(1.06,.92)}100%{transform:translateY(0) scale(1,1)}}
 .mascot .speech{position:absolute;left:50%;top:-16px;transform:translate(-50%,6px);background:#fff;color:#173f3d;font-weight:700;font-size:15px;padding:6px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(57,197,187,.35);opacity:0;pointer-events:none;transition:all .25s ease;white-space:nowrap;z-index:2}
