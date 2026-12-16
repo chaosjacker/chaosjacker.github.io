@@ -147,12 +147,25 @@
   .rank-msg { display: none; color: #ffe98a !important; font-weight: 800; }
   .rank-msg.on { display: block; }
   .mode-tag {
-    display: none; position: absolute; top: 10px; right: 10px; z-index: 3;
+    display: none; position: absolute; top: 16px; right: 64px; z-index: 3;
     background: rgba(255,105,180,.9); color: #fff; font-size: 12.5px; font-weight: 700;
     padding: 5px 14px; border-radius: 999px; letter-spacing: .08em; pointer-events: none;
     box-shadow: 0 4px 16px rgba(255,105,180,.45); white-space: nowrap;
   }
   .mode-tag.on { display: block; }
+  .btn-pause {
+    display: none; position: absolute; top: 10px; right: 10px; z-index: 6;
+    width: 46px; height: 46px; min-height: 46px; padding: 0; font-size: 19px;
+    color: #b8fff4; background: rgba(3, 30, 38, .78);
+    border: 1px solid rgba(125,240,225,.45); border-radius: 50%;
+    backdrop-filter: blur(4px); box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  }
+  .btn-pause.on { display: block; }
+  .pause-overlay { z-index: 7; justify-content: center; }
+  .pause-btns { display: flex; flex-direction: column; gap: 10px; width: min(240px, 80%); margin-top: 8px; }
+  .pause-btns button { min-height: 50px; font-size: 16.5px; }
+  .btn-resume { color: #03302c; background: linear-gradient(135deg, #7df0e1, #39c5bb 60%, #1fae9f); box-shadow: 0 8px 22px rgba(57,197,187,.4); }
+  .btn-pause-sub { color: #b8fff4; background: rgba(10,60,66,.75); border: 1px solid rgba(125,240,225,.4); }
   .controls { display: flex; gap: 10px; margin-top: 12px; }
   button {
     font: inherit; cursor: pointer; border: 0; border-radius: 999px;
@@ -248,6 +261,17 @@
       <div class="chip double" id="chipDouble"><span id="chipDoubleText">×2 双倍分</span><div class="bar"><i id="chipDoubleBar"></i></div></div>
     </div>
     <div class="mode-tag" id="modeTag">♪ Miku 自己玩中…</div>
+    <button class="btn-pause" id="btnPause" type="button" aria-label="暂停">⏸</button>
+    <div class="overlay pause-overlay hidden" id="pauseOverlay">
+      <div class="big">⏸ 已暂停</div>
+      <p>音乐和计时都停住了，放心接电话去吧 ♪</p>
+      <div class="pause-btns">
+        <button class="btn-resume" id="btnResume" type="button">▶ 继续</button>
+        <button class="btn-pause-sub" id="btnRestart" type="button">↻ 重新开始</button>
+        <button class="btn-pause-sub" id="btnMenu" type="button">⌂ 回主菜单</button>
+      </div>
+      <p class="detail">点任意空白处或按 Esc / P 也可继续</p>
+    </div>
     <div class="overlay" id="overlay">
       <div class="big" id="ovTitle">准备好上场了吗？</div>
       <div class="record" id="ovRecord">🎉 新纪录！</div>
@@ -289,7 +313,7 @@
     <span><b class="double">×2 双倍</b> 得分翻倍 8 秒</span>
     <span><b class="fever">🔥 狂热</b> 20 连击触发・得分 ×1.5</span>
   </div>
-  <p class="howto">手机在画面下半部左右滑动即可相对移动接拍篮，手指不会挡住篮子；也可用鼠标或 ← → 方向键。漏接只断连击，不扣命。键盘 1/2/3 切难度，T 换曲，M 静音。点曲名可试听。</p>
+  <p class="howto">手机在画面下半部左右滑动即可相对移动接拍篮，手指不会挡住篮子；也可用鼠标或 ← → 方向键。漏接只断连击，不扣命。键盘 1/2/3 切难度，T 换曲，M 静音，Esc/P 或右上角 ⏸ 暂停。点曲名可试听。</p>
 
   <footer id="diffInfo"></footer>
 </div>
@@ -422,7 +446,7 @@
   var ctx = canvas.getContext("2d");
   var el = {};
   ["score","combo","lives","time","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
-   "modeTag","btnPlay","btnDemo","btnSound","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
+   "modeTag","btnPlay","btnDemo","btnSound","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
    "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
@@ -612,6 +636,7 @@
   }
 
   var state = "idle"; // idle | playing | ended
+  var paused = false, frozenNow = 0;
   var demo = false;
   var score, combo, maxCombo, lives, caught, timeLeft, elapsed;
   var items = [], particles = [], floaters = [];
@@ -680,7 +705,7 @@
         for (var j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1;
       } catch (e) { audio = null; }
     }
-    if (audio && audio.state === "suspended") audio.resume();
+    if (audio && audio.state === "suspended" && !paused) audio.resume();
   }
   function toneAt(freq, t0, dur, type, vol, filterFreq, detune) {
     if (!audio || !master) return;
@@ -973,6 +998,8 @@
   }
 
   function start(isDemo) {
+    paused = false;
+    el.pauseOverlay.classList.add("hidden");
     ensureAudio();
     pickTrackForGame();
     demo = isDemo;
@@ -988,6 +1015,7 @@
     el.btnPlay.textContent = "↻ 重新开始";
     setDiffButtonsEnabled(false);
     trackBtns.forEach(function (b) { b.disabled = true; });
+    syncPauseUI();
     banner = cfg().name + " · " + curTrack.icon + " " + curTrack.name + " ♪";
     bannerColor = "#7df0e1"; bannerT = 1.1;
     syncHud();
@@ -999,6 +1027,62 @@
     if (state !== "playing") start(false);
   });
 
+  // ---- 暂停：冻结 update（计时/谱面/生成全停）+ suspend 音频（BGM 已排程音符随之冻结）----
+  function syncPauseUI() {
+    el.btnPause.classList.toggle("on", state === "playing" && !paused);
+    el.pauseOverlay.classList.toggle("hidden", !paused);
+  }
+  function pauseGame() {
+    if (state !== "playing" || paused) return;
+    paused = true;
+    frozenNow = now;
+    keys.left = keys.right = false;
+    if (typeof touchDrag !== "undefined") touchDrag = null;
+    if (audio && audio.state === "running") audio.suspend();
+    syncPauseUI();
+  }
+  function resumeGame() {
+    if (!paused) return;
+    paused = false;
+    ensureAudio(); // resume 音频，已排程的 BGM 从冻结处无缝继续
+    syncPauseUI();
+  }
+  function togglePause() { if (paused) resumeGame(); else pauseGame(); }
+  function toMenu() {
+    paused = false;
+    state = "idle"; demo = false;
+    reset();
+    el.modeTag.classList.remove("on");
+    setDiffButtonsEnabled(true);
+    trackBtns.forEach(function (b) { b.disabled = false; });
+    el.btnPlay.textContent = "▶ 开始玩";
+    el.ovTitle.textContent = "准备好上场了吗？";
+    el.ovRecord.classList.remove("on");
+    el.ovScore.style.display = "none";
+    el.ovText.textContent = "选好难度，跟着节拍移动接拍篮\n接住 ♪ 音符奏出旋律，★ 金星 +30\n小心 ✕ 炸弹，道具和 20 连击狂热在等你！\n手机：在画面下半部左右滑动，篮子相对移动，不会被手指挡住";
+    el.ovDetail.textContent = "";
+    pendingRank = null; highlightRankId = null;
+    el.rankForm.classList.remove("on");
+    el.rankMsg.classList.remove("on");
+    renderLeaderboard();
+    el.overlay.classList.remove("hidden");
+    el.overlay.scrollTop = 0;
+    syncPauseUI();
+    syncHud();
+  }
+  el.btnPause.addEventListener("click", function () { pauseGame(); });
+  el.btnResume.addEventListener("click", function () { resumeGame(); });
+  el.btnRestart.addEventListener("click", function () { start(demo); });
+  el.btnMenu.addEventListener("click", function () { toMenu(); });
+  el.pauseOverlay.addEventListener("pointerdown", function (e) {
+    if (e.target.closest && e.target.closest("button")) return;
+    resumeGame(); // 点空白处继续
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pauseGame(); // 切后台/来电话自动暂停
+  });
+  window.addEventListener("pagehide", function () { pauseGame(); });
+
   function comment(s) {
     if (s >= 1000) return "太厉害了！这节奏感，简直是天生的舞台搭档 ♪";
     if (s >= 700) return "搞定！这场演出超闪亮，星光全被你接住了～";
@@ -1007,7 +1091,9 @@
     return "别灰心，Miku 陪你再来一局，下一场一定闪闪发光！";
   }
   function endGame(reason) {
+    paused = false;
     state = "ended";
+    syncPauseUI();
     el.modeTag.classList.remove("on");
     setDiffButtonsEnabled(true);
     trackBtns.forEach(function (b) { b.disabled = false; });
@@ -1478,19 +1564,19 @@
   var last = performance.now();
   function frame(ts) {
     var dt = Math.min(0.033, (ts - last) / 1000);
-    last = ts; now = ts / 1000;
-    update(dt);
+    last = ts; now = paused ? frozenNow : ts / 1000;
+    if (!paused) update(dt);
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     if (shake > 0) {
-      shake -= dt;
+      if (!paused) shake -= dt;
       ctx.translate((Math.random() - 0.5) * 12 * shake / 0.35, (Math.random() - 0.5) * 10 * shake / 0.35);
     }
     drawBackground();
     items.forEach(drawItem);
     drawBasket();
-    drawFx(dt);
+    drawFx(paused ? 0 : dt);
     if (flash > 0) {
-      flash -= dt;
+      if (!paused) flash -= dt;
       ctx.fillStyle = "rgba(255,60,60," + Math.max(0, flash) * 0.9 + ")";
       ctx.fillRect(-20, -20, W + 40, H + 40);
     }
@@ -1540,6 +1626,9 @@
     if (e.key === "2") setDiff("normal");
     if (e.key === "3") setDiff("hard");
     if (e.key === "m" || e.key === "M") el.btnSound.click();
+    if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+      if (state === "playing") { togglePause(); e.preventDefault(); }
+    }
     if ((e.key === "t" || e.key === "T") && state !== "playing") {
       var order = ["shuffle"].concat(TRACKS.map(function (t) { return t.id; }));
       setTrackChoice(order[(order.indexOf(trackChoice) + 1) % order.length], true);
