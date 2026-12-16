@@ -486,6 +486,21 @@
   }
   function endlessSemi() { return endlessTier(); } // +0..+4 半音
   function transposeFreq(f) { return f * Math.pow(2, endlessSemi() / 12); }
+  // 无限模式落速曲线：与音乐强化同节奏，每 30 秒一档、档内平滑爬升，
+  // 0s ×1.00 → 30s ×1.35 → 60s ×1.75 → 90s ×2.15 → 120s ×2.55 → 150s ×2.90 → 180s ×3.10 封顶
+  var ENDLESS_SPEED_KNOTS = [[0,1.00],[30,1.35],[60,1.75],[90,2.15],[120,2.55],[150,2.90],[180,3.10]];
+  function endlessSpeedFactor(time) {
+    var k = ENDLESS_SPEED_KNOTS;
+    if (time <= 0) return k[0][1];
+    for (var i = 1; i < k.length; i++) {
+      if (time <= k[i][0]) {
+        var u = (time - k[i-1][0]) / (k[i][0] - k[i-1][0]);
+        u = u * u * (3 - 2 * u); // smoothstep，档位交界不突跳
+        return k[i-1][1] + (k[i][1] - k[i-1][1]) * u;
+      }
+    }
+    return k[k.length - 1][1];
+  }
   // 和弦：root = 贝斯根音频率，tones = 相对 C4 的半音（琶音/铺底）
   var CH = {
     C:  { root: 130.81, tones: [0, 4, 7, 12] },
@@ -1073,13 +1088,15 @@
         } else {
           var roll = Math.random();
           // 无限模式：炸弹率随时间爬升（封顶，避免后期成墙）
-          var bombP = isEndless() ? Math.min(0.22, c.bombP * (1 + Math.min(1.6, time / 75))) : c.bombP;
+          // 高速段炸弹率封顶更低、爬升更慢：难度靠落速，不靠炸弹堆墙
+          var bombP = isEndless() ? Math.min(0.18, c.bombP * (1 + Math.min(1.3, time / 90))) : c.bombP;
           if (roll < bombP) {
-            // 公平性：开局宽限 + 炸弹最小间隔 0.8 秒，不出现无解炸弹墙
-            if (time >= BOMB_GRACE && time - lastBombTime >= 0.8) type = "bomb";
+            // 公平性：开局宽限 + 炸弹最小间隔随速度拉长（0.8s → 150s 后 1.25s）
+            var bombGap = isEndless() ? 0.8 + Math.min(0.45, Math.max(0, time - 60) / 200) : 0.8;
+            if (time >= BOMB_GRACE && time - lastBombTime >= bombGap) type = "bomb";
           }
           else if (roll < bombP + c.starP) { type = "star"; freq = degFreq([4, 7, 9][Math.floor(Math.random() * 3)]); }
-          else if (isEndless() && time > 45 && Math.random() < Math.min(0.16, (time - 45) / 600)) {
+          else if (isEndless() && time > 60 && Math.random() < Math.min(0.10, (time - 60) / 900)) {
             // 无限模式后期密度爬升：休止拍偶尔补一个音符
             type = "note"; freq = degFreq(Math.floor(Math.random() * 8));
           }
@@ -1089,21 +1106,30 @@
       // 横向位置：保证相邻事件来得及移动
       var gap = Math.max(0.2, time - prevTime);
       var maxDx = 90 + 270 * gap;
+      // 无限高速段收紧横向跳跃：落速越快，留给横移的反应越少，相邻落点别甩太远
+      if (isEndless()) maxDx *= Math.max(0.62, 1 - Math.max(0, time - 60) * 0.0022);
       var x = 28 + Math.random() * (W - 56);
       x = Math.max(prevX - maxDx, Math.min(prevX + maxDx, x));
       x = Math.max(28, Math.min(W - 28, x));
-      // 公平性：炸弹与相邻可接物（0.5 秒内）横向至少拉开 124px，
+      // 公平性：炸弹与相邻可接物（0.5 秒内）横向净空随速度放宽（124px → 150s 后 164px），
       // 接音符不必贴着炸弹、躲炸弹也有明确落点；没地方放的炸弹直接取消
+      var clearance = isEndless() ? 124 + Math.min(40, Math.floor(time / 30) * 8) : 124;
       if ((type === "bomb" || prevType === "bomb") && time - prevTime < 0.5 &&
-          Math.abs(x - prevX) < 124) {
-        var dir = x >= prevX ? 1 : -1;
-        var nx = prevX + dir * 132;
-        if (nx < 28 || nx > W - 28) nx = prevX - dir * 132;
-        if (nx >= 28 && nx <= W - 28) x = nx;
+          Math.abs(x - prevX) < clearance) {
+        var cands = [prevX + clearance + 8, prevX - clearance - 8, 28, W - 28];
+        var bestX = null, bestCost = Infinity;
+        for (var ci = 0; ci < cands.length; ci++) {
+          var cx = cands[ci];
+          if (cx < 28 || cx > W - 28 || Math.abs(cx - prevX) < clearance) continue;
+          var cost = Math.abs(cx - x) + Math.max(0, Math.abs(cx - prevX) - maxDx) * 2;
+          if (cost < bestCost) { bestCost = cost; bestX = cx; }
+        }
+        if (bestX !== null) x = bestX;
         else if (type === "bomb") continue;
+        else x = (prevX < W / 2) ? W - 28 : 28; // 音符贴边放，离炸弹最远
       }
       var speedFactor = isEndless()
-        ? 1 + Math.min(1.1, time * 0.008) // 无限：落速持续爬升至约 2.1 倍封顶
+        ? endlessSpeedFactor(time) // 无限：每 30 秒一档爬升，180 秒 ×3.10 封顶
         : 1 + 0.5 * Math.min(1, time / GAME_TIME);
       var vyBase = c.spdMin + Math.random() * (c.spdMax - c.spdMin);
       var travel = dist / (vyBase * speedFactor);
@@ -1496,7 +1522,7 @@
         update._tier = tierNow;
         if (audio && !muted) for (var ri = 0; ri < 5; ri++)
           tone(transposeFreq(523.25 * Math.pow(2, [0,4,7,12,16][ri] / 12)), 0.22, "sawtooth", 0.07, ri * 0.06, 3200);
-        showBanner("🎵 升调！音乐强化 Lv." + tierNow, "#ffd95e");
+        showBanner("🎵 升调！音乐强化 Lv." + tierNow + "・落速 ×" + endlessSpeedFactor(tierNow * 30).toFixed(2), "#ffd95e");
       }
     } else update._tier = 0;
 
