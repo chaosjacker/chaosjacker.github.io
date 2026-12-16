@@ -194,6 +194,61 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
 .reveal.in{opacity:1;transform:none}
 
+
+/* ---------- typewriter ---------- */
+.typewriter{min-height:1.7em;color:var(--teal-dark);font-size:15px;font-weight:600;margin:-8px 0 18px}
+.typewriter .cursor{display:inline-block;width:2px;height:1em;background:var(--teal);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- header extra buttons ---------- */
+#bgmBtn,#themeBtn{font-size:16px;color:var(--teal);font-family:inherit}
+#bgmBtn.playing{animation:ringPulse 1.6s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(57,197,187,.45)}50%{box-shadow:0 0 0 9px rgba(57,197,187,0)}}
+
+/* ---------- works ---------- */
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.work-card{display:block;background:#fff;border-radius:28px;padding:32px 28px;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease}
+.work-card:hover{transform:translateY(-6px);box-shadow:0 18px 44px rgba(57,197,187,.28)}
+.work-card .wicon{font-size:30px;line-height:1}
+.work-card h3{font-size:19px;margin:16px 0 8px}
+.work-card p{color:var(--muted);font-size:14px}
+.work-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.work-tags span{border:1.5px solid var(--teal);color:var(--teal-dark);padding:2px 12px;border-radius:999px;font-size:12px}
+.work-link{display:inline-block;margin-top:18px;color:var(--teal-dark);font-weight:700;font-size:13.5px}
+
+/* ---------- heatmap ---------- */
+.heatmap{margin-top:24px;background:#fff;border-radius:28px;padding:26px;box-shadow:var(--shadow);overflow-x:auto}
+.heatmap img{width:100%;min-width:560px;display:block}
+.heatmap figcaption{color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px;letter-spacing:1px}
+
+/* ---------- fixed mini mascot ---------- */
+#miniYachiyo{position:fixed;right:18px;bottom:16px;z-index:55;width:64px;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 14px rgba(23,63,61,.25))}
+#miniYachiyo.jump{animation:jump .55s cubic-bezier(.34,1.56,.64,1)}
+#miniSpeech{position:fixed;right:88px;bottom:64px;z-index:55;background:#fff;color:#173f3d;font-weight:700;font-size:13.5px;padding:5px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(57,197,187,.35);opacity:0;pointer-events:none;transition:all .25s ease;white-space:nowrap;transform:translateY(6px)}
+#miniSpeech.show{opacity:1;transform:none}
+@media (max-width:640px){#miniYachiyo{width:50px;right:12px;bottom:12px}#miniSpeech{right:68px;bottom:52px}}
+
+/* ---------- dark mode ---------- */
+html[data-theme="dark"]{
+  --ink:#dceeea;--muted:#8fb5b0;--pale:#12303a;--teal-dark:#5fd8cd;
+  --shadow:0 10px 36px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] body{background:linear-gradient(rgba(11,22,34,.86),rgba(11,22,34,.93)),url("yachiyo-bg.jpg") center top/cover fixed;background-color:#0b1622}
+html[data-theme="dark"] header{background:rgba(13,28,42,.88)}
+html[data-theme="dark"] .circle-btn{background:#16283c}
+html[data-theme="dark"] #overlay{background:#0e2233}
+html[data-theme="dark"] #overlay .watermark{color:rgba(57,197,187,.08)}
+html[data-theme="dark"] .hero-bg{filter:blur(28px) saturate(.8) brightness(.75)}
+html[data-theme="dark"] .avatar{border-color:#16283c;background:#16283c}
+html[data-theme="dark"] .tag{background:rgba(18,40,58,.8)}
+html[data-theme="dark"] .card,html[data-theme="dark"] .work-card,html[data-theme="dark"] .heatmap{background:rgba(18,38,56,.85);backdrop-filter:blur(10px)}
+html[data-theme="dark"] .more{background:#16283c}
+html[data-theme="dark"] .repo-row{border-bottom-color:rgba(57,197,187,.15)}
+html[data-theme="dark"] .lang-bar{background:rgba(57,197,187,.15)}
+html[data-theme="dark"] .gh-tip,html[data-theme="dark"] .lang-loading,html[data-theme="dark"] .lang-empty{color:#5f8883}
+html[data-theme="dark"] .mascot .speech,html[data-theme="dark"] #miniSpeech{background:#16283c;color:#dceeea}
+body,header,.card,.work-card,.heatmap{transition:background .4s ease,color .4s ease}
+
 @media (max-width:640px){
   .hero-inner{padding:40px 6% 38px}
   section{margin-top:84px}
@@ -207,6 +262,8 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
 <header>
   <a class="logo" href="#top"><b>chaosjacker</b><span>CHAOS JACKER</span></a>
   <div class="head-btns">
+    <button class="circle-btn" id="bgmBtn" aria-label="背景音乐">▶</button>
+    <button class="circle-btn" id="themeBtn" aria-label="暗色模式">☾</button>
     <a class="circle-btn" href="https://github.com/chaosjacker" target="_blank" rel="noopener" aria-label="GitHub">
       <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
     </a>
@@ -223,6 +280,7 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
     <a href="#top">TOP</a>
     <a href="#profile">PROFILE</a>
     <a href="#projects">PROJECTS</a>
+    <a href="#works">WORKS</a>
     <a href="#activity">ACTIVITY</a>
     <a href="#stack">STACK</a>
     <a href="https://github.com/chaosjacker" target="_blank" rel="noopener">GITHUB</a>
@@ -241,6 +299,7 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
       </a>
       <h1><a href="https://github.com/chaosjacker" target="_blank" rel="noopener">chaosjacker</a></h1>
       <div class="bio" id="bio">ACG爱好者 | 前端摸鱼中</div>
+      <div class="typewriter"><span id="typeText"></span><span class="cursor"></span></div>
       <div class="tags">
         <span class="tag">前端</span>
         <span class="tag">GitHub</span>
@@ -288,9 +347,40 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
     </div>
   </section>
 
+  <!-- works -->
+  <section id="works" class="reveal">
+    <div class="sec-head left">
+      <h2>WORKS</h2>
+      <div class="sec-sub">做过的东西</div>
+    </div>
+    <div class="works">
+      <a class="work-card" href="https://chaosjacker.itch.io/xianxia-inventory-kit-free-godot-4" target="_blank" rel="noopener">
+        <div class="wicon">🎒</div>
+        <h3>修仙背包素材包</h3>
+        <p>Godot 4 仙侠背包系统：24 个修仙图标、中英双语物品数据，还有能直接跑的示例工程。免费版先行。</p>
+        <div class="work-tags"><span>Godot 4</span><span>itch.io</span><span>免费</span></div>
+        <span class="work-link">去 itch.io 看看 →</span>
+      </a>
+      <a class="work-card" href="https://github.com/chaosjacker" target="_blank" rel="noopener">
+        <div class="wicon">🎵</div>
+        <h3>Miku 星光接拍</h3>
+        <p>60 秒接物小游戏：接音符和星星、躲炸弹，还有 Fever 模式、道具和原创电子旋律谱面。</p>
+        <div class="work-tags"><span>网页游戏</span><span>音乐</span><span>60 秒</span></div>
+        <span class="work-link">挑战 1000 分 →</span>
+      </a>
+      <a class="work-card" href="https://github.com/chaosjacker/choukuugai-kaguyahime-icon-pack" target="_blank" rel="noopener">
+        <div class="wicon">🌙</div>
+        <h3>超时空辉夜姬图标包</h3>
+        <p>以超时空辉夜姬为主题的 Android 图标包，PNG 素材，给桌面换个样子。</p>
+        <div class="work-tags"><span>Android</span><span>图标</span><span>辉夜姬</span></div>
+        <span class="work-link">去 GitHub 看看 →</span>
+      </a>
+    </div>
+  </section>
+
   <!-- activity -->
   <section id="activity" class="reveal">
-    <div class="sec-head left">
+    <div class="sec-head right">
       <h2>ACTIVITY</h2>
     </div>
     <div class="cards">
@@ -313,11 +403,15 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
         <div id="langList"><div class="lang-loading">正在统计语言...</div></div>
       </div>
     </div>
+    <figure class="heatmap">
+      <img src="https://ghchart.rshah.org/39C5BB/chaosjacker" alt="GitHub 贡献热力图" loading="lazy">
+      <figcaption>CONTRIBUTIONS · 过去一年的提交</figcaption>
+    </figure>
   </section>
 
   <!-- stack -->
   <section id="stack" class="reveal">
-    <div class="sec-head right">
+    <div class="sec-head left">
       <h2>STACK</h2>
     </div>
     <div class="stack-icons">
@@ -331,6 +425,9 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
   </footer>
 
 </div>
+
+<div id="miniSpeech">超★よきかな</div>
+<img id="miniYachiyo" src="yachiyo-anim-small.webp" alt="小八千代">
 
 <script>
 const USER = "chaosjacker";
@@ -486,6 +583,105 @@ async function autoFetchGithubData(){
     renderLanguages({HTML: 40, JavaScript: 35, CSS: 25});
   }
 }
+
+
+/* dark mode */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "dark" ? "☀" : "☾";
+}
+applyTheme(localStorage.getItem("theme") ||
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", next);
+  applyTheme(next);
+});
+
+/* typewriter */
+const typeLines = [
+  "在代码与幻想之间，寻找属于自己的星光。",
+  "让每一个想法，都成为现实中的作品。",
+  "超★よきかな"
+];
+const typeEl = document.getElementById("typeText");
+let li = 0, ci = 0, deleting = false;
+(function typeTick(){
+  const line = typeLines[li];
+  ci += deleting ? -1 : 1;
+  typeEl.textContent = line.slice(0, ci);
+  let wait = deleting ? 45 : 110;
+  if (!deleting && ci === line.length) { wait = 1800; deleting = true; }
+  else if (deleting && ci === 0) { deleting = false; li = (li + 1) % typeLines.length; wait = 450; }
+  setTimeout(typeTick, wait);
+})();
+
+/* mini mascot */
+const mini = document.getElementById("miniYachiyo");
+const miniSpeech = document.getElementById("miniSpeech");
+const phrases = ["超★よきかな", "なでなで～", "がんばって！"];
+let pi = 0, miniTimer = null;
+mini.addEventListener("click", () => {
+  mini.classList.remove("jump");
+  void mini.offsetWidth;
+  mini.classList.add("jump");
+  miniSpeech.textContent = phrases[pi++ % phrases.length];
+  miniSpeech.classList.add("show");
+  clearTimeout(miniTimer);
+  miniTimer = setTimeout(() => miniSpeech.classList.remove("show"), 1300);
+});
+
+/* BGM: original WebAudio loop, ~100bpm */
+const bgmBtn = document.getElementById("bgmBtn");
+let actx = null, bgmTimer = null, step = 0, nextTime = 0;
+const CHORDS = [[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+const BASS = [130.81, 110.00, 87.31, 98.00];
+function note(freq, t, dur, type, vol){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .02);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(actx.destination);
+  o.start(t); o.stop(t + dur + .05);
+}
+function hat(t){
+  const len = actx.sampleRate * .04;
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000;
+  const g = actx.createGain(); g.gain.value = .05;
+  src.connect(f).connect(g).connect(actx.destination);
+  src.start(t);
+}
+function scheduleStep(s, t){
+  const bar = Math.floor(s / 8) % 4, beat = s % 8;
+  const chord = CHORDS[bar];
+  note(chord[[0,1,2,1,0,1,2,1][beat]] * 2, t, .5, "sine", .07);
+  if (beat % 2 === 0) note(BASS[bar], t, .55, "triangle", .10);
+  if (beat % 2 === 1) hat(t);
+}
+bgmBtn.addEventListener("click", () => {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (bgmTimer) {
+    clearInterval(bgmTimer); bgmTimer = null;
+    bgmBtn.textContent = "▶"; bgmBtn.classList.remove("playing");
+    return;
+  }
+  actx.resume();
+  step = 0; nextTime = actx.currentTime + .06;
+  const stepDur = 60 / 100 / 2;
+  bgmTimer = setInterval(() => {
+    while (nextTime < actx.currentTime + .25) {
+      scheduleStep(step, nextTime);
+      step++; nextTime += stepDur;
+    }
+  }, 90);
+  bgmBtn.textContent = "❚❚"; bgmBtn.classList.add("playing");
+});
 
 autoFetchGithubData();
 </script>
