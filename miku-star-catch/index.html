@@ -117,6 +117,11 @@
   .leaderboard .pdiff { color: #8fd6cf; font-size: 12px; }
   .leaderboard .pscore { font-weight: 900; font-variant-numeric: tabular-nums; }
   .leaderboard .empty { display: block; text-align: center; color: #9fd8d2; padding: 8px 0; }
+  .board-tabs { display: flex; gap: 6px; justify-content: center; margin: 0 0 7px; }
+  .board-tabs button { min-height: 30px; padding: 3px 14px; font-size: 13px; font-weight: 800;
+    color: #9fd8d2; background: rgba(255,255,255,.06); border: 1px solid rgba(125,240,225,.3); }
+  .board-tabs button.on { color: #3a2400; background: linear-gradient(135deg,#ffe98a,#ffb03c); border-color: transparent; }
+  .board-note { margin: 6px 0 0; font-size: 11px; color: #649b96; text-align: center; }
   .rank-form { display: none; width: min(330px, 100%); gap: 8px; align-items: stretch; }
   .rank-form.on { display: flex; }
   .rank-form input {
@@ -232,9 +237,14 @@
         <button type="submit">保存成绩</button>
       </form>
       <p class="rank-msg" id="rankMsg"></p>
-      <section class="leaderboard" aria-label="本机排名">
-        <h2>🏆 本机排名 TOP 10</h2>
+      <section class="leaderboard" aria-label="排行榜">
+        <h2 id="boardTitle">🏆 联机排名 TOP 10</h2>
+        <div class="board-tabs">
+          <button type="button" id="tabOnline" class="on">🌐 联机</button>
+          <button type="button" id="tabLocal">📱 本机</button>
+        </div>
         <ol id="leaderboardList"></ol>
+        <p class="board-note" id="boardNote">正在加载联机排名…</p>
       </section>
     </div>
   </div>
@@ -318,7 +328,7 @@
   var ctx = canvas.getContext("2d");
   var el = {};
   ["score","combo","lives","time","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
-   "modeTag","btnPlay","btnDemo","btnSound","diffInfo","rankForm","rankName","rankMsg","leaderboardList",
+   "modeTag","btnPlay","btnDemo","btnSound","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
    "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
@@ -349,16 +359,92 @@
       }).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
     }
   } catch (e) { leaderboard = []; }
+  // ---- 联机排行榜（免费 JSON 存储；失败自动回退本机榜）----
+  var LB_URL = "https://api.npoint.io/" + ["c6192642","74ae497d","4981"].join("");
+  var SCORE_CAP = 5000;
+  var onlineBoard = [], onlineState = "loading", boardMode = "online";
+  function sanitizeEntries(list) {
+    if (!Array.isArray(list)) return [];
+    var seen = {};
+    return list.filter(function (e) {
+      return e && isFinite(e.score) && e.score > 0 && e.score <= SCORE_CAP;
+    }).map(function (e) {
+      return { id: String(e.id || (e.name + "-" + e.score)).slice(0, 40),
+               name: String(e.name || "无名玩家").replace(/[<>&"]/g, "").slice(0, 12) || "无名玩家",
+               score: Math.floor(e.score), diff: DIFFS[e.diff] ? e.diff : "normal" };
+    }).filter(function (e) {
+      if (seen[e.id]) return false; seen[e.id] = 1; return true;
+    }).sort(function (a, b) { return b.score - a.score; }).slice(0, 50);
+  }
+  function lbFetch(method, body, tries) {
+    tries = tries || 3;
+    function attempt(n) {
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+      var opt = { method: method, headers: { "Content-Type": "application/json" } };
+      if (ctrl) opt.signal = ctrl.signal;
+      if (body) opt.body = JSON.stringify(body);
+      return fetch(LB_URL, opt).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).catch(function (err) {
+        if (timer) clearTimeout(timer);
+        if (n < tries) return new Promise(function (res) { setTimeout(res, 500 * n); })
+          .then(function () { return attempt(n + 1); });
+        throw err;
+      });
+    }
+    return attempt(1);
+  }
+  function loadOnlineBoard() {
+    return lbFetch("GET").then(function (data) {
+      onlineBoard = sanitizeEntries(data && data.entries);
+      onlineState = "ok";
+      renderLeaderboard();
+      return onlineBoard;
+    }).catch(function () {
+      onlineState = "fail";
+      if (boardMode === "online") boardMode = "local";
+      renderLeaderboard();
+      return null;
+    });
+  }
+  function submitOnline(entry) {
+    // 先拉最新榜合并再写回，避免覆盖别人的成绩；失败重试
+    return loadOnlineBoard().then(function (latest) {
+      var base = latest || onlineBoard;
+      var merged = sanitizeEntries(base.concat([entry]));
+      return lbFetch("POST", { entries: merged }).then(function () {
+        onlineBoard = merged; onlineState = "ok"; boardMode = "online";
+        renderLeaderboard();
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+  el.tabOnline.addEventListener("click", function () { boardMode = "online"; renderLeaderboard(); loadOnlineBoard(); });
+  el.tabLocal.addEventListener("click", function () { boardMode = "local"; renderLeaderboard(); });
+
   function renderLeaderboard() {
+    var online = boardMode === "online";
+    el.tabOnline.classList.toggle("on", online);
+    el.tabLocal.classList.toggle("on", !online);
+    el.boardTitle.textContent = online ? "🏆 联机排名 TOP 10" : "🏆 本机排名 TOP 10";
+    el.boardNote.textContent = online
+      ? (onlineState === "loading" ? "正在加载联机排名…"
+         : onlineState === "fail" ? "联机排名加载失败，检查网络后点「🌐 联机」重试"
+         : "全网共同排名，朋友的成绩也会出现在这里")
+      : "只保存在这台设备上";
+    var list = (online ? onlineBoard : leaderboard).slice(0, 10);
     el.leaderboardList.textContent = "";
-    if (!leaderboard.length) {
+    if (!list.length) {
       var empty = document.createElement("li");
       empty.className = "empty";
-      empty.textContent = "还没有成绩，来拿第一名！";
+      empty.textContent = online && onlineState === "loading" ? "加载中…" : "还没有成绩，来拿第一名！";
       el.leaderboardList.appendChild(empty);
       return;
     }
-    leaderboard.forEach(function (entry, idx) {
+    list.forEach(function (entry, idx) {
       var li = document.createElement("li");
       if (entry.id === highlightRankId) li.className = "new";
       [["rank", String(idx + 1)], ["pname", entry.name],
@@ -371,14 +457,18 @@
     });
   }
   function qualifiesForBoard(s) {
-    return s > 0 && (leaderboard.length < 10 || s > leaderboard[leaderboard.length - 1].score);
+    if (s <= 0 || s > SCORE_CAP) return false;
+    var localQ = leaderboard.length < 10 || s > leaderboard[leaderboard.length - 1].score;
+    var onlineQ = onlineState !== "ok" || onlineBoard.length < 10 ||
+                  s > onlineBoard[Math.min(9, onlineBoard.length - 1)].score;
+    return localQ || onlineQ;
   }
   el.rankForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!pendingRank) return;
-    var name = el.rankName.value.trim().slice(0, 12) || "无名玩家";
+    var name = el.rankName.value.trim().replace(/[<>&"]/g, "").slice(0, 12) || "无名玩家";
     var entry = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-                  name: name, score: pendingRank.score, diff: pendingRank.diff };
+                  name: name, score: Math.min(pendingRank.score, SCORE_CAP), diff: pendingRank.diff };
     leaderboard.push(entry);
     leaderboard.sort(function (a, b) { return b.score - a.score; });
     leaderboard = leaderboard.slice(0, 10);
@@ -389,9 +479,15 @@
       localStorage.setItem("miku-star-catch-player-name", name);
     } catch (err) {}
     el.rankForm.classList.remove("on");
-    el.rankMsg.textContent = "🏆 已上榜！看看你的名次吧";
+    el.rankMsg.textContent = "🏆 已上榜！正在同步联机排名…";
     el.rankMsg.classList.add("on");
+    boardMode = "online";
     renderLeaderboard();
+    submitOnline(entry).then(function (ok) {
+      el.rankMsg.textContent = ok ? "🏆 已上榜！联机排名同步成功"
+                                  : "🏆 已存本机榜；联机同步失败，网络恢复后下局再试";
+      if (!ok) { boardMode = "local"; renderLeaderboard(); }
+    });
   });
 
   // 星空
@@ -735,6 +831,7 @@
       el.rankForm.classList.remove("on");
     }
     renderLeaderboard();
+    loadOnlineBoard();
     el.overlay.classList.remove("hidden");
     el.overlay.scrollTop = 0;
     el.btnPlay.textContent = "▶ 再玩一次";
@@ -1243,6 +1340,7 @@
   reset();
   refreshDiffUI();
   renderLeaderboard();
+  loadOnlineBoard();
   requestAnimationFrame(frame);
 })();
 </script>
