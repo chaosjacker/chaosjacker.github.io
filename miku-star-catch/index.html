@@ -237,34 +237,46 @@
   .gacha-rates { font-size: 12px; color: #8fd6cf; line-height: 1.7; margin-bottom: 10px; }
   .gacha-stage { min-height: 252px; display: flex; align-items: center; justify-content: center; position: relative; }
   .gacha-hint { color: #9fd8d2; font-size: 14.5px; line-height: 1.8; padding: 0 12px; }
-  .card3d { width: 176px; height: 246px; perspective: 800px; }
+  .gacha-stage { min-height: 300px; }
+  .card3d { width: min(204px, 62vw); aspect-ratio: 5/7; perspective: 900px; }
   .card3d .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.7,.3,1.2); }
   .card3d.flipped .inner { transform: rotateY(180deg); }
-  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 14px; overflow: hidden; }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; overflow: hidden; }
   .card-back { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    background: radial-gradient(circle at 50% 38%, rgba(255,233,138,.35), transparent 55%), linear-gradient(160deg,#123f52,#071c2c);
-    border: 2px solid rgba(255,217,94,.65); color: #ffe98a; font-size: 44px; }
-  .card-back small { font-size: 13px; letter-spacing: .3em; color: #b8fff4; }
+    background: radial-gradient(circle at 50% 38%, rgba(255,233,138,.4), transparent 55%), repeating-linear-gradient(45deg, rgba(125,240,225,.06) 0 10px, transparent 10px 20px), linear-gradient(160deg,#16455c,#071c2c);
+    border: 2px solid rgba(255,217,94,.75); box-shadow: inset 0 0 0 5px rgba(255,217,94,.18), inset 0 0 34px rgba(0,0,0,.45); color: #ffe98a; font-size: 52px; }
+  .card-back small { font-size: 13px; letter-spacing: .34em; color: #b8fff4; }
   .card-front { transform: rotateY(180deg); }
-  .ccard { width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; position: relative; background: #0a2432; }
-  .ccard .art { flex: 1; min-height: 0; }
+  .ccard { width: 100%; height: 100%; border-radius: 16px; overflow: hidden; position: relative; background: #0a2432; isolation: isolate; }
+  .ccard .art { position: absolute; inset: 0; }
   .ccard .art svg { width: 100%; height: 100%; display: block; }
-  .ccard .cmeta { padding: 6px 8px 8px; background: rgba(3,20,28,.92); text-align: center; }
-  .ccard .cname { font-size: 16px; font-weight: 900; color: #fff; line-height: 1.25; }
-  .ccard .ctitle { font-size: 11.5px; color: #9fd8d2; }
-  .ccard .rarity { position: absolute; top: 7px; left: 7px; z-index: 2; font-size: 13px; font-weight: 900;
-    padding: 2px 10px; border-radius: 999px; letter-spacing: .08em; }
-  .ccard .duptag { position: absolute; top: 7px; right: 7px; z-index: 2; font-size: 11.5px; font-weight: 800;
-    padding: 2px 8px; border-radius: 999px; background: rgba(3,20,28,.8); color: #ffe98a; }
-  .r-N { border: 2px solid #9fb6bd; } .r-N .rarity { background: #9fb6bd; color: #22303a; }
-  .r-R { border: 2px solid #57b8ff; box-shadow: 0 0 16px rgba(87,184,255,.45); } .r-R .rarity { background: #57b8ff; color: #04283f; }
-  .r-SR { border: 2px solid #c792ff; box-shadow: 0 0 22px rgba(199,146,255,.65); } .r-SR .rarity { background: linear-gradient(135deg,#e3c2ff,#a86bff); color: #2a0a4a; }
-  .r-SSR { border: 2px solid #ffd95e; box-shadow: 0 0 34px rgba(255,217,94,.85), 0 0 70px rgba(255,105,180,.4); }
-  .r-SSR .rarity { background: linear-gradient(135deg,#ffe98a,#ffb03c,#ff8fb8); color: #4a2400; }
-  .r-SSR::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 62%);
-    background-size: 250% 100%; animation: ssrshine 1.6s ease-in-out infinite; }
-  @keyframes ssrshine { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
+  .ccard::before { content: ""; position: absolute; inset: 5px; border-radius: 12px; pointer-events: none; z-index: 3;
+    border: 1.5px solid rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 0 0 22px rgba(255,255,255,.12); }
+  .ccard .cmeta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 22px 8px 7px; text-align: center;
+    background: linear-gradient(180deg, transparent, rgba(2,14,22,.55) 42%, rgba(2,14,22,.92)); }
+  .ccard .cstars { font-size: 10px; letter-spacing: .28em; line-height: 1; color: #ffd95e; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .ccard .cname { font-size: 19px; font-weight: 900; color: #fff; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 6px rgba(0,0,0,.65); }
+  .ccard .ctitle { font-size: 11.5px; color: #c9fff6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .ccard .rarity { position: absolute; top: 8px; left: 8px; z-index: 5; font-size: 13px; font-weight: 900;
+    padding: 2px 11px; border-radius: 999px; letter-spacing: .1em; box-shadow: 0 3px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.65); }
+  .ccard .duptag { position: absolute; top: 8px; right: 8px; z-index: 5; font-size: 11.5px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; background: rgba(3,20,28,.82); color: #ffe98a; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .r-N { border: 2px solid #c3d2d8; box-shadow: 0 8px 22px rgba(0,0,0,.45); } .r-N .rarity { background: linear-gradient(135deg,#e8f1f4,#9fb6bd); color: #22303a; }
+  .r-R { border: 2px solid #57b8ff; box-shadow: 0 0 18px rgba(87,184,255,.55), 0 10px 24px rgba(0,0,0,.45); } .r-R .rarity { background: linear-gradient(135deg,#bfe6ff,#57b8ff); color: #04283f; }
+  .r-R::before { border-color: rgba(140,210,255,.8); }
+  .r-SR { border: 2px solid #c792ff; box-shadow: 0 0 26px rgba(199,146,255,.75), 0 10px 26px rgba(0,0,0,.5); animation: srglow 2.2s ease-in-out infinite; }
+  .r-SR .rarity { background: linear-gradient(135deg,#f0dcff,#a86bff); color: #2a0a4a; }
+  .r-SR::before { border-color: rgba(227,194,255,.9); }
+  .r-SSR { border: 2.5px solid #ffd95e; box-shadow: 0 0 38px rgba(255,217,94,.9), 0 0 80px rgba(255,105,180,.45), 0 12px 28px rgba(0,0,0,.5); animation: ssrglow 1.8s ease-in-out infinite; }
+  .r-SSR .rarity { background: linear-gradient(135deg,#fff3b8,#ffb03c 55%,#ff8fb8); color: #4a2400; }
+  .r-SSR::before { border-color: rgba(255,233,138,.95); box-shadow: inset 0 0 0 1px rgba(184,134,11,.5), inset 0 0 26px rgba(255,217,94,.28); }
+  .r-SR::after, .r-SSR::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen;
+    background: linear-gradient(115deg, transparent 26%, rgba(160,220,255,.28) 42%, rgba(255,255,255,.5) 50%, rgba(255,160,220,.3) 58%, transparent 74%);
+    background-size: 260% 100%; animation: holoshine 2.4s ease-in-out infinite; }
+  .r-SSR::after { animation-duration: 1.7s; }
+  @keyframes holoshine { 0% { background-position: 125% 0; } 55%,100% { background-position: -85% 0; } }
+  @keyframes srglow { 0%,100% { box-shadow: 0 0 18px rgba(199,146,255,.5), 0 10px 26px rgba(0,0,0,.5); } 50% { box-shadow: 0 0 32px rgba(199,146,255,.9), 0 10px 26px rgba(0,0,0,.5); } }
+  @keyframes ssrglow { 0%,100% { box-shadow: 0 0 30px rgba(255,217,94,.75), 0 0 64px rgba(255,105,180,.35), 0 12px 28px rgba(0,0,0,.5); } 50% { box-shadow: 0 0 46px rgba(255,217,94,1), 0 0 92px rgba(255,105,180,.55), 0 12px 28px rgba(0,0,0,.5); } }
   .gacha-result { min-height: 24px; font-size: 15px; font-weight: 800; color: #ffe98a; margin: 8px 0 2px; }
   .gacha-actions { display: flex; gap: 9px; margin-top: 10px; }
   .gacha-actions button { flex: 1; min-height: 48px; font-size: 15.5px; }
@@ -275,15 +287,20 @@
     background: rgba(90,60,200,.35); border: 1px solid rgba(199,146,255,.5); }
   .btn-dust:disabled { opacity: .4; cursor: default; }
   .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .album-cell { aspect-ratio: 176/246; }
-  .album-cell .ccard .cname { font-size: 12.5px; }
-  .album-cell .ccard .ctitle { font-size: 10px; }
-  .album-cell .ccard .rarity { font-size: 10.5px; padding: 1px 7px; top: 5px; left: 5px; }
+  .album-cell { aspect-ratio: 5/7; }
+  .album-cell .ccard { border-radius: 11px; }
+  .album-cell .ccard::before { inset: 3px; border-radius: 8px; }
+  .album-cell .ccard .cmeta { padding: 14px 3px 4px; }
+  .album-cell .ccard .cstars { font-size: 7px; letter-spacing: .16em; }
+  .album-cell .ccard .cname { font-size: 13px; }
+  .album-cell .ccard .ctitle { font-size: 9.5px; }
+  .album-cell .ccard .rarity { font-size: 10px; padding: 1px 7px; top: 5px; left: 5px; }
   .album-cell .ccard .duptag { font-size: 10px; top: 5px; right: 5px; }
-  .album-cell.missing .ccard { filter: grayscale(1) brightness(.45); }
-  .album-cell.missing .cname, .album-cell.missing .ctitle { color: #7d949c; }
+  .album-cell.missing .ccard { filter: grayscale(1) brightness(.5); animation: none; }
+  .album-cell.missing .ccard::after { display: none; }
+  .album-cell.missing .cname, .album-cell.missing .ctitle { color: #aebfc6; }
   .confetti { position: absolute; width: 8px; height: 12px; top: 46%; left: 50%; pointer-events: none; z-index: 5; border-radius: 2px; }
-  @media (prefers-reduced-motion: reduce) { .card3d .inner { transition: none; } .r-SSR::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .card3d .inner { transition: none; } .r-SR, .r-SSR, .r-SR::after, .r-SSR::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -1861,46 +1878,130 @@
   function ownedCount() { return CARDS.filter(function (c) { return gacha.owned[c.id] > 0; }).length; }
   function cardById(id) { for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i]; return null; }
 
-  function cardArt(c) {
-    var acc = "";
-    if (c.acc === "cat") acc = '<path d="M38 34 L30 12 L54 24 Z" fill="' + c.hair + '"/><path d="M122 34 L130 12 L106 24 Z" fill="' + c.hair + '"/><path d="M40 30 L36 19 L49 25 Z" fill="#ffb7d9"/><path d="M120 30 L124 19 L111 25 Z" fill="#ffb7d9"/>';
-    else if (c.acc === "bow") acc = '<path d="M80 26 L52 10 Q44 26 52 40 Z" fill="#ff4e7a"/><path d="M80 26 L108 10 Q116 26 108 40 Z" fill="#ff4e7a"/><circle cx="80" cy="26" r="8" fill="#d92b5c"/>';
-    else if (c.acc === "ribbon") acc = '<path d="M118 30 Q140 14 136 38 Q128 52 114 42 Z" fill="#7df0e1"/><circle cx="116" cy="36" r="6" fill="#39c5bb"/>';
-    else if (c.acc === "flower" || c.acc === "sakura") acc = '<g fill="' + (c.acc === "sakura" ? "#ffb7d9" : "#fff3b8") + '"><circle cx="122" cy="26" r="9"/><circle cx="134" cy="36" r="9"/><circle cx="126" cy="46" r="9"/><circle cx="112" cy="42" r="9"/><circle cx="112" cy="30" r="9"/></g><circle cx="123" cy="36" r="6" fill="#ffb03c"/>';
-    else if (c.acc === "hat") acc = '<ellipse cx="80" cy="34" rx="52" ry="11" fill="#f2d98c"/><path d="M48 34 Q52 8 80 8 Q108 8 112 34 Z" fill="#f7e3a3"/>';
-    else if (c.acc === "leaf") acc = '<path d="M96 18 Q122 2 126 26 Q106 36 96 18Z" fill="#3e9a6b"/><path d="M98 20 Q112 14 124 24" stroke="#1e6b45" fill="none" stroke-width="2"/>';
-    else if (c.acc === "star") acc = '<path d="M124 14 L129 28 L144 29 L132 38 L136 52 L124 44 L112 52 L116 38 L104 29 L119 28Z" fill="#ffd95e" stroke="#d9a41e" stroke-width="2"/>';
-    else if (c.acc === "shell") acc = '<path d="M108 44 Q104 16 130 14 Q148 26 136 46 Q120 54 108 44Z" fill="#ffe3ee"/><path d="M114 42 Q118 26 130 18 M124 46 Q128 30 138 24" stroke="#f2a6c4" fill="none" stroke-width="2.5"/>';
-    else if (c.acc === "bell") acc = '<circle cx="124" cy="34" r="13" fill="#ffd95e"/><circle cx="124" cy="40" r="4" fill="#b8860b"/><rect x="112" y="16" width="24" height="7" rx="3" fill="#c0392b"/>';
-    else if (c.acc === "wing" || c.acc === "aurora") acc = '<path d="M34 52 Q6 34 14 12 Q38 16 42 40Z" fill="rgba(255,255,255,.85)"/><path d="M126 52 Q154 34 146 12 Q122 16 118 40Z" fill="rgba(255,255,255,.85)"/>';
-    else if (c.acc === "cloud") acc = '<g fill="#ffffff"><ellipse cx="118" cy="32" rx="20" ry="12"/><ellipse cx="104" cy="38" rx="14" ry="9"/><ellipse cx="132" cy="38" rx="14" ry="9"/></g>';
-    else if (c.acc === "horn") acc = '<path d="M44 36 Q30 8 48 2 Q56 20 56 34Z" fill="#dfe9ff"/><path d="M116 36 Q130 8 112 2 Q104 20 104 34Z" fill="#dfe9ff"/>';
-    else if (c.acc === "crown") acc = '<path d="M52 30 L58 6 L72 22 L80 2 L88 22 L102 6 L108 30Z" fill="#ffd95e" stroke="#d9a41e" stroke-width="2"/><circle cx="80" cy="24" r="4.5" fill="#ff4e7a"/>';
-    else if (c.acc === "gear") acc = '<g fill="#c9c9e8"><circle cx="126" cy="30" r="15"/><circle cx="126" cy="30" r="7" fill="' + c.bg[0] + '"/></g><g fill="#c9c9e8"><rect x="122" y="8" width="8" height="10"/><rect x="122" y="42" width="8" height="10"/><rect x="104" y="26" width="10" height="8"/><rect x="138" y="26" width="10" height="8"/></g>';
-    var spark = (c.rarity === "SR" || c.rarity === "SSR")
-      ? '<g fill="#fff" opacity=".9"><path d="M22 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5-6 -6-2.5 6-2.5Z"/><path d="M138 96 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2Z"/><circle cx="30" cy="120" r="2.4"/><circle cx="140" cy="60" r="2.4"/></g>' : "";
-    return '<svg viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + c.name + '">' +
-      '<defs><linearGradient id="bg' + c.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.bg[0] + '"/><stop offset="1" stop-color="' + c.bg[1] + '"/></linearGradient></defs>' +
-      '<rect width="160" height="190" fill="url(#bg' + c.id + ')"/>' + spark +
-      '<path d="M28 190 Q24 92 44 52 Q80 26 116 52 Q136 92 132 190Z" fill="' + c.hair + '"/>' +
-      '<path d="M52 190 Q56 148 80 146 Q104 148 108 190Z" fill="' + c.dress + '"/>' +
-      '<path d="M66 150 L80 164 L94 150 L88 144 L80 152 L72 144Z" fill="#ffffff" opacity=".9"/>' +
-      '<circle cx="80" cy="164" r="5" fill="#ffd95e"/>' +
-      '<ellipse cx="80" cy="92" rx="40" ry="38" fill="#ffe9dc"/>' +
-      '<path d="M40 88 Q36 44 80 42 Q124 44 120 88 Q112 62 96 66 Q100 54 88 58 Q78 70 64 62 Q48 66 40 88Z" fill="' + c.hair + '"/>' +
-      acc +
-      '<ellipse cx="63" cy="96" rx="6.5" ry="9" fill="' + c.eye + '"/><ellipse cx="97" cy="96" rx="6.5" ry="9" fill="' + c.eye + '"/>' +
-      '<circle cx="65.5" cy="92.5" r="2.4" fill="#fff"/><circle cx="99.5" cy="92.5" r="2.4" fill="#fff"/>' +
-      '<path d="M55 84 Q63 80 71 84 M89 84 Q97 80 105 84" stroke="' + c.hair + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="50" cy="110" rx="8" ry="4.5" fill="#ffb7c9" opacity=".75"/><ellipse cx="110" cy="110" rx="8" ry="4.5" fill="#ffb7c9" opacity=".75"/>' +
-      '<path d="M73 112 Q80 118 87 112" stroke="#c95c7a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<text x="146" y="182" font-size="19" text-anchor="middle">' + c.emoji + '</text></svg>';
+  var artSeq = 0;
+  function shade(hex, f) { // f<1 darken, f>1 lighten
+    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    function ch(v) { v = f < 1 ? v * f : v + (255 - v) * (f - 1); return Math.max(0, Math.min(255, Math.round(v))); }
+    return "rgb(" + ch(r) + "," + ch(g) + "," + ch(b) + ")";
   }
+  var HAIR_STYLE = { aoi:"twin", mio:"long", tuan:"bob", man:"braid", luo:"twin", ya:"bob", lan:"long", feng:"hime",
+    you:"pony", wu:"long", qing:"pony", fei:"hime", che:"long", noa:"twin", astra:"hime", luojia:"long" };
+  function sceneArt(c) {
+    var dark = (c.rarity === "SR" || c.rarity === "SSR");
+    var stars = "", i, x, y;
+    for (i = 0; i < 26; i++) { x = (i * 53 + c.id.length * 17) % 200; y = (i * 37 + 13) % 190;
+      stars += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 3 === 0 ? 1.9 : 1.1) + '" fill="#fff" opacity="' + (dark ? .85 : .5) + '"/>'; }
+    var motif = "";
+    if (c.acc === "flower" || c.acc === "sakura") motif = '<g opacity=".55" fill="' + (c.acc === "sakura" ? "#ffb7d9" : "#fff3b8") + '"><circle cx="26" cy="52" r="7"/><circle cx="176" cy="86" r="6"/><circle cx="164" cy="34" r="5"/><circle cx="36" cy="120" r="5"/></g><path d="M0 252 Q50 224 100 246 T200 240 L200 280 L0 280Z" fill="rgba(0,0,0,.16)"/>';
+    else if (c.acc === "shell" || c.acc === "aurora") motif = '<path d="M0 226 Q25 210 50 226 T100 226 T150 226 T200 226 L200 280 L0 280Z" fill="rgba(255,255,255,.22)"/><path d="M0 248 Q25 234 50 248 T100 248 T150 248 T200 248 L200 280 L0 280Z" fill="rgba(0,40,70,.28)"/><circle cx="168" cy="42" r="17" fill="rgba(255,255,255,.75)"/>';
+    else if (c.acc === "cloud" || c.acc === "wing") motif = '<g fill="rgba(255,255,255,.8)"><ellipse cx="34" cy="58" rx="26" ry="13"/><ellipse cx="168" cy="96" rx="30" ry="14"/><ellipse cx="156" cy="36" rx="20" ry="10"/><ellipse cx="30" cy="196" rx="34" ry="15"/></g>';
+    else if (c.acc === "crown" || c.acc === "gear" || c.acc === "horn") motif = '<circle cx="164" cy="46" r="21" fill="rgba(255,243,184,.9)"/><circle cx="156" cy="40" r="18" fill="' + c.bg[0] + '" opacity=".55"/><path d="M0 262 L36 218 L70 256 L108 210 L146 254 L176 224 L200 252 L200 280 L0 280Z" fill="rgba(0,0,0,.3)"/>';
+    else if (c.acc === "bell" || c.acc === "leaf" || c.acc === "hat") motif = '<path d="M0 248 Q60 214 120 240 T200 232 L200 280 L0 280Z" fill="rgba(60,30,0,.22)"/><g fill="rgba(255,255,255,.5)"><ellipse cx="30" cy="70" rx="9" ry="5" transform="rotate(-30 30 70)"/><ellipse cx="172" cy="120" rx="9" ry="5" transform="rotate(24 172 120)"/><ellipse cx="160" cy="44" rx="7" ry="4" transform="rotate(-18 160 44)"/></g>';
+    else motif = '<circle cx="166" cy="44" r="19" fill="rgba(255,255,255,.65)"/><path d="M0 254 Q55 226 110 248 T200 242 L200 280 L0 280Z" fill="rgba(0,0,0,.15)"/>';
+    var rays = (c.rarity === "SSR") ? '<g opacity=".16" fill="#fff"><path d="M100 128 L0 0 L44 0Z"/><path d="M100 128 L88 0 L126 0Z"/><path d="M100 128 L168 0 L200 0 L200 34Z"/></g>' : "";
+    return rays + stars + motif;
+  }
+  function accArt(c) {
+    if (c.acc === "cat") return '<path d="M52 52 L40 16 L76 34Z" fill="' + c.hair + '"/><path d="M148 52 L160 16 L124 34Z" fill="' + c.hair + '"/><path d="M55 45 L49 27 L67 36Z" fill="#ffb7d9"/><path d="M145 45 L151 27 L133 36Z" fill="#ffb7d9"/>';
+    if (c.acc === "bow") return '<path d="M100 34 L62 12 Q50 34 62 54Z" fill="#ff4e7a"/><path d="M100 34 L138 12 Q150 34 138 54Z" fill="#ff4e7a"/><path d="M100 34 L70 20 Q64 34 70 46Z" fill="#ff7b9c"/><path d="M100 34 L130 20 Q136 34 130 46Z" fill="#ff7b9c"/><circle cx="100" cy="34" r="10" fill="#d92b5c"/><circle cx="97" cy="31" r="3" fill="#ffb7c9"/>';
+    if (c.acc === "ribbon") return '<path d="M146 40 Q178 16 172 52 Q160 72 142 56Z" fill="#7df0e1"/><path d="M146 44 Q164 30 164 48 Q156 58 146 52Z" fill="#39c5bb"/><circle cx="144" cy="48" r="8" fill="#1e9a92"/>';
+    if (c.acc === "flower" || c.acc === "sakura") return '<g fill="' + (c.acc === "sakura" ? "#ffb7d9" : "#fff3b8") + '" stroke="rgba(0,0,0,.12)"><circle cx="150" cy="30" r="12"/><circle cx="166" cy="44" r="12"/><circle cx="156" cy="60" r="12"/><circle cx="138" cy="56" r="12"/><circle cx="136" cy="38" r="12"/></g><circle cx="151" cy="45" r="8" fill="#ffb03c"/><circle cx="148" cy="42" r="2.6" fill="#fff3b8"/>';
+    if (c.acc === "hat") return '<ellipse cx="100" cy="46" rx="68" ry="14" fill="#f2d98c"/><ellipse cx="100" cy="43" rx="68" ry="13" fill="#f7e3a3"/><path d="M58 44 Q64 10 100 10 Q136 10 142 44Z" fill="#f7e3a3"/><path d="M60 38 Q100 28 140 38 L141 45 Q100 35 59 45Z" fill="' + c.dress + '"/>';
+    if (c.acc === "leaf") return '<path d="M118 24 Q154 2 160 36 Q132 50 118 24Z" fill="#3e9a6b"/><path d="M121 27 Q140 18 156 34" stroke="#1e6b45" fill="none" stroke-width="2.5"/><circle cx="118" cy="26" r="5" fill="#7ed6a5"/>';
+    if (c.acc === "star") return '<path d="M154 14 L161 34 L182 35 L166 48 L171 69 L154 57 L137 69 L142 48 L126 35 L147 34Z" fill="#ffd95e" stroke="#d9a41e" stroke-width="2.5"/><circle cx="154" cy="42" r="4" fill="#fff3b8"/>';
+    if (c.acc === "shell") return '<path d="M134 58 Q128 18 164 14 Q190 30 174 60 Q152 72 134 58Z" fill="#ffe3ee"/><path d="M142 56 Q148 30 164 20 M156 60 Q162 36 176 27" stroke="#f2a6c4" fill="none" stroke-width="3"/><circle cx="140" cy="58" r="5" fill="#ffb7d9"/>';
+    if (c.acc === "bell") return '<circle cx="154" cy="44" r="17" fill="#ffd95e"/><path d="M139 52 Q154 60 169 52" stroke="#d9a41e" stroke-width="3" fill="none"/><circle cx="154" cy="56" r="5" fill="#b8860b"/><rect x="138" y="18" width="32" height="9" rx="4" fill="#c0392b"/><circle cx="147" cy="37" r="4" fill="#fff3b8"/>';
+    if (c.acc === "wing" || c.acc === "aurora") return '<g fill="rgba(255,255,255,.92)"><path d="M46 74 Q6 52 14 18 Q48 24 54 58Z"/><path d="M154 74 Q194 52 186 18 Q152 24 146 58Z"/><path d="M48 88 Q18 78 20 52 Q46 58 52 76Z" opacity=".7"/><path d="M152 88 Q182 78 180 52 Q154 58 148 76Z" opacity=".7"/></g>';
+    if (c.acc === "cloud") return '<g fill="#ffffff"><ellipse cx="148" cy="42" rx="26" ry="15"/><ellipse cx="130" cy="50" rx="18" ry="11"/><ellipse cx="166" cy="50" rx="18" ry="11"/></g><circle cx="142" cy="46" r="2.4" fill="#14557a"/><circle cx="156" cy="46" r="2.4" fill="#14557a"/><path d="M145 52 Q149 55 153 52" stroke="#14557a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    if (c.acc === "horn") return '<path d="M56 48 Q38 8 62 2 Q72 26 72 46Z" fill="#dfe9ff"/><path d="M144 48 Q162 8 138 2 Q128 26 128 46Z" fill="#dfe9ff"/><path d="M54 34 Q62 36 70 32 M146 34 Q138 36 130 32" stroke="#9ab8e8" stroke-width="3" fill="none"/>';
+    if (c.acc === "crown") return '<path d="M62 40 L70 8 L88 30 L100 4 L112 30 L130 8 L138 40Z" fill="#ffd95e" stroke="#d9a41e" stroke-width="2.5"/><rect x="62" y="38" width="76" height="9" rx="4" fill="#ffb03c"/><circle cx="100" cy="33" r="6" fill="#ff4e7a"/><circle cx="76" cy="35" r="4" fill="#57b8ff"/><circle cx="124" cy="35" r="4" fill="#3ee6c4"/>';
+    if (c.acc === "gear") return '<g fill="#c9c9e8"><rect x="150" y="6" width="10" height="14" rx="2"/><rect x="150" y="56" width="10" height="14" rx="2"/><rect x="126" y="33" width="14" height="10" rx="2"/><rect x="170" y="33" width="14" height="10" rx="2"/><rect x="134" y="14" width="10" height="12" rx="2" transform="rotate(-45 139 20)"/><rect x="166" y="50" width="10" height="12" rx="2" transform="rotate(-45 171 56)"/><circle cx="155" cy="38" r="20"/></g><circle cx="155" cy="38" r="9" fill="' + c.bg[0] + '"/><circle cx="155" cy="38" r="4" fill="#ffd95e"/>';
+    return "";
+  }
+  function cardArt(c) {
+    var uid = c.id + (++artSeq);
+    var hairD = shade(c.hair, .68), hairL = shade(c.hair, 1.45), dressD = shade(c.dress, .66), dressL = shade(c.dress, 1.4);
+    var style = HAIR_STYLE[c.id] || "long";
+    var backHair = "";
+    if (style === "twin") backHair =
+      '<path d="M52 58 Q14 84 22 168 Q26 226 8 262 Q40 250 48 196 Q54 130 58 84Z" fill="url(#h' + uid + ')"/>' +
+      '<path d="M148 58 Q186 84 178 168 Q174 226 192 262 Q160 250 152 196 Q146 130 142 84Z" fill="url(#h' + uid + ')"/>' +
+      '<circle cx="50" cy="62" r="11" fill="' + c.dress + '"/><circle cx="150" cy="62" r="11" fill="' + c.dress + '"/>' +
+      '<path d="M34 110 Q28 176 34 224 M166 110 Q172 176 166 224" stroke="' + hairD + '" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>';
+    else if (style === "pony") backHair =
+      '<path d="M138 44 Q196 70 186 160 Q180 224 198 258 Q158 248 150 188 Q144 116 128 66Z" fill="url(#h' + uid + ')"/>' +
+      '<path d="M164 96 Q176 160 168 220" stroke="' + hairD + '" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>' +
+      '<path d="M44 70 Q34 150 44 208 L66 208 Q58 140 62 84Z" fill="url(#h' + uid + ')"/>';
+    else if (style === "bob") backHair =
+      '<path d="M38 176 Q28 66 100 40 Q172 66 162 176 Q146 158 138 176 Q128 156 116 174 L84 174 Q72 156 62 176 Q54 158 38 176Z" fill="url(#h' + uid + ')"/>';
+    else if (style === "braid") backHair =
+      '<path d="M42 66 Q30 160 44 232 L72 232 Q60 150 64 80Z" fill="url(#h' + uid + ')"/>' +
+      '<g fill="url(#h' + uid + ')"><ellipse cx="146" cy="104" rx="17" ry="24" transform="rotate(18 146 104)"/><ellipse cx="156" cy="146" rx="16" ry="23" transform="rotate(-14 156 146)"/><ellipse cx="148" cy="188" rx="15" ry="22" transform="rotate(16 148 188)"/><ellipse cx="156" cy="228" rx="13" ry="19" transform="rotate(-12 156 228)"/></g>' +
+      '<path d="M148 246 L140 268 L158 260 L164 272 L166 248Z" fill="' + hairD + '"/><circle cx="152" cy="244" r="7" fill="' + c.dress + '"/>';
+    else if (style === "hime") backHair =
+      '<path d="M34 280 Q26 92 52 52 Q100 28 148 52 Q174 92 166 280 L138 280 Q146 176 140 104 L60 104 Q54 176 62 280Z" fill="url(#h' + uid + ')"/>' +
+      '<path d="M46 120 Q42 200 48 262 M154 120 Q158 200 152 262" stroke="' + hairD + '" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>';
+    else backHair =
+      '<path d="M32 280 Q22 96 50 52 Q100 26 150 52 Q178 96 168 280 Q150 252 138 280 Q128 246 112 276 L88 276 Q72 246 62 280 Q50 252 32 280Z" fill="url(#h' + uid + ')"/>' +
+      '<path d="M46 116 Q40 196 50 252 M154 116 Q160 196 150 252" stroke="' + hairD + '" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>';
+    var spark = (c.rarity === "SR" || c.rarity === "SSR")
+      ? '<g fill="#fff"><path d="M26 96 l3 8 8 3 -8 3 -3 8 -3-8 -8-3 8-3Z" opacity=".95"/><path d="M174 140 l2.4 6.4 6.4 2.4 -6.4 2.4 -2.4 6.4 -2.4-6.4 -6.4-2.4 6.4-2.4Z" opacity=".9"/><path d="M164 210 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2Z" opacity=".8"/><circle cx="34" cy="168" r="2.8" opacity=".85"/><circle cx="182" cy="70" r="2.8" opacity=".85"/></g>' : "";
+    return '<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + c.name + '">' +
+      '<defs>' +
+      '<linearGradient id="bg' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.bg[0] + '"/><stop offset="1" stop-color="' + c.bg[1] + '"/></linearGradient>' +
+      '<linearGradient id="h' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hairL + '"/><stop offset=".45" stop-color="' + c.hair + '"/><stop offset="1" stop-color="' + hairD + '"/></linearGradient>' +
+      '<linearGradient id="d' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + dressL + '"/><stop offset="1" stop-color="' + dressD + '"/></linearGradient>' +
+      '<radialGradient id="e' + uid + '" cx=".5" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="' + shade(c.eye, 1.55) + '"/><stop offset="1" stop-color="' + shade(c.eye, .55) + '"/></radialGradient>' +
+      '<radialGradient id="glow' + uid + '" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="rgba(255,255,255,.5)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>' +
+      '</defs>' +
+      '<rect width="200" height="280" fill="url(#bg' + uid + ')"/>' + sceneArt(c) +
+      '<ellipse cx="100" cy="128" rx="88" ry="104" fill="url(#glow' + uid + ')"/>' +
+      backHair +
+      // outfit: skirt, torso, sleeves, arms
+      '<path d="M58 280 Q62 228 78 210 L122 210 Q138 228 142 280Z" fill="url(#d' + uid + ')"/>' +
+      '<path d="M58 280 Q74 264 88 278 Q100 262 112 278 Q126 264 142 280 L142 280 L58 280Z" fill="rgba(255,255,255,.85)"/>' +
+      '<path d="M70 214 Q100 226 130 214 L126 200 Q100 210 74 200Z" fill="' + dressD + '"/>' +
+      '<path d="M66 216 Q52 196 58 172 Q72 162 80 178 L82 214Z" fill="url(#d' + uid + ')"/>' +
+      '<path d="M134 216 Q148 196 142 172 Q128 162 120 178 L118 214Z" fill="url(#d' + uid + ')"/>' +
+      '<circle cx="62" cy="220" r="9" fill="#ffe9dc"/><circle cx="138" cy="220" r="9" fill="#ffe9dc"/>' +
+      '<path d="M74 212 L78 168 Q100 158 122 168 L126 212 Q100 222 74 212Z" fill="url(#d' + uid + ')"/>' +
+      '<path d="M82 166 L100 186 L118 166 L110 158 L100 168 L90 158Z" fill="#ffffff"/>' +
+      '<path d="M100 184 L84 172 Q78 186 86 194Z" fill="' + shade(c.dress, 1.65) + '"/><path d="M100 184 L116 172 Q122 186 114 194Z" fill="' + shade(c.dress, 1.65) + '"/>' +
+      '<circle cx="100" cy="186" r="7" fill="#ffd95e" stroke="#d9a41e" stroke-width="1.6"/><path d="M100 181 l1.8 3.6 3.9.5 -2.8 2.7.7 3.9 -3.6-1.9 -3.6 1.9.7-3.9 -2.8-2.7 3.9-.5Z" fill="#fff3b8"/>' +
+      '<path d="M84 206 Q100 212 116 206" stroke="rgba(255,255,255,.75)" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      // neck + face
+      '<rect x="90" y="146" width="20" height="22" rx="8" fill="#ffd9c4"/>' +
+      '<ellipse cx="100" cy="106" rx="47" ry="46" fill="#ffe9dc"/>' +
+      '<ellipse cx="54" cy="112" rx="8" ry="12" fill="#ffe9dc"/><ellipse cx="146" cy="112" rx="8" ry="12" fill="#ffe9dc"/>' +
+      // bangs + side locks + shine
+      '<path d="M50 104 Q42 46 100 42 Q158 46 150 104 Q142 72 124 76 Q130 60 114 66 Q104 82 88 70 Q74 84 62 72 Q54 86 50 104Z" fill="url(#h' + uid + ')"/>' +
+      '<path d="M52 96 Q46 140 56 168 Q66 146 64 104Z" fill="url(#h' + uid + ')"/><path d="M148 96 Q154 140 144 168 Q134 146 136 104Z" fill="url(#h' + uid + ')"/>' +
+      '<path d="M66 58 Q86 46 112 50" stroke="' + hairL + '" stroke-width="6" fill="none" opacity=".8" stroke-linecap="round"/>' +
+      '<path d="M60 76 Q58 96 62 112 M140 76 Q142 96 138 112" stroke="' + hairD + '" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>' +
+      accArt(c) +
+      // eyes: white, iris, pupil, highlights, lashes, brows
+      '<ellipse cx="79" cy="112" rx="10" ry="12.5" fill="#fff"/><ellipse cx="121" cy="112" rx="10" ry="12.5" fill="#fff"/>' +
+      '<ellipse cx="79" cy="113" rx="8" ry="11" fill="url(#e' + uid + ')"/><ellipse cx="121" cy="113" rx="8" ry="11" fill="url(#e' + uid + ')"/>' +
+      '<ellipse cx="79" cy="115" rx="3.6" ry="6" fill="#1a1420"/><ellipse cx="121" cy="115" rx="3.6" ry="6" fill="#1a1420"/>' +
+      '<circle cx="82" cy="107" r="3" fill="#fff"/><circle cx="124" cy="107" r="3" fill="#fff"/>' +
+      '<circle cx="75.5" cy="119" r="1.7" fill="#fff" opacity=".9"/><circle cx="117.5" cy="119" r="1.7" fill="#fff" opacity=".9"/>' +
+      '<path d="M68 106 Q79 97 90 106" stroke="#2a1c24" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M110 106 Q121 97 132 106" stroke="#2a1c24" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M68 106 L62 101 M132 106 L138 101" stroke="#2a1c24" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="M69 95 Q79 90 89 95 M111 95 Q121 90 131 95" stroke="' + hairD + '" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M100 122 Q102 126 99 128" stroke="#e0a184" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="64" cy="130" rx="10" ry="5.5" fill="#ffb7c9" opacity=".8"/><ellipse cx="136" cy="130" rx="10" ry="5.5" fill="#ffb7c9" opacity=".8"/>' +
+      '<path d="M91 136 Q100 144 109 136 Q100 140 91 136Z" fill="#c95c7a"/><path d="M92 136 Q100 143 108 136" stroke="#a63d5c" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      spark +
+      '<text x="182" y="266" font-size="21" text-anchor="middle">' + c.emoji + '</text></svg>';
+  }
+  var RARITY_STARS = { N: "★", R: "★★", SR: "★★★", SSR: "★★★★" };
   function cardHTML(c, dupText) {
     return '<div class="ccard r-' + c.rarity + '"><span class="rarity">' + c.rarity + '</span>' +
       (dupText ? '<span class="duptag">' + dupText + '</span>' : '') +
       '<div class="art">' + cardArt(c) + '</div>' +
-      '<div class="cmeta"><div class="cname">' + c.name + '</div><div class="ctitle">' + c.title + '</div></div></div>';
+      '<div class="cmeta"><div class="cstars">' + RARITY_STARS[c.rarity] + '</div>' +
+      '<div class="cname">' + c.name + '</div><div class="ctitle">' + c.title + '</div></div></div>';
   }
   var gEl = {};
   ["btnGacha","btnAlbum","gachaModal","albumModal","gachaWallet","gachaRates","gachaStage","gachaResult","btnDraw","btnGachaClose","btnDust","albumWallet","albumGrid","btnAlbumClose"].forEach(function (id) { gEl[id] = document.getElementById(id); });
