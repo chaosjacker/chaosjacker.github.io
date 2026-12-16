@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>透明之夜</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:linear-gradient(180deg,#04101f 0%,#071a30 45%,#0a2440 100%);color:#dbeafe;font-family:"Hiragino Sans GB","Microsoft YaHei",sans-serif;min-height:100vh;overflow-x:hidden}
+  #particles{position:fixed;inset:0;pointer-events:none;z-index:1}
+  .moon{position:fixed;top:48px;right:8vw;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fffbe8,#f5e6b8 55%,#e8d194);box-shadow:0 0 60px 24px rgba(245,230,184,.35),0 0 140px 60px rgba(147,197,253,.18);z-index:0}
+  main{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:96px 20px 80px;text-align:center}
+  .found{font-size:15px;letter-spacing:.55em;text-indent:.55em;color:#93c5fd;opacity:0;animation:fade 1.6s ease .3s forwards}
+  h1{margin:28px auto 14px;font-size:clamp(22px,4.6vw,38px);line-height:1.55;font-weight:600;color:#eff6ff;text-shadow:0 0 24px rgba(147,197,253,.55);opacity:0;animation:fade 1.6s ease .8s forwards}
+  .sub{color:#a5c8ee;font-size:14px;letter-spacing:.2em;opacity:0;animation:fade 1.6s ease 1.3s forwards}
+  @keyframes fade{to{opacity:1}}
+  .scenes{margin-top:64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px}
+  figure{cursor:zoom-in;opacity:0;animation:fade 1.4s ease forwards}
+  figure:nth-child(1){animation-delay:1.6s}figure:nth-child(2){animation-delay:1.9s}figure:nth-child(3){animation-delay:2.2s}
+  figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:1px solid rgba(147,197,253,.35);box-shadow:0 18px 44px rgba(2,8,20,.65),0 0 28px rgba(59,130,246,.18);transition:transform .45s ease,box-shadow .45s ease;display:block}
+  figure:hover img{transform:translateY(-6px) scale(1.015);box-shadow:0 26px 54px rgba(2,8,20,.7),0 0 44px rgba(96,165,250,.4)}
+  figcaption{margin-top:14px;font-size:15px;letter-spacing:.35em;text-indent:.35em;color:#bfdbfe}
+  .exit{display:inline-block;margin-top:72px;padding:12px 34px;border:1px solid rgba(147,197,253,.5);border-radius:999px;color:#dbeafe;text-decoration:none;font-size:14px;letter-spacing:.25em;text-indent:.25em;transition:background .3s,box-shadow .3s}
+  .exit:hover{background:rgba(59,130,246,.18);box-shadow:0 0 26px rgba(96,165,250,.45)}
+  #lightbox{position:fixed;inset:0;background:rgba(2,8,20,.92);z-index:10;display:none;align-items:center;justify-content:center;flex-direction:column;cursor:zoom-out;padding:24px}
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:min(94vw,1100px);max-height:82vh;border-radius:14px;box-shadow:0 0 60px rgba(96,165,250,.35)}
+  #lightbox p{margin-top:18px;letter-spacing:.35em;text-indent:.35em;color:#bfdbfe;font-size:15px}
+</style>
+</head>
+<body>
+<div class="moon"></div>
+<canvas id="particles"></canvas>
+<main>
+  <p class="found">你找到了这里</p>
+  <h1>《透明な夜に駆ける君と、<br>目に見えない恋をした。》</h1>
+  <p class="sub">透明之夜 · 三个场景</p>
+  <section class="scenes">
+    <figure data-cap="窗边的光"><img src="../HNRXlRUaoAA6SmH.jpg" alt="窗边的光" loading="lazy"><figcaption>窗边的光</figcaption></figure>
+    <figure data-cap="用手确认"><img src="../HPgmyWKb0AAfC8L.jpg" alt="用手确认" loading="lazy"><figcaption>用手确认</figcaption></figure>
+    <figure data-cap="透明的夜"><img src="../HSVIr_laEAAZJzU.jpg" alt="透明的夜" loading="lazy"><figcaption>透明的夜</figcaption></figure>
+  </section>
+  <a class="exit" href="../">← 回到主页</a>
+</main>
+<div id="lightbox"><img alt=""><p></p></div>
+<script>
+  var lb=document.getElementById('lightbox'),lbi=lb.querySelector('img'),lbp=lb.querySelector('p');
+  document.querySelectorAll('figure').forEach(function(f){
+    f.addEventListener('click',function(){lbi.src=f.querySelector('img').src;lbp.textContent=f.dataset.cap;lb.classList.add('open')});
+  });
+  lb.addEventListener('click',function(){lb.classList.remove('open')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
+  var c=document.getElementById('particles'),x=c.getContext('2d'),ps=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  resize();addEventListener('resize',resize);
+  for(var i=0;i<90;i++)ps.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,s:Math.random()*.00045+.00012,ph:Math.random()*6.28});
+  (function tick(t){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(function(p){
+      p.y-=p.s;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+      var tw=.35+.65*Math.abs(Math.sin(t/1400+p.ph));
+      x.beginPath();x.arc(p.x*c.width+Math.sin(t/2000+p.ph)*14,p.y*c.height,p.r,0,6.29);
+      x.fillStyle='rgba(191,219,254,'+(.75*tw)+')';x.shadowColor='rgba(147,197,253,.9)';x.shadowBlur=8;x.fill();x.shadowBlur=0;
+    });
+    requestAnimationFrame(tick);
+  })(0);
+</script>
+</body>
+</html>
