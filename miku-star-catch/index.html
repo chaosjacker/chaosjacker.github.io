@@ -46,6 +46,7 @@
     box-shadow: 0 4px 14px rgba(57,197,187,.4);
   }
   .diff button:disabled, .modes button:disabled { opacity: .45; cursor: default; }
+  .controls button:disabled, .gacha-bar button:disabled { opacity: .45; cursor: default; }
   /* ---- 选歌：入口条 + 面板 ---- */
   .songbar { display: flex; gap: 6px; margin-bottom: 8px; }
   .songbar button { min-height: 38px; font-size: 13.5px; padding: 4px 13px; }
@@ -254,7 +255,7 @@
   }
   @media (max-width: 640px) {
     body { padding: 6px 3px max(env(safe-area-inset-bottom, 0px), 8px); }
-    .wrap { width: min(100vw - 6px, calc((100dvh - 266px) * 0.65625)); }
+    .wrap { width: min(100vw - 6px, calc((100dvh - 368px) * 0.65625)); }
     header { margin-bottom: 3px; }
     h1 { font-size: 22px; }
     .sub { display: none; }
@@ -546,6 +547,42 @@
   }
   @media (prefers-reduced-motion: reduce) { .stat.urgent { animation: none; } }
 
+
+  /* ---- iOS 控制中心风按键 + 排行榜弹窗 ---- */
+  .controls { display:grid; grid-template-columns:1.35fr 1fr 52px 52px; gap:9px; }
+  .gacha-bar { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+  .controls button, .gacha-bar button {
+    border-radius:22px; min-height:56px; padding:8px 6px;
+    -webkit-backdrop-filter:blur(16px) saturate(170%); backdrop-filter:blur(16px) saturate(170%);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.12), 0 10px 26px rgba(0,0,0,.30);
+    text-shadow:0 1px 3px rgba(0,0,0,.18);
+  }
+  .btn-main { background:linear-gradient(160deg,rgba(190,255,246,.95),rgba(57,197,187,.88) 58%,rgba(31,174,159,.9)); }
+  .btn-demo { background:linear-gradient(160deg,rgba(255,183,217,.94),rgba(255,105,180,.86) 58%,rgba(214,64,140,.9)); font-size:14.5px; line-height:1.25; }
+  .btn-gacha { background:linear-gradient(160deg,rgba(255,243,184,.96),rgba(255,176,60,.88) 58%,rgba(255,143,184,.9)); font-size:14.5px; }
+  .btn-album { background:linear-gradient(160deg,rgba(199,182,255,.94),rgba(140,110,255,.86) 58%,rgba(90,60,200,.9)); font-size:14.5px; }
+  .btn-rank { color:#fff7cf; background:linear-gradient(160deg,rgba(255,233,138,.55),rgba(255,176,60,.34) 58%,rgba(20,90,105,.55)); font-size:15px; }
+  .btn-sound { flex:none; width:52px; border-radius:50% !important; color:#eafffb;
+    background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.12)); }
+  .btn-sound.off { color:rgba(220,240,238,.55); background:linear-gradient(160deg,rgba(70,90,96,.55),rgba(30,48,54,.55)); }
+  .rank-panel { text-align:center; }
+  .rank-panel .leaderboard { width:100%; background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    -webkit-backdrop-filter:blur(16px) saturate(165%); backdrop-filter:blur(16px) saturate(165%);
+    border:1px solid rgba(255,255,255,.2); border-radius:22px; box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 30px rgba(0,0,0,.3); }
+  .rank-panel .leaderboard ol { max-height:46dvh; }
+  .rank-panel .leaderboard li { min-height:30px; font-size:14.5px; border-radius:11px; }
+  .board-tabs button { border-radius:999px; min-height:36px; padding:4px 16px;
+    -webkit-backdrop-filter:blur(12px) saturate(160%); backdrop-filter:blur(12px) saturate(160%); }
+  body.perf-2 .controls button, body.perf-2 .gacha-bar button, body.perf-2 .rank-panel .leaderboard {
+    -webkit-backdrop-filter:none; backdrop-filter:none; }
+  @media (max-width:640px) {
+    .controls { grid-template-columns:1.3fr 1fr 48px 48px; gap:7px; }
+    .controls button, .gacha-bar button { min-height:52px; border-radius:19px; }
+    .btn-sound { width:48px; }
+    .gacha-bar { gap:7px; }
+  }
+
 </style>
 </head>
 <body>
@@ -631,15 +668,6 @@
       </form>
       <p class="rank-msg" id="rankMsg"></p>
       <button class="btn-story" id="btnEnding" type="button" style="display:none;min-height:44px;padding:0 20px;margin:4px auto">✦ 看结局分镜</button>
-      <section class="leaderboard" aria-label="排行榜">
-        <h2 id="boardTitle">🏆 联机排名 TOP 10</h2>
-        <div class="board-tabs">
-          <button type="button" id="tabOnline" class="on">🌐 联机</button>
-          <button type="button" id="tabLocal">📱 本机</button>
-        </div>
-        <ol id="leaderboardList"></ol>
-        <p class="board-note" id="boardNote">正在加载联机排名…</p>
-      </section>
     </div>
   </div>
 
@@ -654,6 +682,7 @@
   <div class="gacha-bar">
     <button class="btn-gacha" id="btnGacha" type="button">🎴 抽卡</button>
     <button class="btn-album" id="btnAlbum" type="button">📖 图鉴</button>
+    <button class="btn-rank" id="btnRank" type="button">🏆 排名</button>
   </div>
 
   <div class="legend">
@@ -670,6 +699,26 @@
   <footer id="diffInfo"></footer>
 </div>
 
+<div class="gacha-modal" id="rankModal" role="dialog" aria-label="排行榜">
+  <div class="gacha-panel rank-panel">
+      <section class="leaderboard" aria-label="排行榜">
+        <h2 id="boardTitle">🏆 联机排名 TOP 10</h2>
+        <div class="board-tabs">
+          <button type="button" id="tabOnline" class="on">🌐 联机</button>
+          <button type="button" id="tabLocal">📱 本机</button>
+        </div>
+        <ol id="leaderboardList"></ol>
+        <p class="board-note" id="boardNote">正在加载联机排名…</p>
+      </section>
+    <div class="board-tabs" style="margin-top:9px">
+      <button type="button" id="boardModeTimed" class="on">⏱ 60 秒</button>
+      <button type="button" id="boardModeEndless">♾ 无限</button>
+    </div>
+    <div class="gacha-actions">
+      <button class="btn-gclose" id="btnRankClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
 <div class="gacha-modal" id="songModal" role="dialog" aria-label="选歌">
   <div class="gacha-panel song-panel">
     <h2>🎵 选歌</h2>
@@ -1401,7 +1450,7 @@
    "ovCredits","ovCreditsInner","modeTag","btnPlay","btnDemo","btnSound","btnHaptic","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
    "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar","storyOverlay","btnStoryGo","btnStorySkip","frameCanvas","frameKicker","frameTitle","frameCaption","frameDots","btnFramePrev","btnFrameNext",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar",
-   "btnEnding","btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
+   "btnEnding","btnRank","rankModal","btnRankClose","boardModeTimed","boardModeEndless","btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".modes button"));
@@ -1516,22 +1565,36 @@
       });
     }).catch(function () { return { ok: false }; });
   }
+  var boardViewMode = null; // null=跟随当前游戏模式
   el.tabOnline.addEventListener("click", function () { boardMode = "online"; renderLeaderboard(); loadOnlineBoard(); });
   el.tabLocal.addEventListener("click", function () { boardMode = "local"; renderLeaderboard(); });
+  el.boardModeTimed.addEventListener("click", function () { boardViewMode = "timed"; renderLeaderboard(); });
+  el.boardModeEndless.addEventListener("click", function () { boardViewMode = "endless"; renderLeaderboard(); });
+  el.btnRank.addEventListener("click", function () {
+    boardViewMode = modeKey; renderLeaderboard(); loadOnlineBoard();
+    el.rankModal.classList.add("on");
+  });
+  el.btnRankClose.addEventListener("click", function () { el.rankModal.classList.remove("on"); });
+  el.rankModal.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (e.target === el.rankModal) el.rankModal.classList.remove("on");
+  });
 
   function renderLeaderboard() {
     var online = boardMode === "online";
     el.tabOnline.classList.toggle("on", online);
     el.tabLocal.classList.toggle("on", !online);
+    el.boardModeTimed.classList.toggle("on", (boardViewMode || modeKey) === "timed");
+    el.boardModeEndless.classList.toggle("on", (boardViewMode || modeKey) === "endless");
     el.boardTitle.textContent = (online ? "🏆 联机排名" : "🏆 本机排名") +
-      (isEndless() ? " · ♾ 无限 TOP 10" : " · 60 秒 TOP 10");
+      ((boardViewMode || modeKey) === "endless" ? " · ♾ 无限 TOP 10" : " · 60 秒 TOP 10");
     el.boardNote.textContent = online
       ? (onlineState === "loading" ? "正在加载联机排名…"
          : onlineState === "fail" ? "联机排名加载失败，检查网络后点「🌐 联机」重试"
          : "全网共同排名，每人每模式只保留最高分（♾ 无限单独计）")
       : "只保存在这台设备上，每人每模式只保留最高分";
     var list = (online ? onlineBoard : leaderboard)
-      .filter(function (e) { return entryMode(e) === modeKey; }).slice(0, 10);
+      .filter(function (e) { return entryMode(e) === (boardViewMode || modeKey); }).slice(0, 10);
     el.leaderboardList.textContent = "";
     if (!list.length) {
       var empty = document.createElement("li");
@@ -1878,7 +1941,7 @@
   function sfxFever() { [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach(function (f, k) { tone(f, 0.22, "sawtooth", 0.09, k * 0.055, 3000); }); }
 
   function syncHapticBtn() {
-    el.btnHaptic.textContent = hapticsOn ? "📳" : "🔕";
+    el.btnHaptic.textContent = hapticsOn ? "📳" : "🔕"; el.btnHaptic.classList.toggle("off", !hapticsOn);
     el.btnHaptic.setAttribute("aria-label", hapticsOn ? "关闭震动" : "开启震动");
     el.btnHaptic.style.opacity = hapticsOn ? "1" : ".55";
   }
@@ -1933,7 +1996,7 @@
     state: function () { return { basketX: basketX, basketV: basketV, targetX: targetX, hapticsOn: hapticsOn }; } };
   el.btnSound.addEventListener("click", function () {
     muted = !muted;
-    el.btnSound.textContent = muted ? "🔇" : "🔊";
+    el.btnSound.textContent = muted ? "🔇" : "🔊"; el.btnSound.classList.toggle("off", muted);
     el.btnSound.setAttribute("aria-label", muted ? "取消静音" : "静音开关");
     if (!muted) ensureAudio();
     if (master && audio) master.gain.setTargetAtTime(muted ? 0 : 0.9, audio.currentTime, 0.02);
@@ -2401,7 +2464,8 @@
   }
   el.btnSongs.addEventListener("click", openSongPanel);
   el.btnSongClose.addEventListener("click", function () { el.songModal.classList.remove("on"); });
-  el.songModal.addEventListener("pointerdown", function (e) {
+  el.songModal.addEventListener("click", function (e) {
+    e.stopPropagation();
     if (e.target === el.songModal) el.songModal.classList.remove("on");
   });
   el.songSearch.addEventListener("input", function () { songQuery = el.songSearch.value; renderSongList(); });
@@ -2448,7 +2512,8 @@
     setBgTheme(curTrack);
   }
 
-  function start(isDemo) {
+  function start(isDemo, force) {
+    if (paused && !force) return; // 暂停中误触下方按键不重开/恢复
     paused = false;
     el.pauseOverlay.classList.add("hidden");
     ensureAudio();
@@ -2466,6 +2531,7 @@
     el.ovRecord.classList.remove("on");
     el.modeTag.classList.toggle("on", demo);
     el.btnPlay.textContent = "↻ 重新开始";
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     setDiffButtonsEnabled(false);
     setSongUIEnabled(false);
     syncPauseUI();
@@ -2474,6 +2540,9 @@
     el.ovCredits.classList.remove("on");
     syncHud();
   }
+  ["pointerdown","click"].forEach(function (ev) {
+    el.overlay.addEventListener(ev, function (e) { e.stopPropagation(); });
+  });
   el.btnPlay.addEventListener("click", function () { start(false); });
   el.btnDemo.addEventListener("click", function () { start(true); });
   // ---- 分镜：一帧一帧过故事（序章 10 帧 + 结局按分数档）----
@@ -2654,19 +2723,26 @@
   var storySeen = false;
   try { storySeen = localStorage.getItem(LS_PREFIX + "story-seen") === "1"; } catch (e) {}
   if (storySeen) el.storyOverlay.classList.add("hidden"); else openFrames("prologue", "start");
-  el.overlay.addEventListener("pointerdown", function (e) {
-    if (e.target.closest && e.target.closest(".leaderboard, .rank-form")) return;
-    if (state !== "playing" && el.storyOverlay.classList.contains("hidden")) start(false);
-  });
+  // 主菜单点击/滑动不启动游戏，只由「开始玩」按钮触发（防误触）
 
   // ---- 暂停：冻结 update（计时/谱面/生成全停）+ suspend 音频（BGM 已排程音符随之冻结）----
+  var pauseGuardUntil = 0; // 刚暂停的短窗内忽略恢复/重开/回菜单（连点、滑指、幽灵点击）
   function syncPauseUI() {
     el.btnPause.classList.toggle("on", state === "playing" && !paused);
     el.pauseOverlay.classList.toggle("hidden", !paused);
+    // 遮罩只盖舞台：暂停时禁用舞台外按键（开始/演示/抽卡/图鉴/排名），防误触穿透
+    ["btnPlay","btnDemo","btnGacha","btnAlbum","btnRank"].forEach(function (id) {
+      var b = document.getElementById(id); if (b) b.disabled = paused;
+    });
+    // 失焦：防空格/回车激活隐藏的继续/暂停按钮误恢复
+    var ae = document.activeElement;
+    if (ae && (ae === el.btnPause || ae === el.btnResume || ae === el.btnRestart || ae === el.btnMenu)) ae.blur();
   }
+  function pauseGuarded() { return performance.now() < pauseGuardUntil; }
   function pauseGame() {
     if (state !== "playing" || paused) return;
     paused = true;
+    pauseGuardUntil = performance.now() + 650;
     frozenNow = now;
     keys.left = keys.right = false;
     if (typeof touchDrag !== "undefined") touchDrag = null;
@@ -2674,7 +2750,7 @@
     syncPauseUI();
   }
   function resumeGame() {
-    if (!paused) return;
+    if (!paused || pauseGuarded()) return;
     paused = false;
     ensureAudio(); // resume 音频，已排程的 BGM 从冻结处无缝继续
     syncPauseUI();
@@ -2703,10 +2779,16 @@
     syncPauseUI();
     syncHud();
   }
+  ["pointerdown","pointerup","click","touchstart","touchend"].forEach(function (ev) {
+    el.pauseOverlay.addEventListener(ev, function (e) {
+      e.stopPropagation();
+      if (!e.target.closest || !e.target.closest("button")) e.preventDefault();
+    }, { passive: false });
+  });
   el.btnPause.addEventListener("click", function () { pauseGame(); });
   el.btnResume.addEventListener("click", function () { resumeGame(); });
-  el.btnRestart.addEventListener("click", function () { start(demo); });
-  el.btnMenu.addEventListener("click", function () { toMenu(); });
+  el.btnRestart.addEventListener("click", function () { if (!pauseGuarded()) start(demo, true); });
+  el.btnMenu.addEventListener("click", function () { if (!pauseGuarded()) toMenu(); });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) pauseGame(); // 切后台/来电话自动暂停
   });
@@ -3543,17 +3625,17 @@
   var touchDrag = null; // 触摸相对拖动：手指可在下半部滑动，篮子不被手指遮住
   canvas.addEventListener("pointerdown", function (e) {
     ensureAudio();
-    if (state === "playing" && !demo) {
+    if (state === "playing" && !paused && !demo) {
       if (e.pointerType === "touch") {
         touchDrag = { id: e.pointerId, lastX: e.clientX };
         try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       } else {
         targetX = pointerToX(e);
       }
-    } else if (state !== "playing") start(false);
+    }
   });
   canvas.addEventListener("pointermove", function (e) {
-    if (state !== "playing" || demo) return;
+    if (state !== "playing" || paused || demo) return;
     if (e.pointerType === "touch") {
       if (!touchDrag || touchDrag.id !== e.pointerId) return;
       var rect = canvas.getBoundingClientRect();
@@ -3583,7 +3665,10 @@
     if (document.querySelector(".gacha-modal.on")) { if (e.key === "Escape") document.querySelectorAll(".gacha-modal.on").forEach(function (m) { m.classList.remove("on"); }); return; }
     if (e.key === "ArrowLeft") { keys.left = true; e.preventDefault(); }
     if (e.key === "ArrowRight") { keys.right = true; e.preventDefault(); }
-    if ((e.key === " " || e.key === "Enter") && state !== "playing") { start(false); e.preventDefault(); }
+    if (e.key === " " || e.key === "Enter") {
+      if (paused || state === "playing") { e.preventDefault(); return; }
+      start(false); e.preventDefault();
+    }
     if (e.key === "1") setDiff("easy");
     if (e.key === "2") setDiff("normal");
     if (e.key === "3") setDiff("hard");
@@ -4024,7 +4109,7 @@
     gEl.gachaResult.textContent = "兑换成功，抽卡券 +1 🎟";
   });
   [gEl.gachaModal, gEl.albumModal].forEach(function (m) {
-    m.addEventListener("pointerdown", function (e) { if (e.target === m) m.classList.remove("on"); });
+    m.addEventListener("click", function (e) { e.stopPropagation(); if (e.target === m) m.classList.remove("on"); });
   });
   refreshGachaUI();
 
