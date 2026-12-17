@@ -337,6 +337,13 @@
   .ccard { width: 100%; height: 100%; border-radius: 16px; overflow: hidden; position: relative; background: #0a2432; isolation: isolate; }
   .ccard .art { position: absolute; inset: 0; }
   .ccard .art svg, .ccard .art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .sync-row { display:flex; gap:8px; margin-top:10px; }
+  .sync-row input { flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid rgba(125,240,225,.45);
+    background:rgba(10,30,40,.55); color:#eafffb; font-size:15px; outline:none; }
+  .sync-row input:focus { border-color:#39c5bb; }
+  .sync-row button { padding:10px 16px; border-radius:12px; border:none; cursor:pointer; font-weight:800; font-size:15px;
+    color:#06333a; background:linear-gradient(135deg,#7df0e1,#39c5bb); }
+  .sync-status { font-size:12.5px; color:#8fd6cf; margin-top:6px; min-height:16px; line-height:1.5; }
   .album-filter { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .album-filter button { flex:1; padding:7px 0; border-radius:999px; border:1px solid rgba(125,240,225,.4); background:rgba(255,255,255,.06); color:#c9fff6; font-weight:800; cursor:pointer; }
   .album-filter button.on { background:#39c5bb; color:#06333a; }
@@ -781,6 +788,11 @@
   <div class="gacha-panel">
     <h2>📖 星光图鉴</h2>
     <div class="gacha-wallet" id="albumWallet"></div>
+    <div class="sync-row">
+      <input id="syncName" type="text" maxlength="12" autocomplete="nickname" placeholder="同步名字（与排行榜同名）" aria-label="云同步名字" />
+      <button id="btnSync" type="button">☁ 同步</button>
+    </div>
+    <div class="sync-status" id="syncStatus">填好名字后，卡牌/抽卡券/星尘/最佳分会自动云同步，换设备填同一个名字即可。</div>
     <div class="album-filter" id="albumFilter"><button data-f="ALL" class="on">全部</button><button data-f="N">N</button><button data-f="R">R</button><button data-f="SR">SR</button><button data-f="SSR">SSR</button></div>
     <div class="album-grid" id="albumGrid"></div>
     <div class="gacha-actions">
@@ -1623,6 +1635,13 @@
   var SCORE_CAP = 5000;
   function scoreCap(mode) { return mode === "endless" ? 30000 : SCORE_CAP; }
   var onlineBoard = [], onlineState = "loading", boardMode = "online";
+  var cloudSaves = {}; // 按玩家名字存的云存档（与排行榜同一个 JSON bin 的 saves 字段）
+  var cloudChain = Promise.resolve(); // 所有云端写操作串行，避免互相覆盖
+  function cloudSerial(fn) {
+    var run = cloudChain.then(fn, fn);
+    cloudChain = run.catch(function () {});
+    return run;
+  }
   function sanitizeEntries(list) {
     if (!Array.isArray(list)) return [];
     var seen = {};
@@ -1660,6 +1679,7 @@
   }
   function loadOnlineBoard() {
     return lbFetch("GET").then(function (data) {
+      cloudSaves = (data && data.saves && typeof data.saves === "object" && !Array.isArray(data.saves)) ? data.saves : {};
       onlineBoard = sanitizeEntries(data && data.entries);
       onlineState = "ok";
       renderLeaderboard();
@@ -1673,15 +1693,19 @@
   }
   function submitOnline(entry) {
     // 先拉最新榜合并再写回，避免覆盖别人的成绩；每人只保留最高分；失败重试
+    return cloudSerial(function () { return submitOnlineInner(entry); });
+  }
+  function submitOnlineInner(entry) {
     return loadOnlineBoard().then(function (latest) {
-      var base = latest || onlineBoard;
+      if (!latest) return { ok: false }; // 拉不到最新数据就不写，避免拿旧榜覆盖别人
+      var base = latest;
       var key = entry.name.trim().toLowerCase() + "|" + entryMode(entry);
       var prev = null;
       base.forEach(function (e) {
         if (e.name.trim().toLowerCase() + "|" + entryMode(e) === key) prev = e;
       });
       var merged = sanitizeEntries(base.concat([entry]));
-      return lbFetch("POST", { entries: merged }).then(function () {
+      return lbFetch("POST", { entries: merged, saves: cloudSaves }).then(function () {
         onlineBoard = merged; onlineState = "ok"; boardMode = "online";
         var keptPrev = !!(prev && weightedScore(prev) >= weightedScore(entry));
         if (keptPrev) highlightRankId = prev.id;
@@ -1689,6 +1713,35 @@
         return { ok: true, keptPrev: keptPrev, bestScore: keptPrev ? prev.score : entry.score };
       });
     }).catch(function () { return { ok: false }; });
+  }
+  // 联机同步失败的成绩先排队存本机，打开游戏/网络恢复时自动补传
+  var PENDING_LS = "miku-star-catch-pending-scores-v1", flushingPending = false;
+  function pendingScores() {
+    try { var v = JSON.parse(localStorage.getItem(PENDING_LS) || "[]"); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function queuePendingScore(entry) {
+    var list = pendingScores().filter(function (e) { return e && e.id !== entry.id; });
+    list.push(entry);
+    try { localStorage.setItem(PENDING_LS, JSON.stringify(list.slice(-20))); } catch (e) {}
+  }
+  function flushPendingScores() {
+    if (flushingPending) return;
+    var list = pendingScores();
+    if (!list.length) return;
+    flushingPending = true;
+    var chain = Promise.resolve();
+    list.forEach(function (entry) {
+      chain = chain.then(function () {
+        return submitOnline(entry).then(function (res) {
+          if (res.ok) {
+            var left = pendingScores().filter(function (e) { return e && e.id !== entry.id; });
+            try { localStorage.setItem(PENDING_LS, JSON.stringify(left)); } catch (e) {}
+          }
+        });
+      });
+    });
+    chain.then(function () { flushingPending = false; }, function () { flushingPending = false; });
   }
   var boardViewMode = null; // null=跟随当前游戏模式
   el.tabOnline.addEventListener("click", function () { boardMode = "online"; renderLeaderboard(); loadOnlineBoard(); });
@@ -1775,10 +1828,12 @@
     boardMode = "online";
     renderLeaderboard();
     submitOnline(entry).then(function (res) {
-      el.rankMsg.textContent = !res.ok ? "🏆 已存本机榜；联机同步失败，网络恢复后下局再试"
+      if (!res.ok) queuePendingScore(entry);
+      el.rankMsg.textContent = !res.ok ? "🏆 已存本机榜；联机同步失败，已排队，联网后自动补传"
         : res.keptPrev ? "🏆 这局没超过你的最高分 " + res.bestScore + "，榜上保留最高分"
         : "🏆 已上榜！联机排名同步成功";
       if (!res.ok) { boardMode = "local"; renderLeaderboard(); }
+      syncNow(); // 名字已保存，顺便把卡牌存档同步上去
     });
   });
 
@@ -2941,6 +2996,7 @@
     if (!demo && score > bests[bestKey()]) {
       bests[bestKey()] = score; isRecord = true;
       try { localStorage.setItem(LS_PREFIX + "best-" + bestKey(), String(score)); } catch (e) {}
+      scheduleCloudPush();
     }
     el.ovTitle.textContent = demo ? "Miku 自己玩的成绩"
       : (reason === "lives" ? "哎呀，命用完了…" : "演出结束！");
@@ -3904,7 +3960,141 @@
     var savedGacha = null; try { savedGacha = JSON.parse(localStorage.getItem(LS_PREFIX + "gacha-v1") || "null"); } catch (e) { savedGacha = null; }
     if (savedGacha && typeof savedGacha === "object") gacha = savedGacha;
   } catch (e) {}
-  function saveGacha() { try { localStorage.setItem(LS_PREFIX + "gacha-v1", JSON.stringify(gacha)); } catch (e) {} }
+  function saveGacha() {
+    gacha.updatedAt = Date.now();
+    try { localStorage.setItem(LS_PREFIX + "gacha-v1", JSON.stringify(gacha)); } catch (e) {}
+    scheduleCloudPush();
+  }
+  // ---- 云同步：按玩家名字自动同步卡牌/抽卡券/星尘/最佳分（与排行榜同名）----
+  var syncTimer = null;
+  function playerName() {
+    try { return (localStorage.getItem("miku-star-catch-player-name") || "").trim(); } catch (e) { return ""; }
+  }
+  function setSyncStatus(text) {
+    var n = document.getElementById("syncStatus");
+    if (n) n.textContent = text;
+  }
+  function clampInt(v, lo, hi) { v = Math.floor(Number(v) || 0); return Math.max(lo, Math.min(hi, v)); }
+  function sanitizeGacha(g) {
+    g = (g && typeof g === "object") ? g : {};
+    var owned = {};
+    if (g.owned && typeof g.owned === "object") {
+      CARDS.forEach(function (c) {
+        var n = clampInt(g.owned[c.id], 0, 999);
+        if (n > 0) owned[c.id] = n;
+      });
+    }
+    return { tickets: clampInt(g.tickets, 0, 9999), dust: clampInt(g.dust, 0, 999999),
+             pity: clampInt(g.pity, 0, PITY_SR), draws: clampInt(g.draws, 0, 999999),
+             owned: owned, updatedAt: clampInt(g.updatedAt, 0, 9007199254740991) };
+  }
+  function sanitizeBests(b) {
+    b = (b && typeof b === "object") ? b : {};
+    var out = {};
+    ["easy", "normal", "hard", "easy-endless", "normal-endless", "hard-endless"].forEach(function (k) {
+      out[k] = clampInt(b[k], 0, 30000);
+    });
+    return out;
+  }
+  // 合并规则：卡牌数量/最佳分/总抽数取较大者（只增不丢）；券/星尘/保底取较新一边的（花掉的不复活）
+  function mergeSave(local, cloud) {
+    var lg = sanitizeGacha(local && local.gacha), cg = sanitizeGacha(cloud && cloud.gacha);
+    var lb = sanitizeBests(local && local.bests), cb = sanitizeBests(cloud && cloud.bests);
+    var newer = cg.updatedAt > lg.updatedAt ? cg : lg;
+    var owned = {};
+    CARDS.forEach(function (c) {
+      var n = Math.max(lg.owned[c.id] || 0, cg.owned[c.id] || 0);
+      if (n > 0) owned[c.id] = n;
+    });
+    var bestsOut = {};
+    Object.keys(lb).forEach(function (k) { bestsOut[k] = Math.max(lb[k] || 0, cb[k] || 0); });
+    return {
+      name: String((local && local.name) || (cloud && cloud.name) || "").slice(0, 12),
+      gacha: { tickets: newer.tickets, dust: newer.dust, pity: newer.pity,
+               draws: Math.max(lg.draws, cg.draws), owned: owned,
+               updatedAt: Math.max(lg.updatedAt, cg.updatedAt) },
+      bests: bestsOut
+    };
+  }
+  function localSave(name) {
+    return { name: name, gacha: sanitizeGacha(gacha), bests: sanitizeBests(bests) };
+  }
+  function applySave(save) {
+    gacha = sanitizeGacha(save.gacha);
+    try { localStorage.setItem(LS_PREFIX + "gacha-v1", JSON.stringify(gacha)); } catch (e) {}
+    var sb = sanitizeBests(save.bests);
+    Object.keys(sb).forEach(function (k) {
+      if (sb[k] > (bests[k] || 0)) {
+        bests[k] = sb[k];
+        try { localStorage.setItem(LS_PREFIX + "best-" + k, String(sb[k])); } catch (e) {}
+      }
+    });
+    try { refreshGachaUI(); if (document.getElementById("albumModal").classList.contains("on")) renderAlbum(); } catch (e) {}
+    try { syncHud(); } catch (e) {}
+  }
+  function pruneSaves(saves) {
+    var keys = Object.keys(saves);
+    if (keys.length <= 200) return saves;
+    keys.sort(function (a, b) {
+      return ((saves[b] && saves[b].gacha && saves[b].gacha.updatedAt) || 0) -
+             ((saves[a] && saves[a].gacha && saves[a].gacha.updatedAt) || 0);
+    });
+    var out = {};
+    keys.slice(0, 200).forEach(function (k) { out[k] = saves[k]; });
+    return out;
+  }
+  function syncNow() {
+    var name = playerName();
+    if (!name) { setSyncStatus("先填同步名字（和排行榜同一个），点「☁ 同步」后就会自动同步。"); return Promise.resolve(false); }
+    var key = name.toLowerCase();
+    return cloudSerial(function () {
+      setSyncStatus("☁ 正在同步「" + name + "」的卡牌存档…");
+      return lbFetch("GET").then(function (data) {
+        cloudSaves = (data && data.saves && typeof data.saves === "object" && !Array.isArray(data.saves)) ? data.saves : {};
+        var entries = sanitizeEntries(data && data.entries);
+        var cloud = cloudSaves[key] || null;
+        var merged = mergeSave(localSave(name), cloud);
+        applySave(merged);
+        var finish = function () {
+          var t = new Date();
+          setSyncStatus("☁ 已同步「" + name + "」· 卡牌 " + ownedCount() + "/" + CARDS.length +
+            " · 券 " + gacha.tickets + " · 星尘 " + gacha.dust +
+            "（" + t.getHours() + ":" + ("0" + t.getMinutes()).slice(-2) + "）换设备填同一个名字即可。");
+          return true;
+        };
+        if (cloud && JSON.stringify(merged) === JSON.stringify(mergeSave(cloud, cloud))) return finish();
+        var saves = {};
+        Object.keys(cloudSaves).forEach(function (k) { saves[k] = cloudSaves[k]; });
+        saves[key] = merged;
+        saves = pruneSaves(saves);
+        return lbFetch("POST", { entries: entries, saves: saves }).then(function () {
+          cloudSaves = saves; onlineBoard = entries; onlineState = "ok";
+          return finish();
+        });
+      }).catch(function () {
+        setSyncStatus("☁ 同步失败（网络问题），存档还在本机，联网后打开游戏会自动重试。");
+        return false;
+      });
+    });
+  }
+  function scheduleCloudPush() {
+    if (!playerName()) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { syncTimer = null; syncNow(); }, 1200);
+  }
+  (function initSyncUI() {
+    var input = document.getElementById("syncName"), btn = document.getElementById("btnSync");
+    if (!input || !btn) return;
+    input.value = playerName();
+    btn.addEventListener("click", function () {
+      var name = input.value.trim().replace(/[<>&"]/g, "").slice(0, 12);
+      if (!name) { setSyncStatus("先填一个名字，再点同步。"); input.focus(); return; }
+      input.value = name;
+      try { localStorage.setItem("miku-star-catch-player-name", name); } catch (e) {}
+      syncNow();
+    });
+    window.addEventListener("online", function () { flushPendingScores(); syncNow(); });
+  })();
   function ownedCount() { return CARDS.filter(function (c) { return gacha.owned[c.id] > 0; }).length; }
   function cardById(id) { for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i]; return null; }
   window.__cardFallback = function (el, id) { var c = cardById(id); if (c && el.parentNode) el.parentNode.innerHTML = cardArt(c); };
@@ -4204,6 +4394,8 @@
   refreshDiffUI();
   renderLeaderboard();
   loadOnlineBoard();
+  flushPendingScores();
+  if (playerName()) syncNow();
   requestAnimationFrame(frame);
   // 主脚本就绪：恢复按钮文案；加载期间排队的点击自动开局（慢网点开始不能没反应）
   if (window.__mikuBoot) {
