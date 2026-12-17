@@ -46,20 +46,63 @@
     box-shadow: 0 4px 14px rgba(57,197,187,.4);
   }
   .diff button:disabled, .modes button:disabled { opacity: .45; cursor: default; }
-  .tracks {
-    display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin-bottom: 2px;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
-  .tracks::-webkit-scrollbar { display: none; }
-  .tracks button {
-    flex: 0 0 auto; min-height: 34px; padding: 4px 13px; font-size: 13px; color: #9fd8d2;
-    background: rgba(8, 44, 52, .65); border: 1px solid rgba(125,240,225,.25);
-  }
-  .tracks button[aria-pressed="true"] {
-    color: #3a2400; background: linear-gradient(135deg, #ffe98a, #ffb03c);
-    border-color: transparent; box-shadow: 0 4px 14px rgba(255,176,60,.35);
-  }
-  .tracks button:disabled { opacity: .45; cursor: default; }
+  /* ---- 选歌：入口条 + 面板 ---- */
+  .songbar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .songbar button { min-height: 38px; font-size: 13.5px; padding: 4px 13px; }
+  .btn-songs { flex: 1; min-width: 0; color: #3a2400; text-align: left;
+    background: linear-gradient(135deg, #ffe98a, #ffb03c); border-color: transparent;
+    box-shadow: 0 4px 14px rgba(255,176,60,.32); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn-song-sub { flex: 0 0 auto; color: #9fd8d2;
+    background: rgba(8, 44, 52, .65); border: 1px solid rgba(125,240,225,.3); }
+  .songbar button:disabled { opacity: .45; cursor: default; }
+  .song-panel { text-align: left; }
+  .song-panel h2 { text-align: center; }
+  .song-tools { display: flex; gap: 7px; margin: 10px 0 8px; }
+  .song-search { flex: 1; min-width: 0; min-height: 42px; border-radius: 999px;
+    border: 1px solid rgba(125,240,225,.5); background: rgba(2,20,28,.85); color: #eafffb;
+    padding: 0 15px; font: inherit; font-size: 15px; outline: none; }
+  .song-search:focus { border-color: #ffd95e; box-shadow: 0 0 0 3px rgba(255,217,94,.2); }
+  .song-tools button { flex: 0 0 auto; min-height: 42px; padding: 0 14px; font-size: 13.5px;
+    color: #b8fff4; background: rgba(10,60,66,.75); border: 1px solid rgba(125,240,225,.4); }
+  .song-tools button[aria-pressed="true"] { color: #3a2400;
+    background: linear-gradient(135deg,#ffe98a,#ffb03c); border-color: transparent; }
+  .song-filters { display: flex; gap: 6px; overflow-x: auto; padding: 2px 1px 7px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .song-filters::-webkit-scrollbar { display: none; }
+  .song-filters button { flex: 0 0 auto; min-height: 32px; padding: 3px 13px; font-size: 13px;
+    color: #9fd8d2; background: rgba(255,255,255,.06); border: 1px solid rgba(125,240,225,.3); }
+  .song-filters button.on { color: #03302c; background: linear-gradient(135deg,#7df0e1,#39c5bb); border-color: transparent; }
+  .song-list { display: flex; flex-direction: column; gap: 7px; max-height: 52dvh;
+    overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+  .song-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    min-height: 58px; padding: 8px 10px; border-radius: 15px; color: #eafffb;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(125,240,225,.22);
+    animation: songIn .38s cubic-bezier(.2,1.4,.4,1) both;
+    transition: transform .18s cubic-bezier(.2,1.6,.4,1), background .15s ease, border-color .15s ease; }
+  @media (hover: hover) { .song-card:hover { transform: translateY(-2px) scale(1.012);
+    background: rgba(125,240,225,.11); border-color: rgba(125,240,225,.55); } }
+  .song-card:active { transform: scale(.985); }
+  .song-card.sel { background: linear-gradient(120deg, rgba(255,233,138,.24), rgba(255,176,60,.14));
+    border-color: #ffd95e; box-shadow: inset 0 0 0 1px rgba(255,217,94,.5), 0 5px 16px rgba(255,176,60,.22); }
+  @keyframes songIn { from { opacity: 0; transform: translateY(12px) scale(.97); }
+                      to { opacity: 1; transform: translateY(0) scale(1); } }
+  .song-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center;
+    font-size: 21px; border-radius: 12px; background: rgba(57,197,187,.16); }
+  .song-card.sel .song-icon { background: rgba(255,217,94,.3); }
+  .song-meta { flex: 1; min-width: 0; }
+  .song-name { font-size: 15.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .song-name .now { color: #ffd95e; font-size: 12px; margin-left: 6px; }
+  .song-desc { font-size: 12px; color: #8fd6cf; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .song-act { flex: 0 0 auto; display: flex; gap: 6px; }
+  .song-act button { width: 40px; height: 40px; min-height: 40px; padding: 0; font-size: 16px;
+    color: #b8fff4; background: rgba(10,60,66,.8); border: 1px solid rgba(125,240,225,.4); border-radius: 50%; }
+  .song-act button.fav-on { color: #ff8fb8; border-color: rgba(255,143,184,.75);
+    background: rgba(255,105,180,.18); }
+  .song-act button.previewing { color: #3a2400; background: linear-gradient(135deg,#ffe98a,#ffb03c); }
+  .song-empty { text-align: center; color: #9fd8d2; padding: 22px 8px; font-size: 14px; line-height: 1.8; }
+  .song-note { margin: 9px 0 0; font-size: 11.5px; color: #649b96; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .song-card { animation: none; transition: none; } }
   .hud {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px;
   }
@@ -206,8 +249,10 @@
     h1 { font-size: 22px; }
     .sub { display: none; }
     .diff, .modes { margin-bottom: 5px; padding: 3px; }
-    .tracks { padding-bottom: 4px; }
-    .tracks button { min-height: 31px; font-size: 12.5px; padding: 3px 11px; }
+    .songbar { margin-bottom: 5px; }
+    .songbar button { min-height: 34px; font-size: 12.5px; padding: 3px 11px; }
+    .song-list { max-height: 56dvh; }
+    .song-card { min-height: 54px; }
     .diff button, .modes button { min-height: 34px; font-size: 14px; }
     .hud { gap: 4px; margin-bottom: 5px; }
     .stat { padding: 3px 1px; border-radius: 10px; }
@@ -347,15 +392,9 @@
     <button type="button" data-mode="endless" aria-pressed="false">♾ 无限模式</button>
   </div>
 
-  <div class="tracks" role="group" aria-label="曲目选择">
-    <button type="button" data-track="shuffle" aria-pressed="false">🔀 随机轮换</button>
-    <button type="button" data-track="electro" aria-pressed="true">✨ 星光电子</button>
-    <button type="button" data-track="pop" aria-pressed="false">🌸 青空流行</button>
-    <button type="button" data-track="lofi" aria-pressed="false">🌙 月夜 Lo-fi</button>
-    <button type="button" data-track="dance" aria-pressed="false">💃 霓虹舞曲</button>
-    <button type="button" data-track="waltz" aria-pressed="false">🎠 星屑华尔兹</button>
-    <button type="button" data-track="horror" aria-pressed="false">👻 暗幕低语·恐怖</button>
-    <button type="button" data-track="burning" aria-pressed="false">🔥 彗星燃歌·热血</button>
+  <div class="songbar" role="group" aria-label="曲目选择">
+    <button type="button" class="btn-songs" id="btnSongs">🎵 选歌 · <span id="curSongName">✨ 星光电子</span></button>
+    <button type="button" class="btn-song-sub" id="btnRandomSong" aria-label="随机一首">🎲 随机</button>
   </div>
 
   <div class="hud" aria-label="游戏状态">
@@ -447,11 +486,27 @@
     <span><b class="double">×2 双倍</b> 得分翻倍 8 秒</span>
     <span><b class="fever">🔥 狂热</b> 20 连击触发・得分 ×1.5</span>
   </div>
-  <p class="howto">手机在画面下半部左右滑动即可相对移动接拍篮，手指不会挡住篮子；也可用鼠标或 ← → 方向键。漏接只断连击，不扣命。键盘 1/2/3 切难度，T 换曲，M 静音，Esc/P 或右上角 ⏸ 暂停。点曲名可试听。</p>
+  <p class="howto">手机在画面下半部左右滑动即可相对移动接拍篮，手指不会挡住篮子；也可用鼠标或 ← → 方向键。漏接只断连击，不扣命。键盘 1/2/3 切难度，T 换曲，M 静音，Esc/P 或右上角 ⏸ 暂停。点 🎵 选歌可筛选、搜索、收藏和试听。</p>
 
   <footer id="diffInfo"></footer>
 </div>
 
+<div class="gacha-modal" id="songModal" role="dialog" aria-label="选歌">
+  <div class="gacha-panel song-panel">
+    <h2>🎵 选歌</h2>
+    <div class="gacha-wallet" id="songCount"></div>
+    <div class="song-tools">
+      <input class="song-search" id="songSearch" type="search" placeholder="搜歌名 / 风格…" aria-label="搜索曲目" />
+      <button type="button" id="btnShuffleMode" aria-pressed="false">🔀 每局随机</button>
+    </div>
+    <div class="song-filters" id="songFilters" role="group" aria-label="曲目筛选"></div>
+    <div class="song-list" id="songList"></div>
+    <div class="gacha-actions">
+      <button class="btn-gclose" id="btnSongClose" type="button">关闭</button>
+    </div>
+    <p class="song-note">点卡片选歌 · ▶ 试听 · ♥ 收藏保存在本机 · 游戏中不能换歌</p>
+  </div>
+</div>
 <div class="gacha-modal" id="gachaModal" role="dialog" aria-label="抽卡">
   <div class="gacha-panel">
     <h2 id="gachaTitle">🎴 星光卡池</h2>
@@ -556,7 +611,11 @@
     Dm:    { root: 73.42,  tones: [-10, -7, -3, 2] },
     Bb:    { root: 58.27,  tones: [-14, -10, -7, -2] },
     Gm:    { root: 98.00,  tones: [-5, -2, 2, 7] },
-    Adim:  { root: 55.00,  tones: [-15, -12, -9, -6] }
+    Adim:  { root: 55.00,  tones: [-15, -12, -9, -6] },
+    Em:    { root: 82.41, tones: [-8, -5, -1, 4] },
+    D:     { root: 73.42, tones: [-10, -6, -3, 2] },
+    A:     { root: 110.00, tones: [-3, 1, 4, 9] },
+    E7:    { root: 82.41, tones: [-8, -4, -1, 2] }
   };
   // tempo = 相对难度 BPM 的倍率；stepsPerBar 华尔兹为 6（3/4 拍），其余 8（4/4 拍）
   var TRACKS = [
@@ -649,10 +708,136 @@
          6,-1, 7,-1, 9,-1,-1,-1,
          9,-1, 8,-1, 7,-1, 8,-1,
          7,-1, 5,-1, 7,-1, 8,-1,
-         9,-1,-1, 8,-1, 7,-1, 6,-1,
+         9,-1,-1, 8,-1, 7,-1, 6,
          7,-1, 9,-1, 7,-1,-1,-1],
-      hardFill: { 1: 7, 9: 5, 17: 7, 25: 8, 33: 9, 41: 7, 49: 8, 57: 7 } }
+      hardFill: { 1: 7, 9: 5, 17: 7, 25: 8, 33: 9, 41: 7, 49: 8, 57: 7 } },
+    { id: "dream", name: "梦境漂流", icon: "🫧", style: "dream", cat: "heal", tempo: 0.78, stepsPerBar: 8,
+      desc: "梦幻治愈，漂浮垫音与星点",
+      chords: [CH.Cmaj7, CH.Fmaj7, CH.Am7, CH.G7, CH.Cmaj7, CH.Fmaj7, CH.Am7, CH.G7],
+      melody: [
+         4,-1,-1,-1, 7,-1,-1,-1,
+         5,-1,-1, 4,-1,-1,-1,-1,
+         2,-1,-1,-1, 5,-1,-1,-1,
+         4,-1,-1,-1, 2,-1,-1,-1,
+         7,-1,-1,-1, 9,-1,-1, 7,
+         5,-1,-1,-1, 4,-1,-1,-1,
+         5,-1,-1, 4,-1, 2,-1,-1,
+         4,-1,-1,-1, 0,-1,-1,-1],
+      hardFill: { 2: 2, 12: 7, 20: 4, 30: 5, 38: 5, 46: 7, 54: 0, 62: 2 } },
+    { id: "piano", name: "雨窗钢琴", icon: "🎹", style: "piano", cat: "classic", tempo: 0.86, stepsPerBar: 8,
+      desc: "古典钢琴，雨点式分解和弦",
+      chords: [CH.C, CH.Am, CH.F, CH.G, CH.C, CH.Am, CH.F, CH.G],
+      melody: [
+         4,-1, 2,-1, 0,-1, 2,-1,
+         5,-1, 4,-1, 2,-1,-1,-1,
+         3,-1, 5,-1, 7,-1, 5,-1,
+         6,-1, 4,-1, 2,-1,-1,-1,
+         7,-1, 9,-1, 7,-1, 4,-1,
+         5,-1, 7,-1, 5,-1, 4,-1,
+         3,-1, 2,-1, 3,-1, 2,-1,
+         0,-1,-1,-1, 2,-1,-1,-1],
+      hardFill: { 1: 7, 11: 0, 17: 3, 27: 6, 33: 4, 43: 9, 51: 5, 61: 4 } },
+    { id: "jazz", name: "午夜爵士", icon: "🎷", style: "jazz", cat: "chill", tempo: 0.90, stepsPerBar: 8,
+      desc: "慵懒爵士，摇摆与走路贝斯",
+      chords: [CH.Am7, CH.E7, CH.Am7, CH.G7, CH.Fmaj7, CH.E7, CH.Am7, CH.G7],
+      melody: [
+         4,-1,-1, 5,-1, 4,-1,-1,
+         3,-1, 2,-1,-1, 1,-1,-1,
+         4,-1,-1, 7,-1, 5,-1,-1,
+         4,-1, 3,-1, 2,-1,-1,-1,
+         5,-1,-1, 4,-1, 2,-1,-1,
+         3,-1,-1,-1, 1,-1, 2,-1,
+         4,-1, 5,-1, 7,-1, 5,-1,
+         4,-1,-1, 2,-1, 0,-1,-1],
+      hardFill: { 1: 0, 9: 5, 18: 2, 26: 4, 34: 7, 44: 3, 50: 4, 61: 5 } },
+    { id: "chip", name: "像素冒险", icon: "🕹", style: "chip", cat: "retro", tempo: 1.18, stepsPerBar: 8,
+      desc: "8-bit 街机，方波琶音冲刺",
+      chords: [CH.Am, CH.F, CH.C, CH.G, CH.Am, CH.F, CH.G, CH.Am],
+      melody: [
+         5,-1, 7,-1, 9,-1, 7,-1,
+         8,-1, 7,-1, 5,-1, 3,-1,
+         4,-1, 7,-1, 9,-1, 7,-1,
+         6,-1, 7,-1, 9,-1,-1,-1,
+         9,-1, 8,-1, 7,-1, 9,-1,
+         8,-1, 7,-1, 5,-1, 7,-1,
+         7,-1, 6,-1, 7,-1, 9,-1,
+         7,-1,-1,-1, 5,-1,-1,-1],
+      hardFill: { 1: 5, 9: 3, 17: 4, 25: 6, 33: 5, 41: 8, 49: 7, 57: 9 } },
+    { id: "east", name: "竹林晚风", icon: "🎋", style: "east", cat: "east", tempo: 0.88, stepsPerBar: 8,
+      desc: "东方五声，拨弦与晚风",
+      semi: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+      chords: [CH.Am, CH.Em, CH.F, CH.G, CH.Am, CH.Em, CH.F, CH.Am],
+      melody: [
+         4,-1,-1, 5,-1, 4,-1,-1,
+         3,-1,-1, 2,-1,-1,-1,-1,
+         2,-1, 3,-1, 4,-1,-1,-1,
+         3,-1,-1, 1,-1,-1,-1,-1,
+         5,-1,-1, 6,-1, 5,-1, 4,
+         3,-1,-1, 4,-1, 3,-1,-1,
+         2,-1, 3,-1, 2,-1, 1,-1,
+         0,-1,-1,-1, 2,-1,-1,-1],
+      hardFill: { 2: 5, 12: 4, 18: 2, 28: 3, 38: 6, 46: 2, 54: 4, 61: 3 } },
+    { id: "rock", name: "霓虹摇滚", icon: "🎸", style: "rock", cat: "burn", tempo: 1.16, stepsPerBar: 8,
+      desc: "摇滚热血，失真和弦推进",
+      chords: [CH.Am, CH.F, CH.C, CH.G, CH.Am, CH.F, CH.G, CH.Am],
+      melody: [
+         5,-1, 5,-1, 7,-1, 5,-1,
+         3,-1, 5,-1, 7,-1,-1,-1,
+         7,-1, 7,-1, 9,-1, 7,-1,
+         6,-1, 7,-1, 9,-1,-1,-1,
+         9,-1, 8,-1, 7,-1, 8,-1,
+         7,-1, 5,-1, 7,-1, 8,-1,
+         9,-1,-1, 8,-1, 7,-1, 6,
+         7,-1, 9,-1, 7,-1,-1,-1],
+      hardFill: { 1: 7, 9: 3, 17: 9, 25: 6, 33: 7, 41: 5, 49: 8, 57: 7 } },
+    { id: "synthwave", name: "午夜高速", icon: "🌃", style: "synthwave", cat: "electro", tempo: 1.08, stepsPerBar: 8,
+      desc: "合成波电子，霓虹夜路",
+      chords: [CH.Am, CH.F, CH.C, CH.G, CH.Am, CH.F, CH.C, CH.G],
+      melody: [
+         5,-1,-1,-1, 7,-1,-1,-1,
+         8,-1,-1, 7,-1,-1, 5,-1,
+         4,-1,-1,-1, 7,-1,-1,-1,
+         6,-1,-1, 4,-1,-1, 2,-1,
+         5,-1,-1, 9,-1,-1, 7,-1,
+         8,-1,-1, 7,-1,-1, 5,-1,
+         7,-1,-1,-1, 9,-1, 7,-1,
+         6,-1,-1,-1, 5,-1,-1,-1],
+      hardFill: { 2: 7, 10: 5, 18: 9, 28: 6, 34: 5, 44: 8, 52: 7, 60: 9 } },
+    { id: "darkwave", name: "深渊回响", icon: "🕯", style: "dark", cat: "dark", tempo: 0.80, stepsPerBar: 8,
+      desc: "暗黑氛围，深渊钟声与低鸣",
+      semi: [0, 2, 3, 5, 7, 8, 10, 12, 14, 15],
+      chords: [CH.Dm, CH.Bb, CH.Gm, CH.Adim, CH.Dm, CH.Bb, CH.Gm, CH.Dm],
+      melody: [
+         0,-1,-1,-1,-1,-1, 2,-1,
+         1,-1,-1,-1, 0,-1,-1,-1,
+         3,-1,-1, 2,-1,-1,-1,-1,
+         1,-1,-1,-1,-1,-1, 0,-1,
+         4,-1,-1,-1, 3,-1, 2,-1,
+         2,-1,-1, 3,-1,-1,-1,-1,
+         1,-1,-1,-1, 2,-1, 1,-1,
+         0,-1,-1,-1,-1,-1,-1,-1],
+      hardFill: { 2: 0, 12: 3, 18: 1, 28: 2, 36: 4, 46: 1, 54: 3, 61: 2 } },
+    { id: "festival", name: "夏日祭典", icon: "🏮", style: "festival", cat: "east", tempo: 1.14, stepsPerBar: 8,
+      desc: "东方祭典，太鼓与笛声",
+      semi: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+      chords: [CH.C, CH.G, CH.Am, CH.F, CH.C, CH.G, CH.Am, CH.G],
+      melody: [
+         4,-1, 5,-1, 6,-1, 5,-1,
+         4,-1, 3,-1, 4,-1,-1,-1,
+         5,-1, 6,-1, 7,-1, 6,-1,
+         5,-1, 4,-1, 3,-1,-1,-1,
+         6,-1, 7,-1, 8,-1, 7,-1,
+         6,-1, 5,-1, 6,-1, 5,-1,
+         4,-1, 5,-1, 4,-1, 3,-1,
+         2,-1,-1,-1, 0,-1,-1,-1],
+      hardFill: { 1: 6, 9: 4, 17: 5, 25: 6, 33: 7, 41: 5, 49: 6, 57: 4 } }
   ];
+  // 风格分类（筛选标签）；旧曲目在此补 cat，新曲目已自带
+  var CAT_LABEL = { heal: "🌸 治愈", burn: "🔥 燃", dark: "👻 恐怖", electro: "⚡ 电子",
+                    chill: "🌙 慵懒", classic: "🎹 古典", retro: "🕹 街机", east: "🎋 东方" };
+  var TRACK_CAT = { electro: "electro", pop: "heal", lofi: "chill", dance: "electro",
+                    waltz: "classic", horror: "dark", burning: "burn" };
+  TRACKS.forEach(function (t) { if (!t.cat) t.cat = TRACK_CAT[t.id] || "electro"; });
   function trackById(id) {
     for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i];
     return null;
@@ -673,10 +858,10 @@
   ["score","combo","lives","time","timeLabel","subText","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
    "modeTag","btnPlay","btnDemo","btnSound","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
    "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar","storyOverlay","btnStoryGo","btnStorySkip","btnStory",
-   "chipShield","chipDouble","chipDoubleText","chipDoubleBar"]
+   "chipShield","chipDouble","chipDoubleText","chipDoubleBar",
+   "btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
-  var trackBtns = Array.prototype.slice.call(document.querySelectorAll(".tracks button"));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".modes button"));
 
   // ---- 本地最高分（按难度分别保存；旧版单纪录迁移到普通）----
@@ -1031,6 +1216,42 @@
       toneAt(freq, t0, 0.85, "sine", vol * 1.1);
       toneAt(freq * 3, t0, 0.4, "sine", vol * 0.22);
       toneAt(freq * 5, t0, 0.16, "sine", vol * 0.07);
+    } else if (style === "dream") {  // 梦幻：柔垫+星点
+      toneAt(freq, t0, 0.9, "sine", vol * 1.05, 1600);
+      toneAt(freq, t0, 0.8, "triangle", vol * 0.35, 1200, 6);
+      toneAt(freq * 4, t0, 0.3, "sine", vol * 0.10);
+    } else if (style === "piano") {  // 钢琴：锤击感
+      toneAt(freq, t0, 0.7, "triangle", vol * 1.15, 3800);
+      toneAt(freq * 2, t0, 0.32, "sine", vol * 0.42);
+      toneAt(freq * 3, t0, 0.16, "sine", vol * 0.16);
+      toneAt(freq * 4, t0, 0.08, "sine", vol * 0.07);
+    } else if (style === "jazz") {   // 爵士：圆润带气声
+      toneAt(freq, t0, 0.5, "triangle", vol * 1.05, 2200);
+      toneAt(freq, t0, 0.45, "sine", vol * 0.5, 1600, -4);
+      toneAt(freq * 2, t0, 0.2, "sine", vol * 0.12);
+    } else if (style === "chip") {   // 8-bit 方波
+      toneAt(freq, t0, 0.22, "square", vol * 0.85, 5200);
+      toneAt(freq * 2, t0, 0.1, "square", vol * 0.22, 6000);
+    } else if (style === "east") {   // 东方拨弦
+      toneAt(freq, t0, 0.55, "triangle", vol * 1.1, 3000);
+      toneAt(freq * 2, t0, 0.28, "sine", vol * 0.3);
+      toneAt(freq * 3, t0, 0.12, "sine", vol * 0.1);
+    } else if (style === "rock") {   // 摇滚失真感
+      toneAt(freq, t0, 0.34, "sawtooth", vol * 1.05, 2400, -5);
+      toneAt(freq, t0, 0.34, "square", vol * 0.55, 1800, 5);
+      toneAt(freq / 2, t0, 0.3, "sawtooth", vol * 0.4, 1200);
+    } else if (style === "synthwave") { // 合成波：宽锯齿
+      toneAt(freq, t0, 0.42, "sawtooth", vol * 0.9, 2000, -9);
+      toneAt(freq, t0, 0.42, "sawtooth", vol * 0.9, 2000, 9);
+      toneAt(freq * 2, t0, 0.25, "sine", vol * 0.18);
+    } else if (style === "dark") {   // 暗黑：低沉钟声
+      toneAt(freq / 2, t0, 1.0, "sine", vol * 1.1, 900);
+      toneAt(freq, t0, 0.8, "triangle", vol * 0.55, 1400);
+      toneAt(freq * 2.76, t0, 0.4, "sine", vol * 0.12);
+    } else if (style === "festival") { // 祭典笛声
+      toneAt(freq, t0, 0.4, "sine", vol * 1.1, 3200);
+      toneAt(freq, t0, 0.38, "triangle", vol * 0.4, 2600, 7);
+      toneAt(freq * 2, t0, 0.18, "sine", vol * 0.16);
     } else {                         // electro：明亮合成器
       toneAt(freq, t0, 0.38, "sawtooth", vol, 2600);
       toneAt(freq, t0, 0.3, "square", vol * 0.45, 3200, 4);
@@ -1132,6 +1353,76 @@
       var bIdx = [0, 1, 2, 3, 3, 2, 1, 2][s];
       ctone(chord.tones[bIdx] + 24, 0.12, "square", 0.026, 4200);
       if (feverT > 0) ctone(chord.tones[bIdx] + 36, 0.1, "sine", 0.02, 5200);
+    } else if (tr.style === "dream") {
+      if (s === 0) bass(0, eighth * 7.6, 0.13, "sine", 420);
+      if (s === 4) bass(7, eighth * 3.6, 0.09, "sine", 420);
+      if (s === 0) for (var kd = 0; kd < 4; kd++) ctone(chord.tones[kd], eighth * 8, "triangle", 0.026, 1200);
+      if (s % 2 === 0) ctone(chord.tones[s / 2] + 24, 0.6, "sine", 0.02);
+      if (s === 6) noiseAt(t0, eighth * 1.8, "lowpass", 900, 0.016);
+    } else if (tr.style === "piano") {
+      if (s % 2 === 0) bass([0, 12, 7, 12][s / 2], eighth * 1.7, 0.12, "triangle", 900);
+      var ppIdx = [0, 1, 2, 3, 2, 1, 2, 3][s];
+      ctone(chord.tones[ppIdx] + 12, 0.34, "triangle", 0.042, 3600);
+      if (s === 0) for (var kp = 0; kp < 3; kp++) ctone(chord.tones[kp], eighth * 8, "triangle", 0.016, 1500);
+    } else if (tr.style === "jazz") {
+      var jsw = (s % 2 === 1) ? eighth * 0.24 : 0;
+      if (s === 0 || s === 4) kickAt(t0, 0.3);
+      if (s % 2 === 1) noiseAt(t0 + jsw, 0.05, "highpass", 8000, 0.04); // 骑镲
+      if (s === 2 || s === 6) noiseAt(t0, 0.1, "bandpass", 2600, 0.07);
+      bass([0, 4, 7, 11, 12, 11, 7, 4][s], eighth * 0.95, 0.13, "triangle", 650); // 走路贝斯
+      if (s === 0 || s === 3 || s === 6)
+        for (var kj = 0; kj < 4; kj++) ctone(chord.tones[kj], eighth * 2.4, "triangle", 0.03, 1500, jsw);
+    } else if (tr.style === "chip") {
+      if (s % 2 === 0) kickAt(t0, 0.4);
+      if (s === 2 || s === 6) noiseAt(t0, 0.08, "bandpass", 3000, 0.12);
+      if (s % 2 === 1) noiseAt(t0, 0.035, "highpass", 9000, 0.045);
+      bass(s % 2 ? 12 : 0, eighth * 0.85, 0.14, "square", 800);
+      var cpIdx = [0, 1, 2, 3, 0, 1, 2, 3][s];
+      ctone(chord.tones[cpIdx] + 12, 0.11, "square", 0.03, 5200);
+      ctone(chord.tones[(cpIdx + 2) % 4] + 24, 0.09, "square", 0.02, 5600, eighth / 2);
+    } else if (tr.style === "east") {
+      if (s === 0) kickAt(t0, 0.34);
+      if (s === 4) noiseAt(t0, 0.12, "lowpass", 1100, 0.08);
+      if (s === 0) bass(0, eighth * 3.6, 0.14, "triangle", 600);
+      if (s === 4) bass(7, eighth * 3.6, 0.11, "triangle", 600);
+      var eIdx = [0, 2, 1, 3, 2, 1, 3, 2][s];
+      if (s % 2 === 0) ctone(chord.tones[eIdx] + 12, 0.4, "triangle", 0.038, 2800);
+      if (s === 6) ctone(chord.tones[3] + 24, 0.7, "sine", 0.024);
+    } else if (tr.style === "rock") {
+      if (s === 0 || s === 4) kickAt(t0, 0.56);
+      if (s === 2 || s === 6) noiseAt(t0, 0.14, "bandpass", 2000, 0.18);
+      if (s % 2 === 1) noiseAt(t0, 0.05, "highpass", 8500, 0.05);
+      bass(0, eighth * 0.9, 0.16, "sawtooth", 850);
+      if (s === 0 || s === 3 || s === 4 || s === 6) {
+        ctone(chord.tones[0] + 12, eighth * 1.5, "sawtooth", 0.05, 2200);
+        ctone(chord.tones[0] + 19, eighth * 1.5, "sawtooth", 0.045, 2200);
+      }
+    } else if (tr.style === "synthwave") {
+      if (s % 2 === 0) kickAt(t0, 0.52);
+      if (s === 2 || s === 6) noiseAt(t0, 0.16, "bandpass", 1600, 0.16); // 门限混响感军鼓
+      bass(s % 2 ? 12 : 0, eighth * 0.92, 0.15, "sawtooth", 750);
+      if (s === 0) for (var ks = 0; ks < 3; ks++) {
+        ctone(chord.tones[ks] + 12, eighth * 8, "sawtooth", 0.018, 1300);
+      }
+      var swIdx = [0, 1, 2, 3, 2, 3, 1, 2][s];
+      ctone(chord.tones[swIdx] + 24, 0.14, "square", 0.024, 3800);
+    } else if (tr.style === "dark") {
+      if (s === 0) kickAt(t0, 0.5);
+      if (s === 0) bass(-12, eighth * 7.6, 0.19, "sine", 280);
+      if (s === 0) for (var kdk = 0; kdk < 3; kdk++) ctone(chord.tones[kdk], eighth * 8, "sawtooth", 0.013, 460);
+      if (s === 4) { // 远处钟声
+        ctone(chord.tones[3] + 12, 1.4, "sine", 0.045, 1600);
+        ctone(chord.tones[3] + 12 + 19, 0.8, "sine", 0.016, 1600);
+      }
+      if (s === 2 || s === 6) noiseAt(t0, eighth * 2, "lowpass", 380, 0.024);
+    } else if (tr.style === "festival") {
+      if (s === 0 || s === 3 || s === 4) kickAt(t0, 0.52); // 太鼓
+      if (s === 2 || s === 6) noiseAt(t0, 0.07, "bandpass", 3400, 0.1); // 拍手/钲
+      if (s % 2 === 1) noiseAt(t0, 0.04, "highpass", 8600, 0.04);
+      if (s === 0) bass(0, eighth * 3.4, 0.14, "triangle", 650);
+      if (s === 4) bass(7, eighth * 3.4, 0.12, "triangle", 650);
+      var fIdx = [0, 1, 2, 3, 2, 1, 2, 3][s];
+      if (s % 2 === 0) ctone(chord.tones[fIdx] + 24, 0.3, "triangle", 0.03, 3200);
     } else { // electro（原编配）
       if (s === 0 || s === 4 || (feverT > 0 && (s === 2 || s === 6))) kickAt(t0, 0.5);
       if (s === 2 || s === 6) noiseAt(t0, 0.13, "bandpass", 1900, 0.16);
@@ -1308,12 +1599,13 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-diff") === diffKey ? "true" : "false");
     });
     var trackInfo = trackChoice === "shuffle"
-      ? "曲目：🔀 随机轮换（每局从 5 首原创曲里抽一首）。"
+      ? "曲目：🔀 每局随机（从 " + TRACKS.length + " 首原创曲里抽一首）。"
       : "曲目：" + curTrack.icon + " " + curTrack.name + "（" + curTrack.desc + "，约 " + Math.round(curBpm()) + " BPM）。";
     el.diffInfo.textContent = cfg().desc +
       (isEndless() ? " ♾ 无限模式：不计时，落速与密度随时间爬升，命用完结束，成绩单独上榜。" : "") +
       " " + trackInfo +
       " 全部音乐为 WebAudio 程序合成的原创曲目，音符按当前曲目的谱面节拍掉落，接住它们奏出主旋律。最高分与本机排名保存在这台设备上。";
+    if (el.songModal.classList.contains("on")) renderSongList();
     syncHud();
   }
   function setDiff(key) {
@@ -1325,16 +1617,146 @@
   diffBtns.forEach(function (b) {
     b.addEventListener("click", function () { setDiff(b.getAttribute("data-diff")); });
   });
+  // ---- 选歌面板：筛选 / 搜索 / 收藏 / 最近 / 随机 / 试听 ----
+  var songFilter = "all", songQuery = "", previewingId = null, previewTimer = null;
+  var favTracks = [], recentTracks = [];
+  try {
+    favTracks = JSON.parse(localStorage.getItem(LS_PREFIX + "fav-tracks") || "[]")
+      .filter(function (id) { return trackById(id); });
+    recentTracks = JSON.parse(localStorage.getItem(LS_PREFIX + "recent-tracks") || "[]")
+      .filter(function (id) { return trackById(id); }).slice(0, 6);
+  } catch (e) { favTracks = []; recentTracks = []; }
+  function saveSongPrefs() {
+    try {
+      localStorage.setItem(LS_PREFIX + "fav-tracks", JSON.stringify(favTracks));
+      localStorage.setItem(LS_PREFIX + "recent-tracks", JSON.stringify(recentTracks));
+    } catch (e) {}
+  }
+  function pushRecent(id) {
+    if (!trackById(id)) return;
+    recentTracks = [id].concat(recentTracks.filter(function (x) { return x !== id; })).slice(0, 6);
+    saveSongPrefs();
+  }
+  function trackDensity(t) {
+    var n = t.melody.filter(function (d) { return d >= 0; }).length;
+    return n <= 20 ? "谱面疏" : (n <= 30 ? "谱面中" : "谱面密");
+  }
   function refreshTrackUI() {
-    trackBtns.forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-track") === trackChoice ? "true" : "false");
+    el.curSongName.textContent = trackChoice === "shuffle"
+      ? "🔀 每局随机"
+      : curTrack.icon + " " + curTrack.name;
+    el.btnShuffleMode.setAttribute("aria-pressed", trackChoice === "shuffle" ? "true" : "false");
+    if (el.songModal.classList.contains("on")) renderSongList();
+  }
+  function setSongUIEnabled(enabled) {
+    el.btnSongs.disabled = !enabled;
+    el.btnRandomSong.disabled = !enabled;
+    if (!enabled) el.songModal.classList.remove("on");
+  }
+  var SONG_FILTERS = [["all", "全部"], ["fav", "♥ 收藏"], ["recent", "🕐 最近"]]
+    .concat(Object.keys(CAT_LABEL).map(function (k) { return [k, CAT_LABEL[k]]; }));
+  function renderSongFilters() {
+    el.songFilters.textContent = "";
+    SONG_FILTERS.forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = pair[1];
+      b.className = songFilter === pair[0] ? "on" : "";
+      b.addEventListener("click", function () { songFilter = pair[0]; renderSongFilters(); renderSongList(); });
+      el.songFilters.appendChild(b);
     });
   }
+  function visibleTracks() {
+    var list = TRACKS.slice();
+    if (songFilter === "fav") list = list.filter(function (t) { return favTracks.indexOf(t.id) >= 0; });
+    else if (songFilter === "recent")
+      list = recentTracks.map(trackById).filter(Boolean);
+    else if (songFilter !== "all") list = list.filter(function (t) { return t.cat === songFilter; });
+    var q = songQuery.trim().toLowerCase();
+    if (q) list = list.filter(function (t) {
+      return (t.name + " " + t.desc + " " + (CAT_LABEL[t.cat] || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    return list;
+  }
+  function renderSongList() {
+    var list = visibleTracks();
+    el.songCount.textContent = "共 " + TRACKS.length + " 首原创曲 · 当前 " +
+      (trackChoice === "shuffle" ? "🔀 每局随机" : curTrack.icon + " " + curTrack.name);
+    el.songList.textContent = "";
+    if (!list.length) {
+      var empty = document.createElement("div");
+      empty.className = "song-empty";
+      empty.textContent = songFilter === "fav" ? "还没有收藏，点卡片上的 ♡ 收藏喜欢的歌"
+        : songFilter === "recent" ? "还没有最近播放，选一首开始吧"
+        : "没找到这首歌，换个关键词试试";
+      el.songList.appendChild(empty);
+      return;
+    }
+    list.forEach(function (t, idx) {
+      var sel = trackChoice === t.id;
+      var card = document.createElement("div");
+      card.className = "song-card" + (sel ? " sel" : "");
+      card.style.animationDelay = Math.min(idx * 35, 350) + "ms";
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-pressed", sel ? "true" : "false");
+      var icon = document.createElement("span"); icon.className = "song-icon"; icon.textContent = t.icon;
+      var meta = document.createElement("div"); meta.className = "song-meta";
+      var name = document.createElement("div"); name.className = "song-name";
+      name.textContent = t.name;
+      if (sel) { var now = document.createElement("span"); now.className = "now"; now.textContent = "♪ 当前"; name.appendChild(now); }
+      var desc = document.createElement("div"); desc.className = "song-desc";
+      desc.textContent = (CAT_LABEL[t.cat] || "") + " · 约 " + Math.round(cfg().bpm * t.tempo) +
+        " BPM · " + trackDensity(t) + " · " + t.desc;
+      meta.appendChild(name); meta.appendChild(desc);
+      var act = document.createElement("div"); act.className = "song-act";
+      var btnPrev = document.createElement("button");
+      btnPrev.type = "button"; btnPrev.textContent = previewingId === t.id ? "♪" : "▶";
+      btnPrev.className = previewingId === t.id ? "previewing" : "";
+      btnPrev.setAttribute("aria-label", "试听" + t.name);
+      btnPrev.addEventListener("click", function (e) { e.stopPropagation(); previewTrack(t); });
+      var fav = favTracks.indexOf(t.id) >= 0;
+      var btnFav = document.createElement("button");
+      btnFav.type = "button"; btnFav.textContent = fav ? "♥" : "♡";
+      btnFav.className = fav ? "fav-on" : "";
+      btnFav.setAttribute("aria-label", (fav ? "取消收藏" : "收藏") + t.name);
+      btnFav.addEventListener("click", function (e) {
+        e.stopPropagation();
+        favTracks = fav ? favTracks.filter(function (x) { return x !== t.id; }) : favTracks.concat([t.id]);
+        saveSongPrefs(); renderSongList();
+      });
+      act.appendChild(btnPrev); act.appendChild(btnFav);
+      card.appendChild(icon); card.appendChild(meta); card.appendChild(act);
+      card.addEventListener("click", function () { setTrackChoice(t.id, true); });
+      el.songList.appendChild(card);
+    });
+  }
+  function openSongPanel() {
+    if (state === "playing") return;
+    renderSongFilters(); renderSongList();
+    el.songModal.classList.add("on");
+  }
+  el.btnSongs.addEventListener("click", openSongPanel);
+  el.btnSongClose.addEventListener("click", function () { el.songModal.classList.remove("on"); });
+  el.songModal.addEventListener("pointerdown", function (e) {
+    if (e.target === el.songModal) el.songModal.classList.remove("on");
+  });
+  el.songSearch.addEventListener("input", function () { songQuery = el.songSearch.value; renderSongList(); });
+  el.btnShuffleMode.addEventListener("click", function () {
+    setTrackChoice(trackChoice === "shuffle" ? curTrack.id : "shuffle", false);
+  });
+  el.btnRandomSong.addEventListener("click", function () {
+    if (state === "playing") return;
+    var pool = TRACKS.filter(function (t) { return t.id !== curTrack.id; });
+    setTrackChoice(pool[Math.floor(Math.random() * pool.length)].id, true);
+  });
   function previewTrack(tr) {
+    previewingId = tr.id;
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () { previewingId = null; renderSongList(); }, 1300);
+    renderSongList();
     if (muted) return;
     ensureAudio();
     if (!audio) return;
-    var notes = tr.melody.filter(function (d) { return d >= 0; }).slice(0, 5);
+    var notes = tr.melody.filter(function (d) { return d >= 0; }).slice(0, 6);
     notes.forEach(function (d, i) {
       leadAt(degFreq(d), audio.currentTime + 0.03 + i * 0.17, 0.11, tr.style);
     });
@@ -1343,15 +1765,12 @@
     if (state === "playing") return;
     if (id !== "shuffle" && !trackById(id)) return;
     trackChoice = id;
-    if (id !== "shuffle") curTrack = trackById(id);
+    if (id !== "shuffle") { curTrack = trackById(id); pushRecent(id); }
     try { localStorage.setItem("miku-star-catch-track", id); } catch (e) {}
     refreshTrackUI();
     refreshDiffUI();
     if (preview && id !== "shuffle") previewTrack(curTrack);
   }
-  trackBtns.forEach(function (b) {
-    b.addEventListener("click", function () { setTrackChoice(b.getAttribute("data-track"), true); });
-  });
   function pickTrackForGame() {
     if (trackChoice === "shuffle") {
       var pool = TRACKS.filter(function (t) { return t.id !== lastTrackId; });
@@ -1360,6 +1779,7 @@
       curTrack = trackById(trackChoice) || TRACKS[0];
     }
     lastTrackId = curTrack.id;
+    pushRecent(curTrack.id);
   }
 
   function start(isDemo) {
@@ -1381,7 +1801,7 @@
     el.modeTag.classList.toggle("on", demo);
     el.btnPlay.textContent = "↻ 重新开始";
     setDiffButtonsEnabled(false);
-    trackBtns.forEach(function (b) { b.disabled = true; });
+    setSongUIEnabled(false);
     syncPauseUI();
     banner = (isEndless() ? "♾ 无限 · " : "") + cfg().name + " · " + curTrack.icon + " " + curTrack.name + " ♪";
     bannerColor = "#7df0e1"; bannerT = 1.1;
@@ -1427,7 +1847,7 @@
     reset();
     el.modeTag.classList.remove("on");
     setDiffButtonsEnabled(true);
-    trackBtns.forEach(function (b) { b.disabled = false; });
+    setSongUIEnabled(true);
     el.btnPlay.textContent = "▶ 开始玩";
     el.ovTitle.textContent = "准备好上场了吗？";
     el.ovRecord.classList.remove("on");
@@ -1465,7 +1885,7 @@
     syncPauseUI();
     el.modeTag.classList.remove("on");
     setDiffButtonsEnabled(true);
-    trackBtns.forEach(function (b) { b.disabled = false; });
+    setSongUIEnabled(true);
     var isRecord = false;
     if (!demo && score > bests[bestKey()]) {
       bests[bestKey()] = score; isRecord = true;
@@ -2088,7 +2508,7 @@
   canvas.addEventListener("pointerup", endTouchDrag);
   canvas.addEventListener("pointercancel", endTouchDrag);
   window.addEventListener("keydown", function (e) {
-    if (document.activeElement === el.rankName) return;
+    if (document.activeElement === el.rankName || document.activeElement === el.songSearch) return;
     if (document.querySelector(".gacha-modal.on")) { if (e.key === "Escape") document.querySelectorAll(".gacha-modal.on").forEach(function (m) { m.classList.remove("on"); }); return; }
     if (e.key === "ArrowLeft") { keys.left = true; e.preventDefault(); }
     if (e.key === "ArrowRight") { keys.right = true; e.preventDefault(); }
