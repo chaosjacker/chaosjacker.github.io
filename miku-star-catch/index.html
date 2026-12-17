@@ -583,6 +583,37 @@
     .gacha-bar { gap:7px; }
   }
 
+  #bestLabel { font-size: 10px; white-space: nowrap; letter-spacing: 0; }
+  /* 排行榜弹窗 iOS 毛玻璃优化 */
+  .rank-panel { width:min(92vw,420px); max-height:92dvh; overflow:auto; border-radius:30px; padding:16px 14px 14px;
+    background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(10,40,52,.35));
+    -webkit-backdrop-filter:blur(22px) saturate(175%); backdrop-filter:blur(22px) saturate(175%);
+    border:1px solid rgba(255,255,255,.32);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.15), 0 24px 60px rgba(0,0,0,.45); }
+  .rank-panel .leaderboard { border-radius:24px; padding:12px 10px 10px; }
+  .rank-panel .leaderboard h2 { font-size:17px; letter-spacing:.04em; white-space:nowrap; margin:0 0 9px; }
+  .rank-panel .board-tabs { gap:8px; margin:0 0 9px; }
+  .rank-panel .board-tabs button { border-radius:999px; min-height:34px; padding:4px 18px; font-size:13.5px;
+    background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
+    border:1px solid rgba(255,255,255,.3); box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.2); }
+  .rank-panel .board-tabs button.on { background:linear-gradient(135deg,#ffe98a,#ffb03c); color:#3a2400; }
+  .rank-panel .leaderboard ol { max-height:44dvh; display:grid; gap:5px; }
+  .rank-panel .leaderboard li { min-height:34px; padding:5px 10px; border-radius:14px; font-size:14.5px;
+    background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.12); }
+  .rank-panel .leaderboard li:nth-child(1) { background:linear-gradient(90deg,rgba(255,217,94,.38),rgba(255,176,60,.16)); box-shadow:0 0 16px rgba(255,205,80,.35); }
+  .rank-panel .leaderboard li:nth-child(2) { background:linear-gradient(90deg,rgba(220,230,240,.30),rgba(180,200,220,.10)); }
+  .rank-panel .leaderboard li:nth-child(3) { background:linear-gradient(90deg,rgba(255,170,110,.32),rgba(200,120,70,.12)); }
+  .rank-panel .leaderboard li:nth-child(1) .rank { color:#ffe98a; text-shadow:0 0 8px rgba(255,205,80,.9); }
+  .rank-panel .leaderboard li:nth-child(2) .rank { color:#e8f0f8; }
+  .rank-panel .leaderboard li:nth-child(3) .rank { color:#ffc49a; }
+  .rank-panel .pscore { font-size:15px; }
+  .rank-panel .board-note { font-size:11px; line-height:1.5; }
+  .rank-panel .btn-gclose { border-radius:999px; min-height:44px; padding:8px 42px; font-size:15px; font-weight:800;
+    background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
+    border:1px solid rgba(255,255,255,.35); box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(0,0,0,.25); }
+  body.perf-2 .rank-panel { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(10,40,52,.94); }
+
 </style>
 </head>
 <body>
@@ -593,9 +624,9 @@
   </header>
 
   <div class="diff" role="group" aria-label="难度选择">
-    <button type="button" data-diff="easy" aria-pressed="false">简单</button>
-    <button type="button" data-diff="normal" aria-pressed="true">普通</button>
-    <button type="button" data-diff="hard" aria-pressed="false">困难</button>
+    <button type="button" data-diff="easy" aria-pressed="false">难度·简单</button>
+    <button type="button" data-diff="normal" aria-pressed="true">难度·普通</button>
+    <button type="button" data-diff="hard" aria-pressed="false">难度·困难</button>
   </div>
 
   <div class="modes" role="group" aria-label="模式选择">
@@ -1097,8 +1128,9 @@
     pop:["heal",1], dream:["heal",-1], lofi:["chill",-1], jazz:["chill",1],
     waltz:["classic",1], piano:["classic",-1], horror:["dark",0], darkwave:["dark",-1],
     burning:["burn",0], rock:["burn",1], chip:["retro",0], east:["east",-1], festival:["east",1] };
-  // 手绘背景素材（水彩/彩铅）：作底层，程序场景层叠加；加载失败降级为纯程序背景
-  var BG_ART = {};
+  // 手绘背景素材（水彩/彩铅）：静态图作 poster/降级，视频作 MV 叙事推进层
+  // 视频不是循环微动：进度与五幕进程同步（bgStageT 0→4 映射到视频 0→结尾高潮帧）
+  var BG_ART = {}, BG_VIDEO = {};
   ["dark","burn","heal","electro","chill","classic","retro","east"].forEach(function (k) {
     var im = new Image();
     im.onload = function () { im._ready = true; };
@@ -1106,17 +1138,70 @@
     im.src = "bg-art/" + k + ".webp";
     BG_ART[k] = im;
   });
+  function bgVideoAllowed() {
+    if (reducedMotion || perfLevel >= 2) return false;
+    try { if (navigator.connection && navigator.connection.saveData) return false; } catch (e) {}
+    return true;
+  }
+  function bgVideoFor(motif) {
+    if (!bgVideoAllowed()) return null;
+    var v = BG_VIDEO[motif];
+    if (!v) {
+      v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "auto"; v.loop = false;
+      v.poster = "bg-art/" + motif + ".webp";
+      v.onerror = function () { v._failed = true; };
+      v.src = "bg-video/" + motif + ".mp4";
+      BG_VIDEO[motif] = v;
+    }
+    return v._failed ? null : v;
+  }
+  // 每帧同步：目标进度 = 五幕进程（菜单停在序章帧附近，终幕到视频结尾）
+  function bgVideoSync(motif) {
+    var v = bgVideoFor(motif);
+    if (!v || !v.duration || isNaN(v.duration)) return null;
+    var prog;
+    if (state === "playing" || state === "ended") prog = Math.min(1, Math.max(0, bgStageT / 4));
+    else prog = 0.04;
+    // 终幕目标停在结尾前 0.35s 的高潮帧，之后氛围段程序微动延续，绝不跳回开头
+    var target = prog * Math.max(0, v.duration - 0.35);
+    if (paused) { if (!v.paused) v.pause(); }
+    else if (prog >= 0.999 && v.currentTime >= v.duration - 0.5) {
+      if (!v.paused) v.pause(); // 已到高潮帧：定格，氛围段接管
+    } else if (Math.abs(v.currentTime - target) > 0.45) {
+      // seek 节流：seeking 中或距上次 seek <0.8s 不重复 seek，避免反复打断导致跳回 0
+      var nowMs = performance.now();
+      if (!v.seeking && nowMs - (v._lastSeek || 0) > 800) {
+        v._lastSeek = nowMs;
+        try { v.currentTime = target; } catch (e) {}
+      }
+      if (v.paused && !v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    } else {
+      // 接近目标时用播放速率微调跟随进程，不跳帧
+      var drift = target - v.currentTime;
+      v.playbackRate = Math.max(0.25, Math.min(2.2, 1 + drift * 0.9));
+      if (v.paused && prog < 0.999 && !v.ended) { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); }
+    }
+    return (v.readyState >= 2 && v.videoWidth) ? v : null;
+  }
   function bgArtReady(motif) { var im = BG_ART[motif]; return !!(im && im._ready && im.naturalWidth); }
   function drawBgArt(motif, alpha) {
-    if (!bgArtReady(motif) || alpha <= 0.01) return false;
-    var im = BG_ART[motif];
-    var sc = Math.max(W / im.naturalWidth, H / im.naturalHeight) * 1.10;
-    var dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
-    // 缓慢上移视差：三角波往返平移，不跳帧
+    if (alpha <= 0.01) return false;
+    var v = bgVideoSync(motif);
+    var src = v || (bgArtReady(motif) ? BG_ART[motif] : null);
+    if (!src) return false;
+    var sw = v ? v.videoWidth : src.naturalWidth, sh = v ? v.videoHeight : src.naturalHeight;
+    // 终幕后氛围段：视频停在高潮帧（不跳回开头、不重复叙事），画面缓慢呼吸缩放+漂移延续
+    var amb = (!reducedMotion && (state === "playing" || state === "ended")) ? bgAmbient : 0;
+    var breathe = amb > 0.01 ? Math.sin(now * 0.45) * 0.016 * (0.6 + amb) : 0;
+    var sc = Math.max(W / sw, H / sh) * 1.10 * (1 + breathe);
+    var dw = sw * sc, dh = sh * sc;
     var cyc = reducedMotion ? 0 : (bgScroll * 0.10) % 72;
     var off = cyc < 36 ? cyc : 72 - cyc;
+    var driftX = amb > 0.01 ? Math.sin(now * 0.21) * 7 * amb : 0;
+    var driftY = amb > 0.01 ? Math.cos(now * 0.17) * 5 * amb : 0;
     ctx.save(); ctx.globalAlpha = alpha;
-    ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2 - off * 0.55, dw, dh);
+    ctx.drawImage(src, (W - dw) / 2 + driftX, (H - dh) / 2 - off * 0.55 + driftY, dw, dh);
     ctx.restore();
     return true;
   }
@@ -1129,6 +1214,7 @@
   var bgCur = null, bgFrom = null, bgTo = null, bgMix = 1, bgMotifFrom = null;
   var bgScroll = 0; // 背景上移视差（px，累积）
   var bgStageT = 0, bgFrameFlash = 0; // 背景逐帧叙事：当前幕（浮点，过渡中）+ 换帧闪光
+  var bgAmbient = 0; // 终幕后氛围段强度 0..1（无限模式高潮画面微动延续，随连击/fever 增强）
   var bgEventT = -1, bgEventNext = 9, bgEventKind = 0; // 偶发事件帧计时
   function setBgTheme(track, instant) {
     var t = bgThemeFor(track);
@@ -1159,6 +1245,12 @@
       if (Math.floor(bgStageT) !== prevStage && diff > 0) bgFrameFlash = 1;
     }
     if (bgFrameFlash > 0) bgFrameFlash = Math.max(0, bgFrameFlash - dt * 1.6);
+    // 终幕后氛围段：舞台进程到顶后平滑进入（约2秒渐入），连击/fever 越强氛围越盛；离开终幕渐出
+    var ambTarget = 0;
+    if (!reducedMotion && (state === "playing" || state === "ended") && bgStageT >= 3.98 && !paused)
+      ambTarget = Math.min(1, 0.38 + Math.min(combo || 0, 40) / 40 * 0.37 + (feverT > 0 ? 0.25 : 0));
+    bgAmbient += (ambTarget - bgAmbient) * Math.min(1, dt * 0.55);
+    if (Math.abs(bgAmbient - ambTarget) < 0.004) bgAmbient = ambTarget;
     if (bgMix < 1) {
       bgMix = Math.min(1, bgMix + dt / 0.9);
       var e = bgMix * bgMix * (3 - 2 * bgMix);
@@ -1469,14 +1561,18 @@
 
   // ---- 排行榜：每人每模式只保留最高分（按名字+模式去重，不分大小写）----
   function entryMode(e) { return e && e.mode === "endless" ? "endless" : "timed"; }
+  // 难度加权：简单谱面疏（丢1/4音、BPM124）系数0.85；普通基准1.0；
+  // 困难BPM144+加音但炸弹18%落速更快、存活折损大，系数1.25。排名按加权分比。
+  var DIFF_WEIGHT = { easy: 0.85, normal: 1.0, hard: 1.25 };
+  function weightedScore(e) { return Math.round((e.score || 0) * (DIFF_WEIGHT[e.diff] || 1)); }
   function dedupeBoard(list, limit) {
     var best = {};
     list.forEach(function (e) {
       var key = String(e.name || "").trim().toLowerCase() + "|" + entryMode(e);
-      if (!best[key] || e.score > best[key].score) best[key] = e;
+      if (!best[key] || weightedScore(e) > weightedScore(best[key])) best[key] = e;
     });
     return Object.keys(best).map(function (k) { return best[k]; })
-      .sort(function (a, b) { return b.score - a.score; }).slice(0, limit);
+      .sort(function (a, b) { return weightedScore(b) - weightedScore(a); }).slice(0, limit);
   }
   // ---- 本机排行榜（localStorage TOP 10，无后端）----
   var leaderboard = [], pendingRank = null, highlightRankId = null;
@@ -1558,7 +1654,7 @@
       var merged = sanitizeEntries(base.concat([entry]));
       return lbFetch("POST", { entries: merged }).then(function () {
         onlineBoard = merged; onlineState = "ok"; boardMode = "online";
-        var keptPrev = !!(prev && prev.score >= entry.score);
+        var keptPrev = !!(prev && weightedScore(prev) >= weightedScore(entry));
         if (keptPrev) highlightRankId = prev.id;
         renderLeaderboard();
         return { ok: true, keptPrev: keptPrev, bestScore: keptPrev ? prev.score : entry.score };
@@ -1591,8 +1687,8 @@
     el.boardNote.textContent = online
       ? (onlineState === "loading" ? "正在加载联机排名…"
          : onlineState === "fail" ? "联机排名加载失败，检查网络后点「🌐 联机」重试"
-         : "全网共同排名，每人每模式只保留最高分（♾ 无限单独计）")
-      : "只保存在这台设备上，每人每模式只保留最高分";
+         : "按加权分排名：简单×0.85 / 普通×1.0 / 困难×1.25，每人每模式保留最高加权分")
+      : "本机榜同样按加权分排名：简单×0.85 / 普通×1.0 / 困难×1.25";
     var list = (online ? onlineBoard : leaderboard)
       .filter(function (e) { return entryMode(e) === (boardViewMode || modeKey); }).slice(0, 10);
     el.leaderboardList.textContent = "";
@@ -1607,7 +1703,8 @@
       var li = document.createElement("li");
       if (entry.id === highlightRankId) li.className = "new";
       [["rank", String(idx + 1)], ["pname", entry.name],
-       ["pdiff", entryMode(entry) === "endless" ? "♾ 无限" : DIFFS[entry.diff].name], ["pscore", String(entry.score)]].forEach(function (pair) {
+       ["pdiff", DIFFS[entry.diff].name],
+       ["pscore", entry.score + " → " + weightedScore(entry)]].forEach(function (pair) {
         var span = document.createElement("span");
         span.className = pair[0]; span.textContent = pair[1];
         li.appendChild(span);
@@ -1619,9 +1716,10 @@
     if (s <= 0 || s > scoreCap(mode)) return false;
     var localList = leaderboard.filter(function (e) { return entryMode(e) === mode; });
     var onlineList = onlineBoard.filter(function (e) { return entryMode(e) === mode; });
-    var localQ = localList.length < 10 || s > localList[localList.length - 1].score;
+    var ws = Math.round(s * (DIFF_WEIGHT[diffKey] || 1));
+    var localQ = localList.length < 10 || ws > weightedScore(localList[localList.length - 1]);
     var onlineQ = onlineState !== "ok" || onlineList.length < 10 ||
-                  s > onlineList[Math.min(9, onlineList.length - 1)].score;
+                  ws > weightedScore(onlineList[Math.min(9, onlineList.length - 1)]);
     return localQ || onlineQ;
   }
   el.rankForm.addEventListener("submit", function (e) {
@@ -1636,7 +1734,7 @@
       if (e.name.trim().toLowerCase() + "|" + entryMode(e) === nameKey) prevLocal = e;
     });
     leaderboard = dedupeBoard(leaderboard.concat([entry]), 20);
-    highlightRankId = (prevLocal && prevLocal.score >= entry.score) ? prevLocal.id : entry.id;
+    highlightRankId = (prevLocal && weightedScore(prevLocal) >= weightedScore(entry)) ? prevLocal.id : entry.id;
     pendingRank = null;
     try {
       localStorage.setItem("miku-star-catch-leaderboard-v1", JSON.stringify(leaderboard));
@@ -1796,7 +1894,7 @@
     var timeLow = !isEndless() && state === "playing" && t <= 10;
     el.time.classList.toggle("low", timeLow);
     if (el.time.parentElement) el.time.parentElement.classList.toggle("urgent", timeLow);
-    hudSet("bestLabel", el.bestLabel, isEndless() ? "最佳·无限" : "最佳·" + cfg().name);
+    hudSet("bestLabel", el.bestLabel, "最佳·" + (isEndless() ? "无限" : "60秒") + "·" + cfg().name);
     var shownBest = bests[bestKey()];
     if (state === "playing" && !demo && score > shownBest) shownBest = score;
     hudSet("best", el.best, shownBest);
@@ -1994,6 +2092,13 @@
   // 自测钩子（弹簧参数验证用，无副作用）
   window.__mikuTouch = { springStep: springStep,
     state: function () { return { basketX: basketX, basketV: basketV, targetX: targetX, hapticsOn: hapticsOn }; } };
+  // 自测钩子（终幕氛围段验证用）
+  window.__mikuBg = { state: function () {
+      var vs = {}; for (var k in BG_VIDEO) { var v = BG_VIDEO[k];
+        vs[k] = { t: v.currentTime, dur: v.duration || 0, paused: v.paused }; }
+      return { stage: bgStageT, ambient: bgAmbient, score: score, combo: combo, state: state, videos: vs };
+    },
+    forceClimax: function () { score = Math.max(score, 1500); combo = Math.max(combo, 30); bgStageT = 4; } };
   el.btnSound.addEventListener("click", function () {
     muted = !muted;
     el.btnSound.textContent = muted ? "🔇" : "🔊"; el.btnSound.classList.toggle("off", muted);
@@ -2307,8 +2412,8 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-mode") === modeKey ? "true" : "false");
     });
     el.subText.textContent = isEndless()
-      ? "♾ 无限模式：没有时间限制，命用完才结束，越久越快！"
-      : "60 秒，跟着原创电子旋律的谱面接住星光音符 ♪";
+      ? "♾ 无限模式 · 当前难度：" + cfg().name + "（上方难度按钮可切换）"
+      : "60 秒挑战 · 当前难度：" + cfg().name + "（上方难度按钮可切换）";
   }
   function setMode(key) {
     if ((key !== "timed" && key !== "endless") || state === "playing") return;
@@ -2334,6 +2439,7 @@
       " " + trackInfo +
       " 全部音乐为 WebAudio 程序合成的原创曲目，音符按当前曲目的谱面节拍掉落，接住它们奏出主旋律。最高分与本机排名保存在这台设备上。";
     if (el.songModal.classList.contains("on")) renderSongList();
+    refreshModeUI();
     syncHud();
   }
   function setDiff(key) {
@@ -2679,7 +2785,7 @@
     drawFrameScene(f.scene);
     el.frameCanvas.classList.remove("frame-anim"); void el.frameCanvas.offsetWidth;
     el.frameCanvas.classList.add("frame-anim");
-    el.frameCaption.innerHTML = (f.who ? '<span class="who">' + f.who + "：</span>" : "") + f.cap;
+    el.frameCaption.innerHTML = ""; el.frameCaption.style.display = "none";
     el.frameDots.innerHTML = frameList.map(function (_, j) { return '<i class="' + (j === frameIdx ? "on" : "") + '"></i>'; }).join("");
     el.btnFramePrev.disabled = frameIdx === 0;
     var last = frameIdx === frameList.length - 1;
@@ -3130,13 +3236,6 @@
     return (elapsed / beat) % 1;
   }
   // MV 层：节拍律动光晕/脉冲环、副歌爆发、歌词式字幕逐句（原创短句）
-  var MV_LYRICS = [
-    ["灯熄了，歌还没唱完", "星屑落在你的掌心", "别慌，跟着节拍走"],
-    ["第一颗音符亮起来", "旋律在夜空里发芽", "接住它，别让它落下"],
-    ["星星开始彼此认路", "连成线，连成歌", "你的连击是引线"],
-    ["彗星拖着尾巴回头", "舞台亮了大半边", "最后一句，唱给它听"],
-    ["回信送到了今晚", "星图亮满整片天", "明年同一夜，再见"]
-  ];
   function drawMVLayer(th) {
     if (state !== "playing" && state !== "ended") return;
     var bp = reducedMotion ? 0.5 : beatPhase();       // 0=拍点
@@ -3145,7 +3244,7 @@
     var chorus = storyIdx >= 3;
     ctx.save();
     // 律动光晕：舞台中心随 BPM 呼吸
-    var hr = 150 + pulse * (climax ? 90 : 46) + bgStageT * 14;
+    var hr = 150 + pulse * (climax ? 90 : 46) + bgStageT * 14 + bgAmbient * 46 * (0.7 + 0.3 * Math.sin(now * 0.45));
     var hg = ctx.createRadialGradient(W / 2, H * 0.52, 10, W / 2, H * 0.52, hr);
     hg.addColorStop(0, rgba(th.acc, 0.05 + pulse * (climax ? 0.20 : 0.10)));
     hg.addColorStop(1, rgba(th.acc, 0));
@@ -3169,48 +3268,15 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (climax && !reducedMotion) for (var ci = 0; ci < 26; ci++) {
-        var cyc = ((now * 0.55 + ci * 0.37) % 1);
+      // 终幕后氛围段：星屑粒子延续，数量/亮度随 bgAmbient（连击/fever）增强
+      if (climax && !reducedMotion) for (var ci = 0; ci < 26 + Math.round(bgAmbient * 30); ci++) {
+        var cyc = ((now * (0.55 + bgAmbient * 0.25) + ci * 0.37) % 1);
         var cxx = (ci * 83) % W + Math.sin(now * 2 + ci) * 14;
         var cyy = H - 70 - cyc * (H - 190);
         ctx.globalAlpha = Math.sin(cyc * Math.PI) * 0.9;
         ctx.fillStyle = ci % 3 ? "#ffe98a" : "#ff9de2";
         ctx.font = "bold " + (11 + (ci % 3) * 4) + "px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(ci % 4 ? "★" : "♪", cxx, cyy);
-      }
-      ctx.globalAlpha = 1;
-    }
-    // 歌词式字幕：每 2 小节一句，卡拉OK式逐字点亮
-    if (state === "playing") {
-      var barSec = 60 / curBpm() * 4, lineDur = barSec * 2;
-      var lines = MV_LYRICS[Math.min(4, storyIdx)];
-      var lt = elapsed % (lineDur * lines.length);
-      var li2 = Math.floor(lt / lineDur), lp = (lt % lineDur) / lineDur;
-      var line = lines[li2];
-      var fade = Math.min(1, lp / 0.12, (1 - lp) / 0.12);
-      ctx.globalAlpha = Math.max(0, fade) * 0.97;
-      var lyricSize = climax ? 26 : 23;
-      ctx.font = "900 " + lyricSize + "px sans-serif"; ctx.textAlign = "center";
-      var tw = ctx.measureText(line).width;
-      // MV 歌词排版：位置随幕/句变化（左下→居中→右下轮换，终幕居中大字）
-      var slot = storyIdx >= 4 ? 1 : (li2 + storyIdx) % 3;
-      var centerX = slot === 0 ? tw / 2 + 26 : slot === 2 ? W - tw / 2 - 26 : W / 2;
-      var lyricY = H - 148 - (storyIdx % 2) * 26;
-      var tx = centerX - tw / 2;
-      ctx.fillStyle = "rgba(2,14,20,.5)";
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(tx - 16, lyricY - lyricSize - 6, tw + 32, lyricSize + 18, 18);
-      else ctx.rect(tx - 16, lyricY - lyricSize - 6, tw + 32, lyricSize + 18);
-      ctx.fill();
-      var litChars = Math.floor(lp * line.length * 1.15);
-      ctx.textAlign = "left";
-      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(2,20,26,.75)"; ctx.lineJoin = "round";
-      var cxp = tx;
-      for (var ch = 0; ch < line.length; ch++) {
-        ctx.strokeText(line[ch], cxp, lyricY);
-        ctx.fillStyle = ch < litChars ? "#ffe98a" : "rgba(230,255,249,.88)";
-        ctx.fillText(line[ch], cxp, lyricY);
-        cxp += ctx.measureText(line[ch]).width;
       }
       ctx.globalAlpha = 1;
     }
@@ -3521,8 +3587,6 @@
       ctx.font = "800 15px sans-serif"; ctx.fillStyle = "#ffe98a";
       ctx.shadowColor = "rgba(255,176,60,.8)"; ctx.shadowBlur = 10;
       ctx.fillText(STORY[storyIdx].title, W / 2, 92);
-      ctx.font = "13px sans-serif"; ctx.fillStyle = "#d9f7f2"; ctx.shadowBlur = 6;
-      ctx.fillText(STORY[storyIdx].line, W / 2, 114);
       ctx.restore(); ctx.globalAlpha = 1;
     }
     // 中央横幅（开始/狂热）
