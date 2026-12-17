@@ -122,7 +122,9 @@
     display: block; width: 100%; aspect-ratio: 420 / 640; height: auto;
     border-radius: 20px; border: 1px solid rgba(125,240,225,.4);
     box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 0 4px rgba(57,197,187,.08), 0 0 34px rgba(57,197,187,.22);
-    touch-action: none; cursor: pointer; background: #04141d;
+    touch-action: none; cursor: pointer;
+    /* 脚本未加载完时舞台也不能黑：静态手绘图先行（CSS 直接加载，不等 JS） */
+    background: #0a2e3a url("bg-art/electro.webp") center / cover no-repeat;
   }
   .chips {
     position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column;
@@ -687,6 +689,22 @@
     <button class="btn-sound" id="btnSound" type="button" aria-label="静音开关">🔊</button>
     <button class="btn-sound" id="btnHaptic" type="button" aria-label="震动开关" title="触觉震动开关（安卓有效）">📳</button>
   </div>
+  <script>
+  // 早期启动兜底：主脚本较大，慢网下页面先渲染、按钮尚无绑定时点击不能没反应。
+  // 加载中点「开始玩/演示」先排队，主脚本就绪后自动开局；按钮文案提示加载状态。
+  (function () {
+    window.__mikuBoot = { pending: null, ready: false };
+    var bp = document.getElementById("btnPlay"), bd = document.getElementById("btnDemo");
+    if (bp) bp.textContent = "⏳ 加载中…";
+    function queue(kind) {
+      if (window.__mikuBoot.ready) return; // 主脚本已接管，正常处理
+      window.__mikuBoot.pending = kind;
+      if (bp) bp.textContent = "⏳ 马上好…";
+    }
+    if (bp) bp.addEventListener("click", function () { queue("play"); });
+    if (bd) bd.addEventListener("click", function () { queue("demo"); });
+  })();
+  </script>
 
 
   <div class="gacha-bar">
@@ -1110,13 +1128,22 @@
   // 手绘背景素材（水彩/彩铅）：静态图作 poster/降级，视频作 MV 叙事推进层
   // 视频不是循环微动：进度与五幕进程同步（bgStageT 0→4 映射到视频 0→结尾高潮帧）
   var BG_ART = {}, BG_VIDEO = {};
-  ["dark","burn","heal","electro","chill","classic","retro","east"].forEach(function (k) {
+  // 静态图按需加载：先只下当前风格一张，慢网不被八张图+视频抢带宽；其余空闲时再补
+  function loadBgArt(k) {
+    if (BG_ART[k]) return BG_ART[k];
     var im = new Image();
     im.onload = function () { im._ready = true; };
     im.onerror = function () { im._ready = false; };
     im.src = "bg-art/" + k + ".webp";
     BG_ART[k] = im;
-  });
+    return im;
+  }
+  loadBgArt("electro");
+  setTimeout(function () {
+    ["dark","burn","heal","chill","classic","retro","east"].forEach(function (k, i) {
+      setTimeout(function () { loadBgArt(k); }, i * 700);
+    });
+  }, 5000);
   function bgVideoAllowed() {
     if (reducedMotion || perfLevel >= 2) return false;
     try { if (navigator.connection && navigator.connection.saveData) return false; } catch (e) {}
@@ -1129,8 +1156,12 @@
       v = document.createElement("video");
       v.muted = true; v.playsInline = true; v.preload = "auto"; v.loop = false;
       v.poster = "bg-art/" + motif + ".webp";
+      v._fade = 0; // 视频就绪后淡入，静态图先行，绝不黑屏
       v.onerror = function () { v._failed = true; };
+      v.addEventListener("stalled", function () { v._stalledAt = performance.now(); });
       v.src = "bg-video/" + motif + ".mp4";
+      // 超时未就绪：标记慢加载，继续用静态图；之后真就绪了仍可淡入
+      setTimeout(function () { if (v.readyState < 2) v._slow = true; }, 6000);
       BG_VIDEO[motif] = v;
     }
     return v._failed ? null : v;
@@ -1166,22 +1197,33 @@
   function bgArtReady(motif) { var im = BG_ART[motif]; return !!(im && im._ready && im.naturalWidth); }
   function drawBgArt(motif, alpha) {
     if (alpha <= 0.01) return false;
+    loadBgArt(motif);
     var v = bgVideoSync(motif);
-    var src = v || (bgArtReady(motif) ? BG_ART[motif] : null);
-    if (!src) return false;
-    var sw = v ? v.videoWidth : src.naturalWidth, sh = v ? v.videoHeight : src.naturalHeight;
+    var art = bgArtReady(motif) ? BG_ART[motif] : null;
+    if (!v && !art) return false;
     // 终幕后氛围段：视频停在高潮帧（不跳回开头、不重复叙事），画面缓慢呼吸缩放+漂移延续
     var amb = (!reducedMotion && (state === "playing" || state === "ended")) ? bgAmbient : 0;
     var breathe = amb > 0.01 ? Math.sin(now * 0.45) * 0.016 * (0.6 + amb) : 0;
-    var sc = Math.max(W / sw, H / sh) * 1.10 * (1 + breathe);
-    var dw = sw * sc, dh = sh * sc;
     var cyc = reducedMotion ? 0 : (bgScroll * 0.10) % 72;
     var off = cyc < 36 ? cyc : 72 - cyc;
     var driftX = amb > 0.01 ? Math.sin(now * 0.21) * 7 * amb : 0;
     var driftY = amb > 0.01 ? Math.cos(now * 0.17) * 5 * amb : 0;
-    ctx.save(); ctx.globalAlpha = alpha;
-    ctx.drawImage(src, (W - dw) / 2 + driftX, (H - dh) / 2 - off * 0.55 + driftY, dw, dh);
-    ctx.restore();
+    function blit(src, sw, sh, a) {
+      var sc = Math.max(W / sw, H / sh) * 1.10 * (1 + breathe);
+      var dw = sw * sc, dh = sh * sc;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.drawImage(src, (W - dw) / 2 + driftX, (H - dh) / 2 - off * 0.55 + driftY, dw, dh);
+      ctx.restore();
+    }
+    // 静态手绘图先行打底：视频加载中/失败/黑帧时舞台永远有画面
+    if (art) blit(art, art.naturalWidth, art.naturalHeight, alpha);
+    if (v) {
+      // 视频真有帧（readyState>=2 且已播放/定位出画面）才淡入覆盖
+      var hasFrame = v.readyState >= 2 && v.videoWidth && (v.currentTime > 0.01 || !v.paused);
+      v._fade = Math.max(0, Math.min(1, (v._fade || 0) + (hasFrame ? 0.02 : -0.05)));
+      if (v._fade > 0.01) blit(v, v.videoWidth, v.videoHeight, alpha * v._fade);
+      else if (!art) return false;
+    }
     return true;
   }
   function bgThemeFor(track) {
@@ -4155,6 +4197,17 @@
   renderLeaderboard();
   loadOnlineBoard();
   requestAnimationFrame(frame);
+  // 主脚本就绪：恢复按钮文案；加载期间排队的点击自动开局（慢网点开始不能没反应）
+  if (window.__mikuBoot) {
+    window.__mikuBoot.ready = true;
+    if (window.__mikuBoot.pending) {
+      var pendKind = window.__mikuBoot.pending;
+      window.__mikuBoot.pending = null;
+      start(pendKind === "demo");
+    } else {
+      el.btnPlay.textContent = "▶ 开始玩";
+    }
+  }
 })();
 </script>
 </body>
