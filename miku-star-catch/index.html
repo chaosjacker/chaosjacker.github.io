@@ -222,6 +222,29 @@
   }
   @media (prefers-reduced-motion: reduce) { .overlay, button { transition: none; } }
 
+  /* ---- 叙事：序章《星屑的回信》 ---- */
+  .story-overlay { z-index: 8; justify-content: center; gap: 12px;
+    background-color: #03141f;
+    background-image:
+      radial-gradient(420px 260px at 82% 8%, rgba(255,240,180,.20), transparent 62%),
+      radial-gradient(520px 360px at 12% 88%, rgba(57,197,187,.22), transparent 65%),
+      linear-gradient(180deg, #04222f, #020e18); }
+  .story-kicker { font-size: 12px; letter-spacing: .42em; color: #8fd6cf; text-indent: .42em; }
+  .story-title { font-size: 34px; font-weight: 900; letter-spacing: .08em; color: #fff3c4;
+    text-shadow: 0 0 24px rgba(255,217,94,.55), 0 0 46px rgba(57,197,187,.45); }
+  .story-body { max-width: 320px; font-size: 15px; line-height: 1.95; color: #d9f7f2; text-align: left; }
+  .story-body b { color: #ffe98a; font-weight: 800; }
+  .story-body .miku-line { color: #b8fff4; }
+  .story-btns { display: flex; flex-direction: column; gap: 10px; width: min(250px, 84%); margin-top: 4px; }
+  .story-btns button { min-height: 50px; font-size: 16.5px; }
+  .btn-story-go { color: #03302c; background: linear-gradient(135deg, #ffe98a, #ffb03c 60%, #ff8fb8);
+    box-shadow: 0 8px 24px rgba(255,176,60,.42); }
+  .btn-story-skip { color: #b8fff4; background: rgba(10,60,66,.72); border: 1px solid rgba(125,240,225,.42); }
+  .story-note { font-size: 12px; color: #7fb8b2; }
+  .btn-story { color: #fff3c4; background: linear-gradient(135deg, rgba(20,90,105,.9), rgba(8,50,72,.9));
+    border: 1px solid rgba(255,233,138,.45); }
+  @media (prefers-reduced-motion: reduce) { .story-overlay { transition: none; } }
+
   .gacha-bar { display: flex; gap: 10px; margin-top: 10px; }
   .gacha-bar button { flex: 1; min-height: 46px; font-size: 15.5px; }
   .btn-gacha { color: #3a2400; background: linear-gradient(135deg,#ffe98a,#ffb03c 60%,#ff8fb8); box-shadow: 0 8px 22px rgba(255,176,60,.35); }
@@ -331,6 +354,8 @@
     <button type="button" data-track="lofi" aria-pressed="false">🌙 月夜 Lo-fi</button>
     <button type="button" data-track="dance" aria-pressed="false">💃 霓虹舞曲</button>
     <button type="button" data-track="waltz" aria-pressed="false">🎠 星屑华尔兹</button>
+    <button type="button" data-track="horror" aria-pressed="false">👻 暗幕低语·恐怖</button>
+    <button type="button" data-track="burning" aria-pressed="false">🔥 彗星燃歌·热血</button>
   </div>
 
   <div class="hud" aria-label="游戏状态">
@@ -360,6 +385,19 @@
         <button class="btn-pause-sub" id="btnMenu" type="button">⌂ 回主菜单</button>
       </div>
       <p class="detail">按 Esc / P 也可继续</p>
+    </div>
+    <div class="overlay story-overlay" id="storyOverlay" role="dialog" aria-label="序章：星屑的回信">
+      <div class="story-kicker">序 章</div>
+      <div class="story-title">星屑的回信</div>
+      <p class="story-body">一年只亮一夜的<b>星光舞台</b>，今年提前熄了灯。<br>
+      彗星路过时撞散了乐谱，音符变成星屑，洒满整片夜空；混在里面的，还有没人认领的<b>哑炮</b>。<br>
+      <span class="miku-line">「别慌。歌还没唱完——你接拍，我来唱。」</span><br>
+      接住落下的音符，把星图一颗颗点亮。灯亮起来的那一刻，就是回信送到的时刻。</p>
+      <div class="story-btns">
+        <button class="btn-story-go" id="btnStoryGo" type="button">✦ 点亮舞台</button>
+        <button class="btn-story-skip" id="btnStorySkip" type="button">跳过故事</button>
+      </div>
+      <div class="story-note">♪ 音符是散落的乐谱 · ★ 金星是彗星的碎片 · ✕ 炸弹是哑炮</div>
     </div>
     <div class="overlay" id="overlay">
       <div class="big" id="ovTitle">准备好上场了吗？</div>
@@ -397,6 +435,7 @@
   <div class="gacha-bar">
     <button class="btn-gacha" id="btnGacha" type="button">🎴 抽卡</button>
     <button class="btn-album" id="btnAlbum" type="button">📖 图鉴</button>
+    <button class="btn-story" id="btnStory" type="button">✦ 故事</button>
   </div>
 
   <div class="legend">
@@ -478,7 +517,10 @@
   // ---- 原创曲目谱面（八分音符为一步；-1 = 休止；全部 WebAudio 程序合成）----
   // 音级：0=C5 1=D5 2=E5 3=F5 4=G5 5=A5 6=B5 7=C6 8=D6 9=E6
   var DEG_SEMI = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
-  function degFreq(d) { return 523.25 * Math.pow(2, DEG_SEMI[d] / 12); }
+  function degFreq(d) {
+    var semi = (typeof curTrack !== "undefined" && curTrack && curTrack.semi) ? curTrack.semi[d] : DEG_SEMI[d];
+    return 523.25 * Math.pow(2, semi / 12);
+  }
   // 无限模式音乐强化：每 30 秒升一档（最高 4 档），转调 +1 半音/档、加层、滤波打开
   function endlessTier() {
     if (typeof isEndless !== "function" || !isEndless()) return 0;
@@ -510,7 +552,11 @@
     Am7:   { root: 110.00, tones: [-3, 0, 4, 7] },
     Fmaj7: { root: 87.31,  tones: [-7, -3, 0, 4] },
     Cmaj7: { root: 130.81, tones: [0, 4, 7, 11] },
-    G7:    { root: 98.00,  tones: [-5, -1, 2, 5] }
+    G7:    { root: 98.00,  tones: [-5, -1, 2, 5] },
+    Dm:    { root: 73.42,  tones: [-10, -7, -3, 2] },
+    Bb:    { root: 58.27,  tones: [-14, -10, -7, -2] },
+    Gm:    { root: 98.00,  tones: [-5, -2, 2, 7] },
+    Adim:  { root: 55.00,  tones: [-15, -12, -9, -6] }
   };
   // tempo = 相对难度 BPM 的倍率；stepsPerBar 华尔兹为 6（3/4 拍），其余 8（4/4 拍）
   var TRACKS = [
@@ -578,7 +624,34 @@
          7,-1,-1, 5,-1,-1,
          5,-1,-1, 3,-1,-1,
          4,-1,-1, 2,-1,-1],
-      hardFill: { 1: 0, 7: 2, 13: 5, 19: 2, 25: 4, 31: 4, 37: 0, 43: 6 } }
+      hardFill: { 1: 0, 7: 2, 13: 5, 19: 2, 25: 4, 31: 4, 37: 0, 43: 6 } },
+    { id: "horror", name: "暗幕低语", icon: "👻", style: "horror", tempo: 0.72, stepsPerBar: 8,
+      desc: "恐怖氛围，低音半音与心跳鼓",
+      semi: [-2, 0, 1, 3, 5, 6, 8, 10, 12, 13],
+      chords: [CH.Dm, CH.Dm, CH.Bb, CH.Adim, CH.Dm, CH.Bb, CH.Gm, CH.Adim],
+      melody: [
+        -1,-1,-1,-1, 0,-1,-1,-1,
+        -1,-1, 1,-1,-1,-1, 0,-1,
+         2,-1,-1,-1,-1,-1, 1,-1,
+        -1,-1,-1, 3,-1,-1, 2,-1,
+         0,-1,-1,-1,-1, 1,-1,-1,
+         2,-1,-1, 3,-1,-1,-1,-1,
+         4,-1,-1,-1, 3,-1, 2,-1,
+         1,-1,-1,-1, 0,-1,-1,-1],
+      hardFill: { 2: 0, 10: 2, 18: 1, 27: 4, 34: 2, 45: 1, 53: 3, 61: 2 } },
+    { id: "burning", name: "彗星燃歌", icon: "🔥", style: "burning", tempo: 1.26, stepsPerBar: 8,
+      desc: "热血沸腾，驱动贝斯与燃向旋律",
+      chords: [CH.Am, CH.F, CH.C, CH.G, CH.Am, CH.F, CH.G, CH.Am],
+      melody: [
+         4,-1, 4,-1, 7,-1, 9,-1,
+         8,-1, 7,-1, 5,-1, 7,-1,
+         7,-1, 9,-1, 8,-1, 7,-1,
+         6,-1, 7,-1, 9,-1,-1,-1,
+         9,-1, 8,-1, 7,-1, 8,-1,
+         7,-1, 5,-1, 7,-1, 8,-1,
+         9,-1,-1, 8,-1, 7,-1, 6,-1,
+         7,-1, 9,-1, 7,-1,-1,-1],
+      hardFill: { 1: 7, 9: 5, 17: 7, 25: 8, 33: 9, 41: 7, 49: 8, 57: 7 } }
   ];
   function trackById(id) {
     for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i];
@@ -599,7 +672,7 @@
   var el = {};
   ["score","combo","lives","time","timeLabel","subText","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
    "modeTag","btnPlay","btnDemo","btnSound","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
-   "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar",
+   "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar","storyOverlay","btnStoryGo","btnStorySkip","btnStory",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
@@ -811,6 +884,29 @@
   var chart = [], chartIdx = 0, bgmStep = 0;
   var banner = "", bannerT = 0, bannerColor = "#ffd95e";
 
+  // ---- 叙事《星屑的回信》：章节随分数推进 ----
+  var STORY = [
+    { at: 0,    title: "序章 · 熄灯的舞台", line: "灯灭了，歌还没唱完。" },
+    { at: 150,  title: "第一幕 · 星屑落下", line: "第一颗音符亮起来了。" },
+    { at: 350,  title: "第二幕 · 星图连线", line: "星星开始彼此认路。" },
+    { at: 600,  title: "第三幕 · 彗星回头", line: "彗星拖着尾巴，绕回来了。" },
+    { at: 900,  title: "终幕 · 回信送到",   line: "舞台的灯，一盏盏亮了。" }
+  ];
+  var storyIdx = 0, storyCaptionT = 0;
+  function storyChapterFor(s) {
+    var idx = 0;
+    for (var i = 0; i < STORY.length; i++) if (s >= STORY[i].at) idx = i;
+    return idx;
+  }
+  function endingLine(s, reason) {
+    if (reason === "lives") return "哑炮响得太密，舞台先歇一口气。星屑还在天上，明晚接着捡。";
+    if (s >= 900) return "回信送到了。星图亮满整片夜空，Miku 把最后一句唱给了彗星听。";
+    if (s >= 600) return "彗星回了头，舞台亮了大半。剩下的星屑，明晚继续。";
+    if (s >= 350) return "星图连成了一半，旋律已经能听出形状了。";
+    if (s >= 150) return "第一幕唱完了。灯还暗着，但已经有人在台下鼓掌。";
+    return "星屑只捡回几颗。没关系，夜还长，歌可以重唱。";
+  }
+
   function reset() {
     score = 0; combo = 0; maxCombo = 0; lives = 3; caught = 0;
     timeLeft = isEndless() ? 0 : GAME_TIME; elapsed = 0;
@@ -820,6 +916,7 @@
     feverT = 0; feverReady = true; feverCount = 0; powerCount = 0;
     chart = []; chartIdx = 0; bgmStep = 0;
     banner = ""; bannerT = 0; update._tier = 0;
+    storyIdx = 0; storyCaptionT = 0;
     syncHud();
   }
 
@@ -1007,6 +1104,34 @@
       var mIdx = [0, 1, 2, 3, 2, 1][s]; // 八音盒高音滚动
       ctone(chord.tones[mIdx] + 24, 0.5, "sine", 0.02);
       if (feverT > 0 && s === 0) ctone(chord.tones[3] + 24, 0.7, "sine", 0.028);
+    } else if (tr.style === "horror") {
+      // 恐怖：心跳底鼓（咚-咚）+ 低音长鸣 + 半音碰撞 + 风声噪声
+      if (s === 0) kickAt(t0, 0.62);
+      if (s === 1) kickAt(t0 + eighth * 0.45, 0.4);
+      if (s === 0) bass(-12, eighth * 7.6, 0.20, "sine", 300);
+      if (s === 4) bass(-11, eighth * 3.6, 0.10, "sine", 260); // 半音压迫
+      if (s === 0) for (var k6 = 0; k6 < 3; k6++) ctone(chord.tones[k6], eighth * 8, "sawtooth", 0.014, 520);
+      if (s === 6 && bar % 2 === 1) { // 远处不协和钢琴单音 + 小二度回声
+        ctone(chord.tones[3] + 12, 0.9, "triangle", 0.05, 2400);
+        ctone(chord.tones[3] + 13, 0.9, "triangle", 0.032, 2400, eighth * 0.5);
+      }
+      if (s === 2 || s === 5) noiseAt(t0, eighth * 2.4, "lowpass", 420, 0.028); // 风声
+      if (feverT > 0 && s % 2 === 0) ctone(chord.tones[s / 2] + 24, 0.5, "sine", 0.016, 1800);
+    } else if (tr.style === "burning") {
+      // 热血：四踩底鼓 + 驱动贝斯八分音符 + 强力和弦切分 + 高音琶音
+      if (s % 2 === 0) kickAt(t0, 0.58);
+      if (s === 2 || s === 6) noiseAt(t0, 0.13, "bandpass", 2100, 0.17);
+      if (s % 2 === 1) noiseAt(t0, 0.07, "highpass", 8200, 0.055);
+      bass(s % 2 ? 12 : 0, eighth * 0.9, 0.17, "sawtooth", 980);
+      bass(0, eighth * 0.55, 0.05, "square", 520);
+      if (s === 0 || s === 3 || s === 4) { // 强力和弦（根音+五度+八度）
+        ctone(chord.tones[0] + 12, eighth * 1.6, "sawtooth", 0.045, 2600);
+        ctone(chord.tones[0] + 19, eighth * 1.6, "sawtooth", 0.04, 2600);
+        ctone(chord.tones[0] + 24, eighth * 1.6, "sawtooth", 0.032, 3000);
+      }
+      var bIdx = [0, 1, 2, 3, 3, 2, 1, 2][s];
+      ctone(chord.tones[bIdx] + 24, 0.12, "square", 0.026, 4200);
+      if (feverT > 0) ctone(chord.tones[bIdx] + 36, 0.1, "sine", 0.02, 5200);
     } else { // electro（原编配）
       if (s === 0 || s === 4 || (feverT > 0 && (s === 2 || s === 6))) kickAt(t0, 0.5);
       if (s === 2 || s === 6) noiseAt(t0, 0.13, "bandpass", 1900, 0.16);
@@ -1250,6 +1375,8 @@
     el.rankForm.classList.remove("on");
     el.rankMsg.classList.remove("on");
     el.overlay.classList.add("hidden");
+    el.storyOverlay.classList.add("hidden");
+    storyIdx = 0; storyCaptionT = 3.2;
     el.ovRecord.classList.remove("on");
     el.modeTag.classList.toggle("on", demo);
     el.btnPlay.textContent = "↻ 重新开始";
@@ -1262,9 +1389,15 @@
   }
   el.btnPlay.addEventListener("click", function () { start(false); });
   el.btnDemo.addEventListener("click", function () { start(true); });
+  el.btnStoryGo.addEventListener("click", function () { start(false); });
+  el.btnStorySkip.addEventListener("click", function () { el.storyOverlay.classList.add("hidden"); });
+  el.btnStory.addEventListener("click", function () {
+    if (state === "playing") return;
+    el.storyOverlay.classList.remove("hidden");
+  });
   el.overlay.addEventListener("pointerdown", function (e) {
     if (e.target.closest && e.target.closest(".leaderboard, .rank-form")) return;
-    if (state !== "playing") start(false);
+    if (state !== "playing" && el.storyOverlay.classList.contains("hidden")) start(false);
   });
 
   // ---- 暂停：冻结 update（计时/谱面/生成全停）+ suspend 音频（BGM 已排程音符随之冻结）----
@@ -1299,7 +1432,7 @@
     el.ovTitle.textContent = "准备好上场了吗？";
     el.ovRecord.classList.remove("on");
     el.ovScore.style.display = "none";
-    el.ovText.textContent = "选好难度和模式，跟着节拍移动接拍篮\n接住 ♪ 音符奏出旋律，★ 金星 +30\n小心 ✕ 炸弹，道具和 20 连击狂热在等你！\n♾ 无限模式不计时，越久越快，命用完才结束\n手机：在画面下半部左右滑动，篮子相对移动，不会被手指挡住";
+    el.ovText.textContent = "星光舞台熄了灯，乐谱散成星屑。\n接住 ♪ 音符点亮星图，★ 金星 +30，躲开 ✕ 哑炮。\n选好难度和模式，跟着节拍移动接拍篮。\n♾ 无限模式不计时，越久越快，命用完才结束\n手机：在画面下半部左右滑动，篮子相对移动，不会被手指挡住";
     el.ovDetail.textContent = "";
     pendingRank = null; highlightRankId = null;
     el.rankForm.classList.remove("on");
@@ -1345,7 +1478,7 @@
     el.ovScore.textContent = score;
     el.ovText.textContent = demo
       ? "哼哼，这就是 Miku 亲自下场的实力 ♪\n换你来挑战看看？"
-      : comment(score);
+      : endingLine(score, reason) + "\n" + comment(score);
     el.ovDetail.textContent =
       (isEndless() ? "♾ 无限模式 · " + cfg().name + "难度 · 坚持了 " + Math.floor(elapsed) + " 秒"
                    : cfg().name + "难度") +
@@ -1516,6 +1649,13 @@
       if (timeLeft <= 0) { timeLeft = 0; syncHud(); endGame("time"); return; }
     }
     updateBgm();
+    if (storyCaptionT > 0) storyCaptionT = Math.max(0, storyCaptionT - dt);
+    var chNow = storyChapterFor(score);
+    if (chNow > storyIdx) {
+      storyIdx = chNow; storyCaptionT = 3.2;
+      showBanner("✦ " + STORY[chNow].title, "#ffe98a");
+      burst(W / 2, 150, "#ffe98a", 18);
+    }
     if (isEndless()) { // 每 30 秒升档：上升音效 + 横幅提示转调
       var tierNow = endlessTier();
       if (tierNow > (update._tier || 0)) {
@@ -1635,6 +1775,51 @@
         ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
       }
     }
+    // 叙事背景层：极光带 + 彗星轨迹 + 星图连线（随章节点亮，不遮判定）
+    var litFrac = state === "playing" || state === "ended" ? (storyIdx + 1) / STORY.length : 0.2;
+    ctx.save();
+    for (var rib = 0; rib < 2; rib++) {
+      ctx.beginPath();
+      var baseY = 120 + rib * 46;
+      for (var rx = 0; rx <= W; rx += 14) {
+        var ry2 = baseY + Math.sin(rx / 74 + rib * 1.7 + (reducedMotion ? 0 : now * 0.35)) * 17;
+        if (rx === 0) ctx.moveTo(rx, ry2); else ctx.lineTo(rx, ry2);
+      }
+      ctx.strokeStyle = rib === 0 ? "rgba(95,242,223,.13)" : "rgba(255,157,226,.10)";
+      ctx.lineWidth = 15 - rib * 5; ctx.lineCap = "round"; ctx.stroke();
+    }
+    // 彗星：沿弧线随章节推进
+    var cometP = 0.08 + litFrac * 0.8;
+    var cx = 26 + cometP * (W - 70), cy = 210 - Math.sin(cometP * Math.PI) * 118;
+    var tail = ctx.createLinearGradient(cx, cy, cx - 86, cy + 34);
+    tail.addColorStop(0, "rgba(255,243,196,.75)"); tail.addColorStop(1, "rgba(255,243,196,0)");
+    ctx.strokeStyle = tail; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 86, cy + 34); ctx.stroke();
+    ctx.fillStyle = "#fff3c4"; ctx.shadowColor = "#ffd95e"; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    // 星图连线：固定星座点，亮度随章节
+    var cons = [[52,150],[96,116],[142,142],[188,102],[238,128],[286,94],[330,124]];
+    ctx.strokeStyle = "rgba(255,233,138," + (0.10 + litFrac * 0.30) + ")";
+    ctx.lineWidth = 1.2; ctx.beginPath();
+    cons.forEach(function (pt, ci) { if (ci === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
+    ctx.stroke();
+    cons.forEach(function (pt, ci) {
+      var on = ci / cons.length <= litFrac;
+      ctx.globalAlpha = on ? 0.95 : 0.30;
+      ctx.fillStyle = on ? "#ffe98a" : "#c9fff6";
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], on ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    // 舞台脚灯：底部一排小灯，随章节亮起
+    for (var fl = 0; fl < 9; fl++) {
+      var fx = 30 + fl * (W - 60) / 8, fon = fl / 8 <= litFrac;
+      ctx.globalAlpha = fon ? 0.85 : 0.22;
+      ctx.fillStyle = fon ? "#ffd95e" : "#7df0e1";
+      ctx.shadowColor = fon ? "#ffb03c" : "transparent"; ctx.shadowBlur = fon ? 10 : 0;
+      ctx.beginPath(); ctx.arc(fx, H - 34, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    ctx.restore();
     // 月亮
     var mg = ctx.createRadialGradient(356, 74, 6, 356, 74, 70);
     mg.addColorStop(0, "rgba(255,246,200,.95)"); mg.addColorStop(0.35, "rgba(255,240,180,.35)"); mg.addColorStop(1, "rgba(255,240,180,0)");
@@ -1816,6 +2001,18 @@
       ctx.fillText(f.text, f.x, f.y - f.t * 46);
     }
     ctx.globalAlpha = 1;
+    // 章节字幕（幕间短句，顶部小字不挡判定）
+    if (state === "playing" && storyCaptionT > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, storyCaptionT) * 0.95;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "800 15px sans-serif"; ctx.fillStyle = "#ffe98a";
+      ctx.shadowColor = "rgba(255,176,60,.8)"; ctx.shadowBlur = 10;
+      ctx.fillText(STORY[storyIdx].title, W / 2, 92);
+      ctx.font = "13px sans-serif"; ctx.fillStyle = "#d9f7f2"; ctx.shadowBlur = 6;
+      ctx.fillText(STORY[storyIdx].line, W / 2, 114);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
     // 中央横幅（开始/狂热）
     if (bannerT > 0) {
       bannerT -= dt;
