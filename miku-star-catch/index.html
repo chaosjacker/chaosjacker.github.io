@@ -278,39 +278,23 @@
   }
   @media (prefers-reduced-motion: reduce) { .overlay, button { transition: none; } }
 
-  /* ---- 叙事：序章《星屑的回信》 ---- */
-  .story-overlay { z-index: 8; justify-content: center; gap: 12px;
-    background-color: #03141f;
-    background-image:
-      radial-gradient(420px 260px at 82% 8%, rgba(255,240,180,.20), transparent 62%),
+
+  /* ---- 结局分镜（浏览器 Canvas 程序绘制 / 微信静态手绘图） ---- */
+  .story-overlay { z-index: 8; justify-content: center; gap: 12px; background-color: #03141f;
+    background-image: radial-gradient(420px 260px at 82% 8%, rgba(255,240,180,.20), transparent 62%),
       radial-gradient(520px 360px at 12% 88%, rgba(57,197,187,.22), transparent 65%),
       linear-gradient(180deg, #04222f, #020e18); }
   .story-kicker { font-size: 12px; letter-spacing: .42em; color: #8fd6cf; text-indent: .42em; }
   .story-title { font-size: 34px; font-weight: 900; letter-spacing: .08em; color: #fff3c4;
     text-shadow: 0 0 24px rgba(255,217,94,.55), 0 0 46px rgba(57,197,187,.45); }
-  .story-body { max-width: 320px; font-size: 15px; line-height: 1.95; color: #d9f7f2; text-align: left; }
-  .story-body b { color: #ffe98a; font-weight: 800; }
-  .story-body .miku-line { color: #b8fff4; }
-  .story-btns { display: flex; flex-direction: column; gap: 10px; width: min(250px, 84%); margin-top: 4px; }
-  .story-btns button { min-height: 50px; font-size: 16.5px; }
-  .btn-story-go { color: #03302c; background: linear-gradient(135deg, #ffe98a, #ffb03c 60%, #ff8fb8);
-    box-shadow: 0 8px 24px rgba(255,176,60,.42); }
-  .btn-story-skip { color: #b8fff4; background: rgba(10,60,66,.72); border: 1px solid rgba(125,240,225,.42); }
-  .story-note { font-size: 12px; color: #7fb8b2; }
   .btn-story { color: #fff3c4; background: linear-gradient(135deg, rgba(20,90,105,.9), rgba(8,50,72,.9));
     border: 1px solid rgba(255,233,138,.45); }
-  @media (prefers-reduced-motion: reduce) { .story-overlay { transition: none; } }
-
-
-  /* ---- 分镜：一帧一帧过故事 ---- */
   .frame-stage { width: min(340px, 92%); }
-  #frameCanvas { width: 100%; aspect-ratio: 6/5; display: block; border-radius: 16px;
+  #frameImg, #frameCanvas { width: 100%; height: 300px; object-fit: cover; display: block; border-radius: 16px;
     border: 1px solid rgba(125,240,225,.35); box-shadow: 0 14px 40px rgba(0,0,0,.5);
-    background: #04121e; cursor: pointer; touch-action: manipulation; }
+    background: #0a3a4a; cursor: pointer; }
   .frame-anim { animation: frameIn .45s ease both; }
   @keyframes frameIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
-  .frame-caption { max-width: 330px; min-height: 56px; font-size: 15.5px; line-height: 1.8; color: #e6fff9; text-align: center; }
-  .frame-caption .who { color: #7df0e1; font-weight: 800; }
   .frame-dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .frame-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(125,240,225,.28); display: block; }
   .frame-dots i.on { background: #ffe98a; box-shadow: 0 0 8px rgba(255,233,138,.9); }
@@ -320,8 +304,8 @@
   .btn-frame-prev:disabled { opacity: .35; }
   .btn-frame-next { color: #03302c; background: linear-gradient(135deg, #7df0e1, #39c5bb 60%, #2e9be8);
     box-shadow: 0 8px 24px rgba(57,197,187,.4); font-weight: 800; }
-  .frame-skip-row { display: flex; gap: 14px; align-items: center; }
-  .frame-skip-row button { min-height: 38px; padding: 0 16px; font-size: 13.5px; }
+  .btn-story-skip { color: #b8fff4; background: rgba(10,60,66,.72); border: 1px solid rgba(125,240,225,.42);
+    min-height: 38px; padding: 0 16px; font-size: 13.5px; }
   @media (prefers-reduced-motion: reduce) { .frame-anim { animation: none; } }
   .gacha-bar { display: flex; gap: 10px; margin-top: 10px; }
   .gacha-bar button { flex: 1; min-height: 46px; font-size: 15.5px; }
@@ -667,21 +651,16 @@
       </div>
       <p class="detail">按 Esc / P 也可继续</p>
     </div>
-    <div class="overlay story-overlay" id="storyOverlay" role="dialog" aria-label="分镜故事：星屑的回信">
-      <div class="story-kicker" id="frameKicker">序 章 · 分 镜</div>
-      <div class="story-title" id="frameTitle">星屑的回信</div>
-      <div class="frame-stage"><canvas id="frameCanvas" width="360" height="300" aria-label="故事分镜画面，点按下一帧"></canvas></div>
-      <p class="frame-caption" id="frameCaption"></p>
+    <div class="overlay story-overlay hidden" id="storyOverlay" role="dialog" aria-label="结局分镜">
+      <div class="story-kicker" id="frameKicker">结 局 · 分 镜</div>
+      <div class="story-title">回信的去向</div>
+      <div class="frame-stage"><canvas id="frameCanvas" width="360" height="300" aria-label="结局分镜画面，点按下一帧"></canvas><img id="frameImg" alt="结局分镜画面" /></div>
       <div class="frame-dots" id="frameDots" aria-hidden="true"></div>
       <div class="frame-nav">
         <button class="btn-frame-prev" id="btnFramePrev" type="button">← 上一帧</button>
         <button class="btn-frame-next" id="btnFrameNext" type="button">下一帧 →</button>
       </div>
-      <div class="frame-skip-row">
-        <button class="btn-story-skip" id="btnStorySkip" type="button">跳过故事</button>
-        <button class="btn-story-go" id="btnStoryGo" type="button" style="display:none">✦ 点亮舞台</button>
-      </div>
-      <div class="story-note">点画面 / 空格 / → 下一帧 · ← 上一帧 · ♪ 音符是乐谱 ★ 金星是彗星碎片 ✕ 炸弹是哑炮</div>
+      <button class="btn-story-skip" id="btnStorySkip" type="button">关闭</button>
     </div>
     <div class="overlay" id="overlay">
       <div class="big" id="ovTitle">准备好上场了吗？</div>
@@ -1540,9 +1519,9 @@
   var el = {};
   ["score","combo","lives","time","timeLabel","subText","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
    "ovCredits","ovCreditsInner","modeTag","btnPlay","btnDemo","btnSound","btnHaptic","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
-   "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar","storyOverlay","btnStoryGo","btnStorySkip","frameCanvas","frameKicker","frameTitle","frameCaption","frameDots","btnFramePrev","btnFrameNext",
+   "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar","storyOverlay","btnStorySkip","frameImg","frameCanvas","frameKicker","frameDots","btnFramePrev","btnFrameNext","btnEnding",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar",
-   "btnEnding","btnRank","rankModal","btnRankClose","boardModeTimed","boardModeEndless","btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
+   "btnRank","rankModal","btnRankClose","boardModeTimed","boardModeEndless","btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".modes button"));
@@ -2651,43 +2630,43 @@
   });
   el.btnPlay.addEventListener("click", function () { start(false); });
   el.btnDemo.addEventListener("click", function () { start(true); });
-  // ---- 分镜：一帧一帧过故事（序章 10 帧 + 结局按分数档）----
-  var FRAMES = [
-    { scene:"stage-lit",  cap:"一年只亮一夜的星光舞台，今晚座无虚席。" },
-    { scene:"letter",     cap:"开场前，Miku 收到一封没有署名的信：「请把最后一句，唱给彗星听。」" },
-    { scene:"comet-in",   cap:"话音未落，一颗彗星拖着长尾，擦过舞台的屋顶——" },
-    { scene:"crash",      cap:"砰！乐谱被撞散，音符变成星屑，洒满整片夜空。" },
-    { scene:"dark",       cap:"舞台的灯，一盏接一盏熄了。混在星屑里的，还有没人认领的哑炮。" },
-    { scene:"miku",       who:"Miku", cap:"「别慌。歌还没唱完——你接拍，我来唱。」" },
-    { scene:"basket",     cap:"接拍篮举起来了。落下的每一个音符，都是乐谱的一页。" },
-    { scene:"stars",      cap:"★ 金星是彗星的碎片，✕ 哑炮千万别接。连击越高，星图亮得越快。" },
-    { scene:"map",        cap:"把星图一颗颗点亮，灯亮起来的那一刻，就是回信送到的时刻。" },
-    { scene:"ready",      who:"Miku", cap:"「准备好了吗？第一拍，要落下来了——」" }
-  ];
-  var ENDING_FRAMES = {
+
+  // ---- 结局分镜：普通浏览器 Canvas 程序绘制动态版；微信内置浏览器静态手绘图（Canvas 在微信里黑框）----
+  var IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || "");
+  var ENDING_SCENES = {
     high: [
-      { scene:"map-full", cap:"最后一颗星亮起，星图在夜空里连成了完整的旋律。" },
-      { scene:"comet-back", cap:"彗星拖着尾巴绕了回来，在舞台上空停了三秒，像在听。" },
-      { scene:"miku-sing", who:"Miku", cap:"「听到了吗？最后一句，唱给你了。」" },
-      { scene:"letter-open", cap:"那封没有署名的信，背面浮出一行字：「回信收到。明年见。」" }
+      { scene:"map-full" },
+      { scene:"comet-back" },
+      { scene:"miku-sing" },
+      { scene:"letter-open" }
     ],
     mid: [
-      { scene:"map-half", cap:"星图连成了一半，旋律已经能听出形状。" },
-      { scene:"stage-half", cap:"舞台亮了大半，台下有人轻轻鼓掌。" },
-      { scene:"miku", who:"Miku", cap:"「剩下的星屑，明晚继续捡。歌不会跑掉的。」" }
+      { scene:"map-half" },
+      { scene:"stage-half" },
+      { scene:"miku" }
     ],
     low: [
-      { scene:"dark", cap:"星屑只捡回几颗，舞台还暗着。" },
-      { scene:"basket", cap:"接拍篮放下了，又举起来——夜还长。" },
-      { scene:"miku", who:"Miku", cap:"「没关系，歌可以重唱。我陪你再来一局。」" }
+      { scene:"dark" },
+      { scene:"basket" },
+      { scene:"miku" }
     ],
     lives: [
-      { scene:"crash", cap:"哑炮响得太密，舞台先歇一口气。" },
-      { scene:"stars", cap:"星屑还在天上，一颗都没少。" },
-      { scene:"miku", who:"Miku", cap:"「明晚接着捡。这次，躲开那些红色的家伙。」" }
+      { scene:"crash" },
+      { scene:"stars" },
+      { scene:"miku" }
     ]
   };
-  var frameList = FRAMES, frameIdx = 0, frameMode = "prologue", frameReturn = "start";
+  var ENDING_ART = {
+    high: ["heal","burn","burn","classic"],
+    mid: ["east","burn","heal"],
+    low: ["dark","heal","heal"],
+    lives: ["dark","electro","heal"]
+  };
+  var frameList = [], frameArtList = [], frameIdx = 0;
+  function endingTier() {
+    if (lastEndReason === "lives") return "lives";
+    if (score >= 900) return "high"; if (score >= 350) return "mid"; return "low";
+  }
   var frameCtx = el.frameCanvas.getContext("2d");
   function frameRand(seed) { var x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); }
   function drawFrameScene(scene) {
@@ -2781,54 +2760,46 @@
     else { stage(.5); }
   }
   function renderFrame() {
-    var f = frameList[frameIdx];
-    drawFrameScene(f.scene);
-    el.frameCanvas.classList.remove("frame-anim"); void el.frameCanvas.offsetWidth;
-    el.frameCanvas.classList.add("frame-anim");
-    el.frameCaption.innerHTML = ""; el.frameCaption.style.display = "none";
-    el.frameDots.innerHTML = frameList.map(function (_, j) { return '<i class="' + (j === frameIdx ? "on" : "") + '"></i>'; }).join("");
+    var showCanvas = !IS_WECHAT;
+    el.frameCanvas.style.display = showCanvas ? "block" : "none";
+    el.frameImg.style.display = showCanvas ? "none" : "block";
+    if (showCanvas) {
+      drawFrameScene(frameList[frameIdx].scene);
+      el.frameCanvas.classList.remove("frame-anim"); void el.frameCanvas.offsetWidth;
+      el.frameCanvas.classList.add("frame-anim");
+    } else {
+      el.frameImg.src = "bg-art/" + frameArtList[frameIdx] + ".webp";
+      el.frameImg.classList.remove("frame-anim"); void el.frameImg.offsetWidth;
+      el.frameImg.classList.add("frame-anim");
+    }
+    el.frameDots.innerHTML = frameList.map(function (_, j) {
+      return '<i class="' + (j === frameIdx ? "on" : "") + '"></i>'; }).join("");
     el.btnFramePrev.disabled = frameIdx === 0;
-    var last = frameIdx === frameList.length - 1;
-    el.btnFrameNext.textContent = last ? (frameMode === "prologue" && frameReturn === "start" ? "✦ 点亮舞台" : "看完了 ✓") : "下一帧 →";
-    el.btnStoryGo.style.display = (last && frameMode === "prologue") ? "" : "none";
-    el.btnStorySkip.textContent = frameMode === "ending" ? "关闭" : "跳过故事";
-    el.frameKicker.textContent = (frameMode === "ending" ? "结 局 · 分 镜" : "序 章 · 分 镜") + "  " + (frameIdx + 1) + " / " + frameList.length;
-    el.frameTitle.textContent = frameMode === "ending" ? "回信的去向" : "星屑的回信";
+    el.btnFrameNext.textContent = frameIdx === frameList.length - 1 ? "看完了 ✓" : "下一帧 →";
+    el.frameKicker.textContent = "结 局 · 分 镜  " + (frameIdx + 1) + " / " + frameList.length;
   }
-  function markStorySeen() { try { localStorage.setItem(LS_PREFIX + "story-seen", "1"); } catch (e) {} }
-  function openFrames(mode, ret) {
-    frameMode = mode; frameReturn = ret || "menu";
-    frameList = mode === "ending" ? ENDING_FRAMES[endingTier()] : FRAMES;
-    frameIdx = 0; renderFrame();
+  function openEndingFrames() {
+    var tier = endingTier();
+    frameList = ENDING_SCENES[tier]; frameArtList = ENDING_ART[tier]; frameIdx = 0; renderFrame();
     el.storyOverlay.classList.remove("hidden");
   }
-  function endingTier() {
-    if (lastEndReason === "lives") return "lives";
-    if (score >= 900) return "high"; if (score >= 350) return "mid"; return "low";
-  }
-  function closeFrames() { markStorySeen(); el.storyOverlay.classList.add("hidden"); }
+  function closeFrames() { el.storyOverlay.classList.add("hidden"); }
   function frameNext() {
-    if (frameIdx < frameList.length - 1) { frameIdx++; renderFrame(); return; }
-    if (frameMode === "prologue" && frameReturn === "start") { markStorySeen(); start(false); }
-    else closeFrames();
+    if (frameIdx < frameList.length - 1) { frameIdx++; renderFrame(); } else closeFrames();
   }
   function framePrev() { if (frameIdx > 0) { frameIdx--; renderFrame(); } }
   el.btnFrameNext.addEventListener("click", frameNext);
   el.btnFramePrev.addEventListener("click", framePrev);
+  el.frameImg.addEventListener("click", frameNext);
   el.frameCanvas.addEventListener("click", frameNext);
-  el.btnStoryGo.addEventListener("click", function () { markStorySeen(); start(false); });
   el.btnStorySkip.addEventListener("click", closeFrames);
-  el.btnEnding.addEventListener("click", function () { openFrames("ending", "menu"); });
+  el.btnEnding.addEventListener("click", openEndingFrames);
   window.addEventListener("keydown", function (e) {
     if (el.storyOverlay.classList.contains("hidden")) return;
     if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") { frameNext(); e.preventDefault(); e.stopImmediatePropagation(); }
     else if (e.key === "ArrowLeft") { framePrev(); e.preventDefault(); e.stopImmediatePropagation(); }
     else if (e.key === "Escape") { closeFrames(); e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
-  // 首次打开进分镜，看过直达菜单
-  var storySeen = false;
-  try { storySeen = localStorage.getItem(LS_PREFIX + "story-seen") === "1"; } catch (e) {}
-  if (storySeen) el.storyOverlay.classList.add("hidden"); else openFrames("prologue", "start");
   // 主菜单点击/滑动不启动游戏，只由「开始玩」按钮触发（防误触）
 
   // ---- 暂停：冻结 update（计时/谱面/生成全停）+ suspend 音频（BGM 已排程音符随之冻结）----
