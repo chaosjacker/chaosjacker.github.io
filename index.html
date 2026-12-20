@@ -7,11 +7,14 @@
 <style>
 :root{
   --teal:#39C5BB;
-  --teal-dark:#1f8a82;
+  --teal-dark:#14665e;
+  --teal-text:#14665e;
   --ink:#173f3d;
-  --muted:#6f8f8c;
+  --muted:#4f6f6b;
   --pale:#e8f7f5;
-  --shadow:0 10px 36px rgba(57,197,187,.16);
+  --shadow:0 6px 24px rgba(23,63,61,.10);
+  --shadow-lift:0 14px 36px rgba(23,63,61,.16);
+  --r-s:10px;--r-m:16px;--r-l:24px;--line:#cfe6e2;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -24,24 +27,24 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- header ---------- */
 header{
-  position:sticky;top:0;z-index:50;
-  max-width:880px;margin:0 auto;
+  position:sticky;top:12px;z-index:50;
+  max-width:min(880px,calc(100% - 24px));margin:12px auto 0;
   background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
-  border-radius:0 0 32px 32px;box-shadow:var(--shadow);
-  padding:16px 7.5%;display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);
+  padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 .logo{line-height:1.15}
-.logo b{font-size:22px;color:var(--teal);letter-spacing:.5px}
-.logo span{display:block;font-size:9px;letter-spacing:5px;color:var(--muted)}
-.head-btns{display:flex;gap:12px}
+.logo b{font-size:22px;color:var(--teal-text);letter-spacing:.5px}
+.logo span{display:block;font-size:10.5px;letter-spacing:3px;color:var(--muted)}
+.head-btns{display:flex;gap:8px}
 .circle-btn{
-  width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
+  width:44px;height:44px;flex:none;border-radius:50%;border:none;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   background:#fff;box-shadow:0 4px 16px rgba(57,197,187,.25);
   transition:transform .25s ease;
 }
 .circle-btn:hover{transform:translateY(-2px)}
-.circle-btn svg{width:20px;height:20px;fill:var(--teal)}
+.circle-btn svg{width:20px;height:20px;fill:var(--teal-text)}
 #menuBtn{background:var(--teal)}
 #menuBtn svg{fill:#fff}
 
@@ -61,7 +64,7 @@ header{
 #overlay nav{position:relative;text-align:right}
 #overlay nav a{
   display:block;font-size:clamp(30px,7vw,46px);font-weight:800;
-  color:var(--teal);letter-spacing:2px;line-height:1.55;
+  color:var(--teal-text);letter-spacing:2px;line-height:1.55;
   transition:transform .25s ease,color .25s ease;
 }
 #overlay nav a:hover{transform:translateX(-8px);color:var(--teal-dark)}
@@ -72,7 +75,7 @@ header{
 }
 
 /* ---------- hero ---------- */
-.hero{position:relative;margin-top:36px;border-radius:36px;overflow:hidden;box-shadow:var(--shadow)}
+.hero{position:relative;margin-top:36px;border-radius:var(--r-l);overflow:hidden;box-shadow:var(--shadow)}
 .hero-bg{
   position:absolute;inset:-40px;
   background:url("moon-banner.jpg") center/cover;
@@ -81,7 +84,7 @@ header{
 .hero-inner{position:relative;padding:56px 8% 48px;text-align:center}
 .hero-card{transition:opacity 1.2s ease;
   width:min(560px,92%);aspect-ratio:16/9;object-fit:cover;
-  border-radius:24px;box-shadow:0 18px 44px rgba(23,63,61,.22);
+  border-radius:var(--r-l);box-shadow:0 18px 44px rgba(23,63,61,.22);
   display:block;margin:0 auto;
 }
 .avatar{
@@ -103,11 +106,11 @@ header{
 .tag:hover{transform:translateY(-2px);background:var(--pale)}
 .gh-btn{
   display:inline-block;margin-top:24px;padding:11px 30px;border-radius:999px;
-  background:var(--teal);color:#fff;font-weight:700;font-size:14.5px;
-  box-shadow:0 8px 24px rgba(57,197,187,.4);
+  background:var(--teal-dark);color:#fff;font-weight:700;font-size:15.5px;min-height:48px;display:inline-flex;align-items:center;
+  box-shadow:var(--shadow-lift);
   transition:transform .25s ease,box-shadow .25s ease;
 }
-.gh-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(57,197,187,.5)}
+.gh-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
 
 /* ---------- mascot ---------- */
 .mascot{text-align:center;margin:64px 0 0;position:relative}
@@ -118,7 +121,7 @@ header{
 .mascot .speech{position:absolute;left:50%;top:-16px;transform:translate(-50%,6px);background:#fff;color:#173f3d;font-weight:700;font-size:15px;padding:6px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(57,197,187,.35);opacity:0;pointer-events:none;transition:all .25s ease;white-space:nowrap;z-index:2}
 .mascot .speech.show{opacity:1;transform:translate(-50%,0)}
 .mascot p{
-  color:var(--teal);font-size:16px;margin-top:4px;
+  color:var(--teal-text);font-size:16px;margin-top:4px;
   font-family:"Comic Sans MS","Segoe Print","PingFang SC",cursive;
 }
 
@@ -143,17 +146,17 @@ section{margin-top:110px}
 .more:hover{background:var(--pale);transform:translateY(-2px)}
 .sec-head.left .more{right:0}
 .sec-head.right .more{left:0}
-.sec-sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+.sec-sub{color:var(--muted);font-size:14px;margin-top:6px}
 .sec-head.right .sec-sub{text-align:right}
 
-.profile-text{font-size:16.5px;max-width:34em}
+.profile-text{font-size:16.5px;max-width:68ch;line-height:1.75}
 .profile-text p+p{margin-top:14px}
 .interests{color:var(--teal-dark);font-weight:600;letter-spacing:1px}
 
 /* repo rows */
 .repo-row{
   display:flex;align-items:baseline;gap:16px;padding:20px 10px;
-  border-bottom:1px solid #e3f0ee;border-radius:14px;
+  border-bottom:1px solid #e3f0ee;border-radius:var(--r-m);
   transition:background .2s ease,transform .2s ease;
 }
 .repo-row:hover{background:var(--pale);transform:translateX(4px)}
@@ -165,7 +168,7 @@ section{margin-top:110px}
 /* stat cards */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
 .card{
-  background:#fff;border-radius:28px;padding:30px 26px;
+  background:#fff;border-radius:var(--r-l);padding:30px 26px;
   box-shadow:var(--shadow);transition:transform .25s ease;
 }
 .card:hover{transform:translateY(-4px)}
@@ -175,13 +178,13 @@ section{margin-top:110px}
 .gh-grid{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding-top:8px}
 .gh-grid .num{font-size:26px;font-weight:800}
 .gh-grid .label{font-size:12px;color:var(--muted);margin-top:2px}
-.gh-tip{font-size:11.5px;color:#a7c4c0;text-align:center;margin-top:14px}
+.gh-tip{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 .lang-row{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13.5px}
 .lang-name{width:76px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lang-bar{flex:1;height:8px;background:#e9f4f2;border-radius:99px;overflow:hidden}
 .lang-fill{height:100%;border-radius:99px;transition:width .7s ease}
 .lang-percent{width:38px;text-align:right;color:var(--muted);font-size:12.5px}
-.lang-loading,.lang-empty{color:#a7c4c0;font-size:13px;text-align:center;padding:14px 0}
+.lang-loading,.lang-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
 
 .stack-icons{text-align:center}
 .stack-icons img{max-width:100%;height:auto}
@@ -191,7 +194,7 @@ footer .flogo{font-size:30px;font-weight:800;color:var(--teal)}
 footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
 
 /* fade-in on scroll */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .32s ease-out,transform .32s ease-out}
 .reveal.in{opacity:1;transform:none}
 
 
@@ -201,23 +204,23 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
 @keyframes blink{50%{opacity:0}}
 
 /* ---------- header extra buttons ---------- */
-#bgmBtn,#themeBtn{font-size:16px;color:var(--teal);font-family:inherit}
+#bgmBtn,#themeBtn{font-size:16px;color:var(--teal-text);font-family:inherit}
 #bgmBtn.playing{animation:ringPulse 1.6s ease-in-out infinite}
 @keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(57,197,187,.45)}50%{box-shadow:0 0 0 9px rgba(57,197,187,0)}}
 
 /* ---------- works ---------- */
 .works{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.work-card{display:block;background:#fff;border-radius:28px;padding:32px 28px;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease}
+.work-card{display:block;background:#fff;border-radius:var(--r-l);padding:32px 28px;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease}
 .work-card:hover{transform:translateY(-6px);box-shadow:0 18px 44px rgba(57,197,187,.28)}
 .work-card .wicon{font-size:30px;line-height:1}
 .work-card h3{font-size:19px;margin:16px 0 8px}
-.work-card p{color:var(--muted);font-size:14px}
+.work-card p{color:var(--muted);font-size:15px;line-height:1.65}
 .work-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
 .work-tags span{border:1.5px solid var(--teal);color:var(--teal-dark);padding:2px 12px;border-radius:999px;font-size:12px}
 .work-link{display:inline-block;margin-top:18px;color:var(--teal-dark);font-weight:700;font-size:13.5px}
 
 /* ---------- heatmap ---------- */
-.heatmap{margin-top:24px;background:#fff;border-radius:28px;padding:26px;box-shadow:var(--shadow);overflow-x:auto}
+.heatmap{margin-top:24px;background:#fff;border-radius:var(--r-l);padding:26px;box-shadow:var(--shadow);overflow-x:auto}
 .heatmap img{width:100%;min-width:560px;display:block}
 .heatmap figcaption{color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px;letter-spacing:1px}
 
@@ -230,12 +233,12 @@ footer p{color:var(--muted);font-size:12.5px;margin-top:10px;letter-spacing:2px}
 
 
 /* ---------- music playlist ---------- */
-.playlist{background:#fff;border-radius:28px;padding:14px 22px;box-shadow:var(--shadow)}
+.playlist{background:#fff;border-radius:var(--r-l);padding:14px 22px;box-shadow:var(--shadow)}
 .playlist-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 4px 12px;border-bottom:1px solid #e3f0ee}
 .playlist-head b{font-size:17px}
 .playlist-head a{color:var(--teal-dark);font-weight:700;font-size:13px;white-space:nowrap;border:1.5px solid var(--teal);padding:4px 16px;border-radius:999px;transition:background .2s ease,transform .2s ease}
 .playlist-head a:hover{background:var(--pale);transform:translateY(-2px)}
-.track{display:flex;align-items:center;gap:16px;padding:15px 8px;border-bottom:1px solid #eef5f4;border-radius:16px;transition:background .2s ease,transform .2s ease}
+.track{display:flex;align-items:center;gap:16px;padding:15px 8px;border-bottom:1px solid #eef5f4;border-radius:var(--r-m);transition:background .2s ease,transform .2s ease}
 .track:last-of-type{border-bottom:none}
 .track:hover{background:var(--pale);transform:translateY(-2px)}
 .track .play{flex:none;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:3px;box-shadow:0 6px 16px rgba(57,197,187,.35);transition:transform .2s ease}
@@ -286,24 +289,18 @@ body,header,.card,.work-card,.heatmap{transition:background .4s ease,color .4s e
 /* ===== 2026-12-17 animation upgrade ===== */
 ::selection{background:var(--teal);color:#fff}
 html,body{overflow-x:clip}
-#progressBar{position:fixed;top:0;left:0;height:3px;width:0;z-index:80;background:linear-gradient(90deg,var(--teal),#7ee8dd,#ffb7d5);border-radius:0 3px 3px 0}
-.blob{position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;pointer-events:none;opacity:.5}
-.blob.b1{width:420px;height:420px;background:#9ff0e6;top:-140px;left:-120px}
-.blob.b2{width:360px;height:360px;background:#ffd9ea;bottom:-120px;right:-100px}
-.blob.b3{width:260px;height:260px;background:#c9e7ff;top:45%;left:72%}
-html[data-theme="dark"] .blob{opacity:.22}
+#progressBar{position:fixed;top:0;left:0;height:3px;width:0;z-index:80;background:var(--teal-dark);border-radius:0 3px 3px 0}
 .hero{transform-style:preserve-3d;will-change:transform}
 .hero h1 .ch{display:inline-block;will-change:transform,opacity}
-.hero h1 .ch{background:linear-gradient(180deg,var(--ink),var(--teal-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .ch{color:var(--ink)}
 @keyframes shine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
-.avatar{box-shadow:0 0 0 6px rgba(57,197,187,.18),var(--shadow)}
+.avatar{box-shadow:var(--shadow-lift)}
 .tag,.gh-btn,.more,.circle-btn{will-change:transform}
 .gh-btn{position:relative;overflow:hidden}
-.gh-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease}
-.gh-btn:hover::after{transform:translateX(120%)}
-.marquee{margin:70px -7.5% 0;overflow:hidden;transform:rotate(-1.2deg);background:var(--teal);box-shadow:var(--shadow)}
-.marquee-track{display:flex;width:max-content;animation:marq 26s linear infinite}
-.marquee span{color:#fff;font-weight:800;letter-spacing:3px;font-size:15px;padding:10px 0;white-space:nowrap}
+.gh-btn:active{transform:translateY(0) scale(.98)}
+.marquee{margin:64px -7.5% 0;overflow:hidden;transform:rotate(-.6deg);background:var(--teal);box-shadow:var(--shadow)}
+.marquee-track{display:flex;width:max-content;animation:marq 44s linear infinite}
+.marquee span{color:#fff;font-weight:700;letter-spacing:3px;font-size:13px;padding:10px 0;white-space:nowrap}
 @keyframes marq{to{transform:translateX(-50%)}}
 .sec-head h2 .ch{display:inline-block;will-change:transform,opacity}
 .sec-head::before{transform-origin:left;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.22,1,.36,1) .15s}
@@ -317,8 +314,6 @@ html[data-theme="dark"] .blob{opacity:.22}
 .work-card:hover .wicon{transform:translateY(-4px) rotate(-8deg) scale(1.18)}
 .stagger-item{opacity:0}
 .no-anim .stagger-item,.no-anim .reveal{opacity:1!important;transform:none!important}
-#cursorGlow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(57,197,187,.14),transparent 65%);transform:translate(-50%,-50%);opacity:0;transition:opacity .4s}
-@media(hover:hover) and (pointer:fine){#cursorGlow.on{opacity:1}}
 #overlay nav a{opacity:0;transform:translateX(46px)}
 #overlay.open nav a{opacity:1;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.22,1,.36,1),color .25s}
 #overlay.open nav a:nth-child(1){transition-delay:.05s}#overlay.open nav a:nth-child(2){transition-delay:.11s}
@@ -326,17 +321,68 @@ html[data-theme="dark"] .blob{opacity:.22}
 #overlay.open nav a:nth-child(5){transition-delay:.29s}#overlay.open nav a:nth-child(6){transition-delay:.35s}
 #overlay.open nav a:nth-child(7){transition-delay:.41s}#overlay.open nav a:nth-child(8){transition-delay:.47s}
 #overlay nav a:hover{transform:translateX(-10px) scale(1.04)}
-footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out infinite}
+footer .flogo{color:var(--teal-text)}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  html{scroll-behavior:auto}
  .reveal,.stagger-item{opacity:1!important;transform:none!important}
  #overlay nav a{opacity:1;transform:none}
 }
+
+/* ===== complete upgrade 2026-12-20: B moon-window + A discipline ===== */
+body{font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.25 0 0 0 0 0.24 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:1}
+h2{letter-spacing:.02em;text-transform:none}
+a,button{min-height:44px}
+:focus-visible{outline:3px solid var(--teal-text);outline-offset:3px;border-radius:var(--r-s)}
+button:active,.circle-btn:active{transform:scale(.96)}
+.hero{margin-top:26px}
+.hero-card{height:auto}
+.avatar{aspect-ratio:1}
+.hero-inner{padding:44px 8% 42px}
+.hero h1{font-size:clamp(32px,7vw,44px);letter-spacing:.01em}
+.tagline{color:var(--muted);font-size:14.5px;letter-spacing:.06em;margin:2px 0 6px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:center;margin-top:22px}
+.hero-cta .gh-btn{margin-top:0;padding:12px 34px}
+.gh-textlink{color:var(--teal-text);font-weight:700;display:inline-flex;align-items:center;
+ border-bottom:2px solid var(--teal);padding:2px 2px}
+.gh-textlink:hover{border-bottom-color:var(--teal-text)}
+.typewriter{font-size:15px}
+.more{display:inline-flex;align-items:center;min-height:44px}
+.playlist-head a{display:inline-flex;align-items:center;min-height:44px}
+.repo-row{min-height:56px}
+.works{grid-template-columns:repeat(3,1fr);gap:18px}
+.work-card{padding:28px 26px}
+.work-card:hover{box-shadow:var(--shadow-lift)}
+.work-feature{grid-column:span 2;border:2px solid var(--teal);background:linear-gradient(150deg,#fff 55%,var(--pale))}
+.work-feature h3{font-size:26px}
+.work-feature p{font-size:16px;max-width:52ch}
+.work-wide{grid-column:span 2}
+html[data-theme="dark"]{--teal-text:#5fd8cd;--line:rgba(57,197,187,.22)}
+html[data-theme="dark"] .work-feature{background:linear-gradient(150deg,rgba(18,38,56,.92) 55%,rgba(18,48,58,.92))}
+html[data-theme="dark"] header{border-color:rgba(57,197,187,.22)}
+html[data-theme="dark"] .gh-btn{color:#08302c}
+.mascot img,#miniYachiyo{height:auto}
+@media (max-width:760px){
+ .works{grid-template-columns:1fr 1fr}
+ .work-feature,.work-wide{grid-column:span 2}
+}
+@media (max-width:520px){
+ .works{grid-template-columns:1fr}
+ .work-feature,.work-wide{grid-column:auto}
+ .logo b{font-size:15px}.logo span{display:none}
+ header{padding:8px 10px;top:8px;max-width:calc(100% - 16px)}
+ .head-btns{gap:5px}
+ .hero-inner{padding:34px 6% 34px}
+ .cards{grid-template-columns:1fr}
+ section{margin-top:76px}
+}
 </style>
 </head>
 <body>
-<div id="progressBar"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="cursorGlow"></div>
+<div id="progressBar"></div>
 <div class="bg-layer" id="bgLayer"></div>
 
 <header>
@@ -358,12 +404,12 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <button id="closeBtn" aria-label="关闭">✕</button>
   <nav>
     <a href="#top">TOP</a>
-    <a href="#profile">PROFILE</a>
-    <a href="#projects">PROJECTS</a>
-    <a href="#works">WORKS</a>
-    <a href="#music">MUSIC</a>
-    <a href="#activity">ACTIVITY</a>
-    <a href="#stack">STACK</a>
+    <a href="#profile">关于</a>
+    <a href="#projects">项目</a>
+    <a href="#works">作品</a>
+    <a href="#music">音乐</a>
+    <a href="#activity">动态</a>
+    <a href="#stack">技术栈</a>
     <a href="https://github.com/chaosjacker" target="_blank" rel="noopener">GITHUB</a>
   </nav>
 </div>
@@ -374,34 +420,32 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <div class="hero reveal">
     <div class="hero-bg"></div>
     <div class="hero-inner">
-      <img class="hero-card" src="moon-banner.jpg" alt="月亮倒影">
+      <img class="hero-card" src="moon-banner.jpg" alt="月亮倒影" width="560" height="315" fetchpriority="high">
       <a href="https://github.com/chaosjacker" target="_blank" rel="noopener">
-        <img class="avatar" src="AI_1787483789040.png" alt="头像">
+        <img class="avatar" src="AI_1787483789040.png" alt="头像" width="104" height="104">
       </a>
       <h1><a href="https://github.com/chaosjacker" target="_blank" rel="noopener">chaosjacker</a></h1>
       <div class="bio" id="bio">ACG爱好者 | 前端摸鱼中</div>
-      <div class="typewriter"><span id="typeText"></span><span class="cursor"></span></div>
-      <div class="tags">
-        <span class="tag">前端</span>
-        <span class="tag">GitHub</span>
-        <span class="tag">ACG</span>
-        <span class="tag">JavaScript</span>
+      <div class="typewriter"><span id="typeText">在代码与幻想之间，寻找属于自己的星光。</span></div>
+      <p class="tagline">前端 · GitHub · ACG · JavaScript</p>
+      <div class="hero-cta">
+        <a class="gh-btn" href="https://chaosjacker.github.io/miku-star-catch/" target="_blank" rel="noopener">玩星光接拍</a>
+        <a class="gh-textlink" href="https://github.com/chaosjacker" target="_blank" rel="noopener">GitHub 主页 →</a>
       </div>
-      <a class="gh-btn" href="https://github.com/chaosjacker" target="_blank" rel="noopener">前往 GitHub 主页</a>
     </div>
   </div>
 
   <!-- mascot -->
   <div class="mascot reveal" id="mascot">
     <div class="speech" id="speech">超★よきかな</div>
-    <img id="yachiyoImg" src="yachiyo-anim-small.webp" alt="小八千代">
+    <img id="yachiyoImg" src="yachiyo-anim-small.webp" alt="小八千代" width="150" height="150" loading="lazy">
     <p>点我一下试试～</p>
   </div>
 
   <!-- profile -->
   <section id="profile" class="reveal">
     <div class="sec-head left">
-      <h2>PROFILE</h2>
+      <h2>关于</h2>
       <a class="more" href="https://github.com/chaosjacker" target="_blank" rel="noopener">MORE</a>
     </div>
     <div class="profile-text">
@@ -414,7 +458,7 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <!-- projects -->
   <section id="projects" class="reveal">
     <div class="sec-head right">
-      <h2>PROJECTS</h2>
+      <h2>项目</h2>
       <div class="sec-sub">仓库动态 · <span id="repoStatus">更新中...</span></div>
       <a class="more" href="https://github.com/chaosjacker?tab=repositories" target="_blank" rel="noopener">MORE</a>
     </div>
@@ -431,23 +475,23 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <!-- works -->
   <section id="works" class="reveal">
     <div class="sec-head left">
-      <h2>WORKS</h2>
+      <h2>作品</h2>
       <div class="sec-sub">做过的东西</div>
     </div>
     <div class="works">
-      <a class="work-card" href="https://chaosjacker.itch.io/xianxia-inventory-kit-free-godot-4" target="_blank" rel="noopener">
-        <div class="wicon">🎒</div>
-        <h3>修仙背包素材包</h3>
-        <p>Godot 4 仙侠背包系统：24 个修仙图标、中英双语物品数据，还有能直接跑的示例工程。免费版先行。</p>
-        <div class="work-tags"><span>Godot 4</span><span>itch.io</span><span>免费</span></div>
-        <span class="work-link">去 itch.io 看看 →</span>
-      </a>
-      <a class="work-card" href="https://chaosjacker.github.io/miku-star-catch/" target="_blank" rel="noopener">
+      <a class="work-card work-feature" href="https://chaosjacker.github.io/miku-star-catch/" target="_blank" rel="noopener">
         <div class="wicon">🎵</div>
         <h3>Miku 星光接拍</h3>
         <p>60 秒接物小游戏：接音符和星星、躲炸弹，还有 Fever 模式、道具和原创电子旋律谱面。</p>
         <div class="work-tags"><span>网页游戏</span><span>音乐</span><span>60 秒</span></div>
         <span class="work-link">挑战 1000 分 →</span>
+      </a>
+      <a class="work-card" href="https://chaosjacker.itch.io/xianxia-inventory-kit-free-godot-4" target="_blank" rel="noopener">
+        <div class="wicon">🎒</div>
+        <h3>修仙背包素材包</h3>
+        <p>Godot 4 仙侠背包系统：34 个修仙图标、中英双语物品数据，还有能直接跑的示例工程。免费版先行。</p>
+        <div class="work-tags"><span>Godot 4</span><span>itch.io</span><span>免费</span></div>
+        <span class="work-link">去 itch.io 看看 →</span>
       </a>
       <a class="work-card" href="https://chaosjacker.github.io/cosmic-star-runner/" target="_blank" rel="noopener">
         <div class="wicon">☄️</div>
@@ -456,7 +500,7 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
         <div class="work-tags"><span>网页游戏</span><span>跑酷</span><span>Godot</span></div>
         <span class="work-link">点开就玩 →</span>
       </a>
-      <a class="work-card" href="https://github.com/chaosjacker/choukuugai-kaguyahime-icon-pack" target="_blank" rel="noopener">
+      <a class="work-card work-wide" href="https://github.com/chaosjacker/choukuugai-kaguyahime-icon-pack" target="_blank" rel="noopener">
         <div class="wicon">🌙</div>
         <h3>超时空辉夜姬图标包</h3>
         <p>以超时空辉夜姬为主题的 Android 图标包，PNG 素材，给桌面换个样子。</p>
@@ -469,7 +513,7 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <!-- music -->
   <section id="music" class="reveal">
     <div class="sec-head right">
-      <h2>MUSIC</h2>
+      <h2>音乐</h2>
       <div class="sec-sub">最近在听</div>
     </div>
     <div class="playlist">
@@ -509,7 +553,7 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <!-- activity -->
   <section id="activity" class="reveal">
     <div class="sec-head left">
-      <h2>ACTIVITY</h2>
+      <h2>动态</h2>
     </div>
     <div class="cards">
       <div class="card">
@@ -540,10 +584,10 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
   <!-- stack -->
   <section id="stack" class="reveal">
     <div class="sec-head right">
-      <h2>STACK</h2>
+      <h2>技术栈</h2>
     </div>
     <div class="stack-icons">
-      <img src="https://skillicons.dev/icons?i=python,js,html,css,git,github,vscode&theme=light" alt="技术栈">
+      <img src="https://skillicons.dev/icons?i=python,js,html,css,git,github,vscode&theme=light" alt="技术栈" loading="lazy">
     </div>
   </section>
 
@@ -560,7 +604,7 @@ footer .flogo{background:linear-gradient(100deg,var(--teal),#ff9ec7,var(--teal))
 </div>
 
 <div id="miniSpeech">超★よきかな</div>
-<img id="miniYachiyo" src="yachiyo-anim-small.webp" alt="小八千代">
+<img id="miniYachiyo" src="yachiyo-anim-small.webp" alt="小八千代" width="64" height="64" loading="lazy">
 
 <script>
 const USER = "chaosjacker";
@@ -578,7 +622,9 @@ const LANG_COLORS = {
 
 /* menu */
 const overlay = document.getElementById("overlay");
-document.getElementById("menuBtn").addEventListener("click", () => overlay.classList.add("open"));
+const menuBtn=document.getElementById("menuBtn");
+menuBtn.addEventListener("click", () => {overlay.classList.add("open");document.getElementById("closeBtn").focus();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open")){overlay.classList.remove("open");menuBtn.focus();}});
 document.getElementById("closeBtn").addEventListener("click", () => overlay.classList.remove("open"));
 overlay.querySelectorAll("nav a").forEach(a =>
   a.addEventListener("click", () => overlay.classList.remove("open")));
@@ -732,23 +778,7 @@ themeBtn.addEventListener("click", () => {
   applyTheme(next);
 });
 
-/* typewriter */
-const typeLines = [
-  "在代码与幻想之间，寻找属于自己的星光。",
-  "让每一个想法，都成为现实中的作品。",
-  "超★よきかな"
-];
-const typeEl = document.getElementById("typeText");
-let li = 0, ci = 0, deleting = false;
-(function typeTick(){
-  const line = typeLines[li];
-  ci += deleting ? -1 : 1;
-  typeEl.textContent = line.slice(0, ci);
-  let wait = deleting ? 45 : 110;
-  if (!deleting && ci === line.length) { wait = 1800; deleting = true; }
-  else if (deleting && ci === 0) { deleting = false; li = (li + 1) % typeLines.length; wait = 450; }
-  setTimeout(typeTick, wait);
-})();
+/* hero line is static (complete upgrade) */
 
 /* mini mascot */
 const mini = document.getElementById("miniYachiyo");
@@ -884,14 +914,10 @@ autoFetchGithubData();
       .add({targets:".avatar",opacity:[0,1],scale:[0,1],rotate:[-14,0],duration:800,easing:"easeOutElastic(1,.55)"},"-=650")
       .add({targets:heroChars,opacity:[0,1],translateY:[34,0],rotate:[6,0],delay:anime.stagger(42),duration:750},"-=550")
       .add({targets:[".bio",".typewriter"],opacity:[0,1],translateY:[16,0],delay:anime.stagger(120),duration:600},"-=450")
-      .add({targets:".tag",opacity:[0,1],translateY:[18,0],scale:[.8,1],delay:anime.stagger(70,{from:"center"}),duration:550,easing:"easeOutBack"},"-=400")
-      .add({targets:".gh-btn",opacity:[0,1],translateY:[18,0],duration:600},"-=350");
+      .add({targets:".tagline",opacity:[0,1],translateY:[14,0],duration:500,easing:"easeOutExpo"},"-=400")
+      .add({targets:".hero-cta",opacity:[0,1],translateY:[18,0],duration:600},"-=350");
     document.querySelector(".hero").classList.add("in");
 
-    /* ambient blobs */
-    anime({targets:".blob.b1",translateX:[0,70],translateY:[0,50],duration:9000,direction:"alternate",loop:true,easing:"easeInOutSine"});
-    anime({targets:".blob.b2",translateX:[0,-60],translateY:[0,-46],duration:11000,direction:"alternate",loop:true,easing:"easeInOutSine"});
-    anime({targets:".blob.b3",translateY:[0,64],duration:8000,direction:"alternate",loop:true,easing:"easeInOutSine"});
 
     /* section titles split on scroll */
     document.querySelectorAll(".sec-head h2").forEach(function(h){ split(h); });
@@ -906,7 +932,7 @@ autoFetchGithubData();
       var items=e.target.querySelectorAll(".stagger-item");
       if(hasAnime && items.length){
         anime({targets:items,opacity:[0,1],translateY:[34,0],scale:[.96,1],
-          delay:anime.stagger(90),duration:780,easing:"easeOutExpo",
+          delay:anime.stagger(70),duration:520,easing:"easeOutExpo",
           complete:function(){items.forEach(function(i){i.style.opacity=1;i.style.transform="";});}});
       } else { items.forEach(function(i){i.style.opacity=1;}); }
       var chars=e.target.querySelectorAll(".sec-head h2 .ch");
@@ -941,12 +967,6 @@ autoFetchGithubData();
   });
 
   if(!fine) return;
-  /* cursor glow */
-  var glow=document.getElementById("cursorGlow");
-  addEventListener("pointermove",function(e){
-    glow.classList.add("on");
-    glow.style.left=e.clientX+"px";glow.style.top=e.clientY+"px";
-  },{passive:true});
 
   /* hero parallax tilt */
   var hero=document.querySelector(".hero");
@@ -964,7 +984,7 @@ autoFetchGithubData();
       var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
       card.style.setProperty("--mx",(x*100)+"%");
       card.style.setProperty("--my",(y*100)+"%");
-      card.style.transform="perspective(800px) rotateY("+((x-.5)*9)+"deg) rotateX("+((.5-y)*9)+"deg) translateY(-5px)";
+      if(card.classList.contains("work-feature"))card.style.transform="perspective(800px) rotateY("+((x-.5)*6)+"deg) rotateX("+((.5-y)*6)+"deg) translateY(-4px)";
     });
     card.addEventListener("pointerleave",function(){
       card.style.transition="transform .55s cubic-bezier(.34,1.56,.64,1)";
