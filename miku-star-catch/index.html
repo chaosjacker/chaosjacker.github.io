@@ -607,9 +607,20 @@
     border:1px solid rgba(255,255,255,.35); box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(0,0,0,.25); }
   body.perf-2 .rank-panel { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(10,40,52,.94); }
 
+
+  /* ---- 简繁切换 ---- */
+  .lang-switch { position: fixed; top: max(env(safe-area-inset-top, 0px), 10px); right: 10px; z-index: 9999;
+    display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+    background: rgba(8,44,52,.82); border: 1px solid rgba(125,240,225,.4);
+    box-shadow: 0 4px 16px rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+  .lang-switch button { min-width: 44px; min-height: 36px; padding: 4px 12px; font-size: 14px;
+    color: #9fd8d2; background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+  .lang-switch button[aria-pressed="true"] { color: #03302c; font-weight: 800;
+    background: linear-gradient(135deg,#7df0e1,#39c5bb); }
 </style>
 </head>
 <body>
+<div class="lang-switch" role="group" aria-label="语言切换 / 語言切換"><button type="button" id="langHans" aria-pressed="true">简</button><button type="button" id="langHant" aria-pressed="false">繁</button></div>
 <div class="wrap">
   <header>
     <h1>Miku <span class="pink">星光接拍</span></h1>
@@ -4411,5 +4422,116 @@
 })();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+
+<script>
+/* 简体/繁体（台湾）切换：字典转换 DOM 文案与 Canvas 文字，不改游戏逻辑与存档 */
+(function(){
+  "use strict";
+  var MAP = {"万": "萬", "与": "與", "东": "東", "丝": "絲", "丢": "丟", "两": "兩", "个": "個", "丰": "豐", "为": "為", "义": "義", "乐": "樂", "书": "書", "云": "雲", "亲": "親", "从": "從", "们": "們", "众": "眾", "优": "優", "会": "會", "伞": "傘", "传": "傳", "余": "餘", "倾": "傾", "储": "儲", "兑": "兌", "兰": "蘭", "关": "關", "兹": "茲", "内": "內", "写": "寫", "军": "軍", "农": "農", "冲": "衝", "冻": "凍", "净": "淨", "准": "準", "减": "減", "凛": "凜", "几": "幾", "击": "擊", "划": "劃", "则": "則", "刚": "剛", "创": "創", "别": "別", "剑": "劍", "动": "動", "华": "華", "协": "協", "单": "單", "占": "佔", "却": "卻", "厉": "厲", "压": "壓", "参": "參", "双": "雙", "发": "發", "变": "變", "叙": "敘", "叠": "疊", "台": "臺", "叶": "葉", "号": "號", "后": "後", "吗": "嗎", "听": "聽", "启": "啟", "员": "員", "响": "響", "哑": "啞", "团": "團", "园": "園", "围": "圍", "国": "國", "图": "圖", "圆": "圓", "圣": "聖", "场": "場", "坚": "堅", "垫": "墊", "墙": "牆", "声": "聲", "壶": "壺", "处": "處", "备": "備", "复": "復", "头": "頭", "娅": "婭", "学": "學", "实": "實", "宽": "寬", "对": "對", "寻": "尋", "导": "導", "将": "將", "尔": "爾", "尘": "塵", "尝": "嘗", "尽": "盡", "层": "層", "岚": "嵐", "岛": "島", "师": "師", "带": "帶", "帧": "幀", "并": "並", "应": "應", "开": "開", "张": "張", "弹": "彈", "强": "強", "归": "歸", "当": "當", "录": "錄", "径": "徑", "态": "態", "总": "總", "惯": "慣", "愿": "願", "懒": "懶", "戏": "戲", "战": "戰", "托": "託", "扩": "擴", "扫": "掃", "抢": "搶", "护": "護", "拨": "撥", "择": "擇", "挡": "擋", "损": "損", "捡": "撿", "换": "換", "据": "據", "摄": "攝", "摆": "擺", "摇": "搖", "摊": "攤", "敛": "斂", "数": "數", "断": "斷", "无": "無", "旧": "舊", "时": "時", "显": "顯", "晕": "暈", "暂": "暫", "机": "機", "杂": "雜", "权": "權", "条": "條", "来": "來", "杰": "傑", "极": "極", "枢": "樞", "枫": "楓", "柠": "檸", "栀": "梔", "标": "標", "树": "樹", "样": "樣", "档": "檔", "梦": "夢", "检": "檢", "横": "橫", "樱": "櫻", "欢": "歡", "欧": "歐", "气": "氣", "汤": "湯", "没": "沒", "沧": "滄", "测": "測", "浏": "瀏", "润": "潤", "渊": "淵", "渐": "漸", "渔": "漁", "温": "溫", "游": "遊", "滚": "滾", "满": "滿", "滤": "濾", "滩": "灘", "潜": "潛", "澜": "瀾", "灭": "滅", "灯": "燈", "灵": "靈", "炉": "爐", "点": "點", "烁": "爍", "烂": "爛", "烛": "燭", "烟": "煙", "烬": "燼", "热": "熱", "状": "狀", "独": "獨", "狱": "獄", "猎": "獵", "玛": "瑪", "环": "環", "现": "現", "电": "電", "画": "畫", "盏": "盞", "盖": "蓋", "盘": "盤", "着": "著", "矿": "礦", "确": "確", "离": "離", "积": "積", "稳": "穩", "竖": "豎", "竞": "競", "笔": "筆", "笼": "籠", "筛": "篩", "筝": "箏", "签": "籤", "简": "簡", "篮": "籃", "类": "類", "紧": "緊", "红": "紅", "约": "約", "级": "級", "纪": "紀", "纸": "紙", "纹": "紋", "线": "線", "练": "練", "细": "細", "织": "織", "终": "終", "经": "經", "绑": "綁", "结": "結", "绕": "繞", "绘": "繪", "给": "給", "绚": "絢", "络": "絡", "绝": "絕", "继": "繼", "绩": "績", "绪": "緒", "续": "續", "绯": "緋", "维": "維", "绿": "綠", "缀": "綴", "缓": "緩", "编": "編", "缘": "緣", "缝": "縫", "缩": "縮", "网": "網", "罗": "羅", "联": "聯", "胶": "膠", "脉": "脈", "脚": "腳", "脸": "臉", "腾": "騰", "节": "節", "苍": "蒼", "莲": "蓮", "获": "獲", "莺": "鶯", "萝": "蘿", "萤": "螢", "蓝": "藍", "蔷": "薔", "虚": "虛", "虫": "蟲", "蝉": "蟬", "补": "補", "见": "見", "观": "觀", "规": "規", "视": "視", "览": "覽", "觉": "覺", "触": "觸", "计": "計", "认": "認", "记": "記", "讲": "講", "许": "許", "设": "設", "证": "證", "诉": "訴", "词": "詞", "试": "試", "诗": "詩", "话": "話", "语": "語", "误": "誤", "诺": "諾", "读": "讀", "调": "調", "谕": "諭", "谢": "謝", "谱": "譜", "贝": "貝", "负": "負", "败": "敗", "货": "貨", "质": "質", "贴": "貼", "费": "費", "赚": "賺", "赶": "趕", "跃": "躍", "车": "車", "轨": "軌", "转": "轉", "轮": "輪", "软": "軟", "轻": "輕", "载": "載", "较": "較", "辉": "輝", "输": "輸", "边": "邊", "达": "達", "迁": "遷", "过": "過", "运": "運", "还": "還", "这": "這", "进": "進", "远": "遠", "连": "連", "迹": "跡", "适": "適", "选": "選", "递": "遞", "邮": "郵", "邻": "鄰", "酿": "釀", "采": "採", "里": "裡", "鉴": "鑑", "钟": "鍾", "钢": "鋼", "钩": "鉤", "钮": "鈕", "钲": "鉦", "铁": "鐵", "铃": "鈴", "铅": "鉛", "银": "銀", "铺": "鋪", "锋": "鋒", "错": "錯", "锚": "錨", "锤": "錘", "锦": "錦", "键": "鍵", "锯": "鋸", "锻": "鍛", "镜": "鏡", "镲": "鑔", "长": "長", "门": "門", "闪": "閃", "闭": "閉", "问": "問", "闲": "閒", "间": "間", "闷": "悶", "队": "隊", "阳": "陽", "阴": "陰", "险": "險", "随": "隨", "隐": "隱", "难": "難", "雾": "霧", "静": "靜", "页": "頁", "顶": "頂", "顺": "順", "预": "預", "领": "領", "频": "頻", "颗": "顆", "题": "題", "颜": "顏", "额": "額", "风": "風", "飘": "飄", "飞": "飛", "饼": "餅", "馆": "館", "马": "馬", "驱": "驅", "验": "驗", "骑": "騎", "鱼": "魚", "鲤": "鯉", "鲸": "鯨", "鳞": "鱗", "鸟": "鳥", "鸢": "鳶", "鸣": "鳴", "鸥": "鷗", "麦": "麥", "黄": "黃", "齐": "齊", "齿": "齒", "龙": "龍"};
+  var PHRASES = {"治愈":"治癒","里程":"里程","里面":"裡面","这里":"這裡","那里":"那裡","哪里":"哪裡","心里":"心裡","夜里":"夜裡","梦里":"夢裡","干杯":"乾杯","干净":"乾淨","干燥":"乾燥","头发":"頭髮","发现":"發現","出发":"出發","后悔":"後悔","后来":"後來","以后":"以後","最后":"最後","后面":"後面","皇后":"皇后","面条":"麵條","面包":"麵包","见面":"見面","面对":"面對","表面":"表面","里面":"裡面","网络": "網路", "视频": "影片", "保存": "儲存", "数据": "資料", "点击": "點選", "主菜单": "主選單", "菜单": "選單", "搜索": "搜尋", "加载": "載入", "鼠标": "滑鼠", "程序": "程式", "音频": "音訊", "老板": "老闆", "软件": "軟體", "默认": "預設", "文件": "檔案", "信息": "資訊", "用户": "使用者", "屏幕": "螢幕", "登录": "登入", "账号": "帳號", "链接": "連結", "联系": "聯絡", "反馈": "回饋", "支持": "支援", "质量": "品質", "内存": "記憶體", "硬盘": "硬碟", "键盘": "鍵盤", "服务器": "伺服器", "浏览器": "瀏覽器", "网址": "網址", "网站": "網站", "主页": "首頁", "页面": "頁面", "按钮": "按鈕", "窗口": "視窗", "图标": "圖示", "图片": "圖片", "照片": "相片", "录音": "錄音", "画质": "畫質", "帧率": "幀率", "延迟": "延遲", "颜色": "顏色", "字体": "字型", "云同步": "雲端同步", "存档": "存檔", "抽卡": "抽卡", "图鉴": "圖鑑", "设置": "設定", "游戏": "遊戲", "开始": "開始", "排行榜": "排行榜", "收藏": "收藏", "随机": "隨機", "暂停": "暫停", "继续": "繼續", "难度": "難度", "简单": "簡單", "困难": "困難", "无限": "無限", "挑战": "挑戰", "分数": "分數", "连击": "連擊", "时间": "時間", "最佳": "最佳", "狂热": "狂熱", "磁铁": "磁鐵", "护盾": "護盾", "双倍": "雙倍", "新纪录": "新紀錄", "输入": "輸入", "名字": "名字", "上榜": "上榜", "成绩": "成績", "结局": "結局", "关闭": "關閉", "上一帧": "上一幀", "下一帧": "下一幀", "震动": "震動", "静音": "靜音", "试听": "試聽", "取消": "取消", "开启": "開啟", "选歌": "選歌", "曲目": "曲目", "全部": "全部", "原创": "原創", "电子": "電子", "旋律": "旋律", "谱面": "譜面", "接住": "接住", "星光": "星光", "音符": "音符", "准备": "準備", "上场": "上場", "节拍": "節拍", "移动": "移動", "炸弹": "炸彈", "道具": "道具", "等待": "等待", "滑动": "滑動", "手指": "手指", "挡住": "擋住", "回信": "回信", "去向": "去向", "分镜": "分鏡", "故事": "故事", "角色": "角色", "稀有": "稀有", "普通": "普通", "传说": "傳說", "史诗": "史詩", "分享": "分享", "复制": "複製", "成功": "成功", "失败": "失敗", "更新": "更新", "版本": "版本", "公告": "公告", "活动": "活動", "奖励": "獎勵", "任务": "任務", "成就": "成就", "等级": "等級", "经验": "經驗", "金币": "金幣", "钻石": "鑽石", "商店": "商店", "购买": "購買", "价格": "價格", "免费": "免費", "付费": "付費", "会员": "會員", "订阅": "訂閱", "通知": "通知", "提醒": "提醒", "帮助": "幫助", "教程": "教學", "规则": "規則", "说明": "說明", "关于": "關於", "问题": "問題", "建议": "建議", "感谢": "感謝", "欢迎": "歡迎", "再见": "再見", "今天": "今天", "明天": "明天", "昨天": "昨天", "现在": "現在", "马上": "馬上", "已经": "已經", "还没有": "還沒有", "可以": "可以", "需要": "需要", "想要": "想要", "喜欢": "喜歡", "开心": "開心", "难过": "難過", "加油": "加油", "努力": "努力", "梦想": "夢想", "未来": "未來", "希望": "希望", "星空": "星空", "月亮": "月亮", "太阳": "太陽", "海洋": "海洋", "天空": "天空", "云朵": "雲朵", "彩虹": "彩虹", "花朵": "花朵", "樱花": "櫻花", "雪花": "雪花", "雨天": "雨天", "晴天": "晴天", "微风": "微風", "阳光": "陽光", "夜晚": "夜晚", "清晨": "清晨", "黄昏": "黃昏", "星屑": "星屑", "彗星": "彗星", "舞台": "舞台", "演唱会": "演唱會", "歌声": "歌聲", "舞蹈": "舞蹈", "旅行": "旅行", "冒险": "冒險", "魔法": "魔法", "奇迹": "奇蹟", "闪耀": "閃耀", "璀璨": "璀璨", "永恒": "永恆", "瞬间": "瞬間", "回忆": "回憶", "思念": "思念", "约定": "約定", "邂逅": "邂逅", "重逢": "重逢", "离别": "離別", "告别": "告別", "启程": "啟程", "归途": "歸途", "远方": "遠方", "故乡": "故鄉", "家园": "家園", "世界": "世界", "宇宙": "宇宙", "银河": "銀河", "星球": "星球", "地球": "地球", "人类": "人類", "朋友": "朋友", "伙伴": "夥伴", "家人": "家人", "老师": "老師", "学生": "學生", "学校": "學校", "教室": "教室", "图书馆": "圖書館", "公园": "公園", "街道": "街道", "城市": "城市", "乡村": "鄉村", "山川": "山川", "河流": "河流", "森林": "森林", "草原": "草原", "沙漠": "沙漠", "岛屿": "島嶼", "港口": "港口", "车站": "車站", "机场": "機場", "旅馆": "旅館", "餐厅": "餐廳", "咖啡": "咖啡", "奶茶": "奶茶", "蛋糕": "蛋糕", "糖果": "糖果", "巧克力": "巧克力", "草莓": "草莓", "苹果": "蘋果", "香蕉": "香蕉", "西瓜": "西瓜", "葡萄": "葡萄", "桃子": "桃子", "柠檬": "檸檬", "橙子": "橙子", "手机": "手機", "音乐": "音樂", "方向键": "方向鍵", "漏接": "漏接", "断连击": "斷連擊", "不扣命": "不扣命", "切难度": "切難度", "换曲": "換曲", "筛选": "篩選", "相对移动": "相對移動", "画面": "畫面", "下半部": "下半部", "左右滑动": "左右滑動", "即可": "即可", "不会": "不會", "挡住篮子": "擋住籃子", "也可用": "也可用", "或": "或", "点": "點", "可": "可", "和": "和"};
+  var phraseKeys = Object.keys(PHRASES).sort(function(a,b){return b.length-a.length;});
+  var LS_KEY = "miku-star-catch-lang";
+  var lang = "zh-Hans";
+  try {
+    var saved = localStorage.getItem(LS_KEY);
+    if (saved === "zh-Hant" || saved === "zh-Hans") lang = saved;
+    else if (/^zh-(TW|HK|MO)/i.test(navigator.language || "")) lang = "zh-Hant";
+  } catch(e) {}
+  function convert(str){
+    if (!str || !/[\u4e00-\u9fff]/.test(str)) return str;
+    var out = str;
+    for (var i=0;i<phraseKeys.length;i++){
+      var k = phraseKeys[i];
+      if (out.indexOf(k) !== -1) out = out.split(k).join(PHRASES[k]);
+    }
+    var res = "";
+    for (var j=0;j<out.length;j++){ var c = out[j]; res += MAP[c] || c; }
+    return res;
+  }
+  var origText = new WeakMap(), shownText = new WeakMap();
+  var origAttr = new WeakMap();
+  var ATTRS = ["placeholder","title","aria-label","alt"];
+  function skipNode(node){
+    var el = node.parentElement;
+    if (!el) return true;
+    if (el.closest("script,style,.lang-switch,.pname,input,textarea")) return true;
+    return false;
+  }
+  function applyText(node){
+    if (skipNode(node)) return;
+    var cur = node.nodeValue;
+    if (shownText.get(node) !== cur) { origText.set(node, cur); }
+    var orig = origText.get(node);
+    var next = lang === "zh-Hant" ? convert(orig) : orig;
+    shownText.set(node, next);
+    if (cur !== next) node.nodeValue = next;
+  }
+  function applyAttrs(el){
+    if (!el.getAttribute || el.closest(".lang-switch")) return;
+    var store = origAttr.get(el) || {};
+    ATTRS.forEach(function(a){
+      var cur = el.getAttribute(a);
+      if (cur == null) return;
+      if (!(a in store) || (store[a].shown !== cur)) store[a] = {orig: cur, shown: cur};
+      var next = lang === "zh-Hant" ? convert(store[a].orig) : store[a].orig;
+      store[a].shown = next;
+      if (cur !== next) el.setAttribute(a, next);
+    });
+    origAttr.set(el, store);
+  }
+  function walk(root){
+    if (!root) return;
+    if (root.nodeType === 3) { applyText(root); return; }
+    if (root.nodeType !== 1) return;
+    applyAttrs(root);
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeType === 3) applyText(n); else applyAttrs(n);
+    }
+  }
+  var origTitle = document.title;
+  function applyLang(next, save){
+    lang = next;
+    document.documentElement.lang = lang === "zh-Hant" ? "zh-Hant-TW" : "zh-Hans";
+    document.title = lang === "zh-Hant" ? convert(origTitle) : origTitle;
+    var b1 = document.getElementById("langHans"), b2 = document.getElementById("langHant");
+    if (b1) b1.setAttribute("aria-pressed", lang === "zh-Hans" ? "true" : "false");
+    if (b2) b2.setAttribute("aria-pressed", lang === "zh-Hant" ? "true" : "false");
+    walk(document.body);
+    if (save) { try { localStorage.setItem(LS_KEY, lang); } catch(e) {} }
+  }
+  /* Canvas 文字（横幅/飘字/曲名/叙事标题）同步转换 */
+  if (window.CanvasRenderingContext2D) {
+    var proto = CanvasRenderingContext2D.prototype;
+    ["fillText","strokeText"].forEach(function(fn){
+      var orig = proto[fn];
+      proto[fn] = function(text){
+        var args = Array.prototype.slice.call(arguments);
+        if (lang === "zh-Hant" && typeof text === "string") args[0] = convert(text);
+        return orig.apply(this, args);
+      };
+    });
+  }
+  var observer = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if (m.type === "characterData") applyText(m.target);
+      else if (m.type === "attributes") applyAttrs(m.target);
+      else m.addedNodes.forEach(function(n){ walk(n); });
+    });
+  });
+  function init(){
+    var b1 = document.getElementById("langHans"), b2 = document.getElementById("langHant");
+    if (b1) b1.addEventListener("click", function(){ applyLang("zh-Hans", true); });
+    if (b2) b2.addEventListener("click", function(){ applyLang("zh-Hant", true); });
+    applyLang(lang, false);
+    observer.observe(document.body, {childList:true, subtree:true, characterData:true,
+      attributes:true, attributeFilter:ATTRS});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  window.__mikuLang = { get: function(){ return lang; }, set: applyLang, convert: convert };
+})();
+</script>
 </body>
 </html>
