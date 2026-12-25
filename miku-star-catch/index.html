@@ -615,6 +615,8 @@
 
 
   /* ---- 简繁切换 ---- */
+  .controls button, .gacha-bar button { white-space: nowrap; }
+  .btn-demo { font-size: 14px; }
   .lang-switch { position: fixed; top: max(env(safe-area-inset-top, 0px), 10px); right: 10px; z-index: 9999;
     display: flex; gap: 2px; padding: 3px; border-radius: 999px;
     background: rgba(8,44,52,.82); border: 1px solid rgba(125,240,225,.4);
@@ -623,11 +625,953 @@
     color: #9fd8d2; background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
   .lang-switch button[aria-pressed="true"] { color: #03302c; font-weight: 800;
     background: linear-gradient(135deg,#7df0e1,#39c5bb); }
+
+  /* ---- iOS 液态玻璃视觉层（2026-12-25，公开版） ---- */
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "PingFang SC", "PingFang TC", "Helvetica Neue", "Microsoft YaHei", system-ui, sans-serif;
+    padding:
+      max(env(safe-area-inset-top, 0px), 10px)
+      max(env(safe-area-inset-right, 0px), 8px)
+      max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 12px)
+      max(env(safe-area-inset-left, 0px), 8px);
+  }
+  h1, .overlay .big, .overlay .score-big, .stat .value {
+    font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded",
+      "PingFang SC", "PingFang TC", system-ui, sans-serif;
+  }
+  .diff, .modes, .stat, .chip, .leaderboard, .btn-song-sub {
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
+            backdrop-filter: blur(18px) saturate(175%);
+    border-color: rgba(255,255,255,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.14),
+      0 8px 24px rgba(0,0,0,.24);
+  }
+  .stat { border-radius: 18px; }
+  .stage > canvas#game {
+    border-radius: 34px;
+    border: 1px solid rgba(255,255,255,.34);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35),
+      0 22px 52px rgba(0,0,0,.52), 0 0 0 4px rgba(57,197,187,.08),
+      0 0 38px rgba(57,197,187,.24);
+  }
+  .overlay {
+    border-radius: 34px;
+    background: linear-gradient(165deg, rgba(255,255,255,.09), rgba(57,197,187,.04) 42%, rgba(2,16,24,.58));
+    -webkit-backdrop-filter: blur(10px) saturate(155%);
+            backdrop-filter: blur(10px) saturate(155%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.16);
+  }
+  .gacha-panel {
+    border-radius: 30px;
+    background: linear-gradient(165deg, rgba(255,255,255,.15), rgba(57,197,187,.07) 48%, rgba(5,26,36,.88));
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+            backdrop-filter: blur(22px) saturate(175%);
+    border-color: rgba(255,255,255,.30);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.16),
+      0 26px 64px rgba(0,0,0,.52);
+  }
+  .song-card, .leaderboard { border-radius: 22px; }
+  .controls button, .gacha-bar button, .pause-btns button,
+  .frame-nav button, .gacha-actions button, .songbar button {
+    border-radius: 999px;
+  }
+  button {
+    transition: transform .42s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease,
+      filter .18s ease, background .18s ease;
+  }
+  button:active:not(:disabled) {
+    transform: scale(.92);
+    transition-duration: .07s;
+  }
+  .lang-switch {
+    top: max(env(safe-area-inset-top, 0px), 10px);
+    right: max(env(safe-area-inset-right, 0px), 10px);
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
+            backdrop-filter: blur(18px) saturate(175%);
+    border-color: rgba(255,255,255,.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px rgba(0,0,0,.30);
+  }
+  #confetti {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 80; pointer-events: none;
+    background: transparent; border: none; border-radius: 0; box-shadow: none;
+    aspect-ratio: auto; touch-action: none; cursor: default;
+  }
+  body.perf-2 .overlay, body.perf-2 .gacha-panel, body.perf-2 .lang-switch {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  @media (max-width: 640px) {
+    body {
+      padding:
+        max(env(safe-area-inset-top, 0px), 6px)
+        max(env(safe-area-inset-right, 0px), 3px)
+        max(env(safe-area-inset-bottom, 0px), 8px)
+        max(env(safe-area-inset-left, 0px), 3px);
+    }
+    .stage > canvas#game, .overlay { border-radius: 26px; }
+    .stat { border-radius: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+    button:active:not(:disabled) { transform: none; }
+  }
+
+  /* ============================================================
+     视觉重做（2026-12-25）：深空舞台 · 编辑式排版
+     原则：一眼 标题→舞台→开始；全场只有一个实心按钮；
+     青绿是唯一主色，金只给星光/最佳，粉紫橙全部退场。
+     ============================================================ */
+  :root {
+    --ink: #030f14;            /* 深空底 */
+    --ink-2: #06202a;
+    --star: #f2fbf8;           /* 星光白 */
+    --miku: #39c5bb;           /* 初音青绿 */
+    --miku-soft: #7df0e1;
+    --gold: #ffd95e;
+    --muted: rgba(196, 232, 226, .58);
+    --faint: rgba(196, 232, 226, .34);
+    --hair: rgba(180, 235, 228, .16);
+    --hair-strong: rgba(180, 235, 228, .30);
+  }
+  body {
+    color: var(--star);
+    background:
+      /* 彗星轨迹：一道斜切的细光 */
+      linear-gradient(115deg, transparent 62%, rgba(125,240,225,.05) 68%, rgba(255,255,255,.05) 70.5%, rgba(125,240,225,.04) 73%, transparent 80%),
+      /* 星尘：三层不同密度的星点 */
+      radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.85), transparent 60%),
+      radial-gradient(1.5px 1.5px at 78% 9%, rgba(255,255,255,.9), transparent 60%),
+      radial-gradient(1px 1px at 34% 42%, rgba(190,255,246,.7), transparent 60%),
+      radial-gradient(1px 1px at 88% 36%, rgba(255,255,255,.65), transparent 60%),
+      radial-gradient(1.5px 1.5px at 58% 64%, rgba(255,240,190,.75), transparent 60%),
+      radial-gradient(1px 1px at 8% 72%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1px 1px at 44% 86%, rgba(190,255,246,.55), transparent 60%),
+      radial-gradient(1px 1px at 94% 82%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1px 1px at 66% 26%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(1px 1px at 24% 58%, rgba(255,255,255,.45), transparent 60%),
+      /* 舞台光晕：顶部一束青绿，底部沉下去 */
+      radial-gradient(760px 420px at 50% -12%, rgba(57,197,187,.20), transparent 62%),
+      radial-gradient(560px 380px at 88% 108%, rgba(255,217,94,.06), transparent 60%),
+      linear-gradient(180deg, #07222d 0%, var(--ink-2) 34%, var(--ink) 100%);
+    background-attachment: fixed;
+  }
+
+  /* ---- 布局：flex 重排，难度+模式并成一行 ---- */
+  .wrap { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: stretch; }
+  .wrap > * { flex: 1 1 100%; min-width: 0; }
+  .wrap > header { order: 1; }
+  .wrap > .diff { order: 2; flex: 1.28 1 0; }
+  .wrap > .modes { order: 2; flex: 1 1 0; }
+  .wrap > .songbar { order: 3; }
+  .wrap > .hud { order: 4; }
+  .wrap > .stage { order: 5; }
+  .wrap > .controls { order: 6; }
+  .wrap > .gacha-bar { order: 7; }
+  .wrap > .legend { order: 8; }
+  .wrap > .howto { order: 9; }
+  .wrap > footer { order: 10; }
+
+  /* ---- 标题：编辑式左对齐大字 ---- */
+  header { text-align: left; margin: 2px 0 12px; padding: 0 2px; position: relative; }
+  header::before {
+    content: "MIKU · STARLIGHT CATCH";
+    display: block; font-size: 10px; font-weight: 700;
+    letter-spacing: .44em; color: var(--miku-soft); opacity: .85;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: clamp(34px, 9.5vw, 44px); line-height: 1.08;
+    letter-spacing: .10em; font-weight: 900; color: var(--miku);
+    text-shadow: 0 0 26px rgba(57,197,187,.38);
+  }
+  h1 .pink { color: var(--star); text-shadow: 0 0 22px rgba(242,251,248,.28); }
+  .sub {
+    display: block; margin: 7px 0 0; font-size: 12.5px; letter-spacing: .06em;
+    color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  header::after {
+    content: ""; display: block; height: 1px; margin-top: 12px;
+    background: linear-gradient(90deg, var(--miku) 0, rgba(57,197,187,.35) 34%, var(--hair) 72%, transparent);
+  }
+
+  /* ---- 难度 / 模式：扁平分段，不再糖果胶囊 ---- */
+  .diff, .modes {
+    gap: 2px; padding: 3px; margin-bottom: 8px; border-radius: 13px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--hair);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .diff button, .modes button {
+    min-height: 36px; border-radius: 10px; padding: 0 2px;
+    font-size: 13px; font-weight: 700; letter-spacing: .04em;
+    color: var(--muted); white-space: nowrap; background: transparent;
+    box-shadow: none; text-shadow: none;
+  }
+  .diff button[aria-pressed="true"], .modes button[aria-pressed="true"] {
+    color: #04211e;
+    background: linear-gradient(180deg, #a8f5ea, var(--miku-soft) 55%, #4fd8cb);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 3px 10px rgba(57,197,187,.30);
+  }
+
+  /* ---- 选歌条：幽灵条，金字点缀 ---- */
+  .songbar { gap: 8px; margin-bottom: 10px; }
+  .songbar button { min-height: 40px; border-radius: 13px; font-size: 13.5px; }
+  .btn-songs {
+    color: var(--star); font-weight: 800; letter-spacing: .03em;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--hair-strong);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .btn-songs #curSongName { color: var(--gold); }
+  .btn-song-sub {
+    color: var(--muted); background: transparent;
+    border: 1px solid var(--hair);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  /* ---- HUD：细线分隔极简数字排，无盒子 ---- */
+  .hud {
+    gap: 0; margin-bottom: 10px; padding: 7px 0 8px;
+    border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+  }
+  .stat {
+    background: none; border: 0; border-radius: 0; padding: 0 2px;
+    box-shadow: none; overflow: visible;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .stat + .stat { border-left: 1px solid var(--hair); }
+  .stat::before { display: none; }
+  .stat .label {
+    font-size: 10px; letter-spacing: .30em; text-indent: .30em;
+    color: var(--faint); font-weight: 700;
+  }
+  .stat .value {
+    font-size: 23px; font-weight: 800; line-height: 1.2;
+    color: var(--star); text-shadow: none;
+  }
+  .stat.hot, .stat.fever, .stat.urgent { background: none; border-color: var(--hair); box-shadow: none; animation: none; }
+  .stat.hot .value { color: var(--gold); text-shadow: 0 0 14px rgba(255,217,94,.55); }
+  .stat.fever .value { color: #ffb7d9; text-shadow: 0 0 14px rgba(255,140,200,.6); }
+  .stat.urgent .value { color: #ff9d9d; }
+  #lives { padding-top: 3px; }
+  #best { color: var(--gold); }
+
+  /* ---- 舞台：细线边框 + 微光，图不再被糊 ---- */
+  .stage > canvas#game {
+    border-radius: 18px;
+    border: 1px solid var(--hair-strong);
+    box-shadow: 0 24px 54px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35),
+      0 0 44px rgba(57,197,187,.13);
+  }
+  .overlay {
+    border-radius: 18px; padding: 30px 22px 20px; gap: 10px;
+    background: linear-gradient(180deg, rgba(3,15,20,.62) 0%, rgba(3,15,20,.18) 42%, rgba(3,15,20,.30) 72%, rgba(3,15,20,.66) 100%);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  .overlay .big {
+    font-size: 31px; font-weight: 900; letter-spacing: .06em; color: var(--star);
+    text-shadow: 0 2px 18px rgba(0,0,0,.65), 0 0 30px rgba(57,197,187,.35);
+  }
+  .overlay p {
+    font-size: 13.5px; line-height: 1.85; color: rgba(226,246,242,.88);
+    text-shadow: 0 1px 10px rgba(0,0,0,.8);
+  }
+  .overlay .score-big { color: var(--gold); text-shadow: 0 2px 22px rgba(0,0,0,.6), 0 0 34px rgba(255,217,94,.45); }
+  .overlay .detail { color: var(--muted); }
+  .chip {
+    background: rgba(3,18,24,.72); border: 1px solid var(--hair-strong);
+    border-radius: 9px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .btn-pause {
+    background: rgba(3,18,24,.66); border: 1px solid var(--hair-strong);
+    color: var(--star); box-shadow: none;
+  }
+  .mode-tag { background: rgba(3,18,24,.72); border: 1px solid rgba(255,183,217,.5); color: #ffd3e6; box-shadow: none; }
+
+  /* ---- 控制区：开始是全场唯一实心主角 ---- */
+  .controls { gap: 8px; margin-top: 12px; grid-template-columns: 1.55fr 1fr 50px 50px; }
+  .controls button, .gacha-bar button {
+    border-radius: 16px; min-height: 54px;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    text-shadow: none;
+  }
+  .btn-main {
+    font-size: 18px; font-weight: 900; letter-spacing: .14em; text-indent: .14em;
+    color: #03231f;
+    background: linear-gradient(180deg, #b6f7ec 0%, var(--miku-soft) 42%, var(--miku) 100%);
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9),
+      0 10px 28px rgba(57,197,187,.38), 0 0 0 0 rgba(57,197,187,.45);
+    animation: mainBreath 2.6s ease-in-out infinite;
+  }
+  @keyframes mainBreath {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 28px rgba(57,197,187,.34), 0 0 0 0 rgba(57,197,187,.40); }
+    50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 34px rgba(57,197,187,.50), 0 0 0 7px rgba(57,197,187,0); }
+  }
+  .btn-demo, .btn-gacha, .btn-album, .btn-rank {
+    color: rgba(233,250,246,.92); font-weight: 800; letter-spacing: .05em;
+    background: rgba(255,255,255,.045);
+    border: 1px solid var(--hair-strong);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .btn-demo { font-size: 14px; }
+  .gacha-bar { gap: 8px; margin-top: 8px; }
+  .gacha-bar button { min-height: 46px; font-size: 14.5px; }
+  .btn-sound {
+    width: 50px; border-radius: 50% !important; color: var(--muted);
+    background: transparent; border: 1px solid var(--hair);
+    box-shadow: none; font-size: 17px;
+  }
+  .btn-sound.off { color: var(--faint); background: transparent; }
+
+  /* ---- 简繁切换：退到背景里 ---- */
+  .lang-switch {
+    background: rgba(3,18,24,.55); border: 1px solid var(--hair);
+    box-shadow: none; padding: 2px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .lang-switch button { min-width: 38px; min-height: 30px; font-size: 13px; color: var(--muted); }
+  .lang-switch button[aria-pressed="true"] {
+    color: #04211e; background: linear-gradient(180deg, #a8f5ea, #4fd8cb);
+  }
+
+  /* ---- 弹窗 / 面板：深空扁平，细线分隔 ---- */
+  .gacha-modal { background: rgba(2,9,13,.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .gacha-panel, .rank-panel {
+    border-radius: 22px; padding: 20px 16px 16px;
+    background: linear-gradient(180deg, #0a2833 0%, #05161f 100%);
+    border: 1px solid var(--hair-strong);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 28px 64px rgba(0,0,0,.6);
+  }
+  .gacha-panel h2 { font-size: 20px; letter-spacing: .10em; color: var(--star); }
+  .gacha-wallet { color: var(--gold); }
+  .gacha-rates, .song-note, .board-note { color: var(--faint); }
+  .btn-draw {
+    color: #3a2400; font-weight: 900; letter-spacing: .08em;
+    background: linear-gradient(180deg, #ffeeb0, var(--gold) 55%, #ffb03c);
+    border: 1px solid rgba(255,255,255,.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 8px 22px rgba(255,176,60,.32);
+  }
+  .btn-gclose, .rank-panel .btn-gclose {
+    color: var(--muted); background: transparent;
+    border: 1px solid var(--hair-strong); box-shadow: none;
+  }
+  .btn-dust { color: var(--muted); background: transparent; border: 1px solid var(--hair); }
+  .leaderboard, .rank-panel .leaderboard {
+    background: transparent; border: 0; box-shadow: none; border-radius: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .leaderboard h2 { color: var(--star); letter-spacing: .12em; }
+  .leaderboard li, .rank-panel .leaderboard li {
+    background: none; border: 0; border-bottom: 1px solid var(--hair);
+    border-radius: 0; min-height: 34px; color: rgba(233,250,246,.92);
+  }
+  .leaderboard li:nth-child(odd) { background: none; }
+  .rank-panel .leaderboard li:nth-child(1),
+  .rank-panel .leaderboard li:nth-child(2),
+  .rank-panel .leaderboard li:nth-child(3) { background: none; box-shadow: none; }
+  .leaderboard li.new { background: rgba(255,217,94,.10); box-shadow: inset 2px 0 0 var(--gold); }
+  .board-tabs button, .rank-panel .board-tabs button {
+    color: var(--muted); background: transparent;
+    border: 1px solid var(--hair); box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .board-tabs button.on, .rank-panel .board-tabs button.on {
+    color: #04211e; background: linear-gradient(180deg, #a8f5ea, #4fd8cb); border-color: transparent;
+  }
+  .song-card {
+    background: rgba(255,255,255,.03); border: 1px solid var(--hair); border-radius: 14px;
+  }
+  .song-card.sel { background: rgba(255,217,94,.08); border-color: rgba(255,217,94,.65); box-shadow: inset 2px 0 0 var(--gold); }
+  .song-icon { background: rgba(57,197,187,.12); border-radius: 10px; }
+  .song-search, .rank-form input, .sync-row input {
+    background: rgba(255,255,255,.04); border: 1px solid var(--hair-strong); border-radius: 13px;
+  }
+  .song-filters button, .album-filter button {
+    color: var(--muted); background: transparent; border: 1px solid var(--hair);
+  }
+  .song-filters button.on, .album-filter button.on {
+    color: #04211e; background: linear-gradient(180deg, #a8f5ea, #4fd8cb); border-color: transparent;
+  }
+  .pause-btns button { border-radius: 16px; }
+  .btn-resume {
+    color: #03231f; font-weight: 900;
+    background: linear-gradient(180deg, #b6f7ec, var(--miku-soft) 45%, var(--miku));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 26px rgba(57,197,187,.36);
+  }
+  .btn-pause-sub { color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--hair-strong); }
+  .legend { color: var(--muted); }
+  .howto, footer { color: var(--faint); }
+
+  /* ---- 移动端：标题在、舞台最大化 ---- */
+  @media (max-width: 640px) {
+    body { padding-top: max(env(safe-area-inset-top, 0px), 8px); }
+    .wrap { width: min(100vw - 16px, calc((100dvh - 374px) * 0.65625)); }
+    header { margin-bottom: 9px; }
+    h1 { font-size: 34px; }
+    .sub { display: none; }
+    .diff, .modes { margin-bottom: 7px; }
+    .diff button, .modes button { min-height: 35px; font-size: 12.5px; }
+    .songbar { margin-bottom: 8px; }
+    .songbar button { min-height: 38px; }
+    .hud { margin-bottom: 9px; padding: 6px 0 7px; }
+    .stat .value { font-size: 21px; }
+    .stage > canvas#game, .overlay { border-radius: 16px; }
+    .overlay { padding: 24px 18px 16px; }
+    .overlay .big { font-size: 27px; }
+    .controls { margin-top: 10px; grid-template-columns: 1.55fr 1fr 48px 48px; gap: 7px; }
+    .controls button { min-height: 54px; }
+    .btn-sound { width: 48px; }
+    .gacha-bar { margin-top: 7px; gap: 7px; }
+    .gacha-bar button { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-main { animation: none; }
+  }
+
+
+  /* ============================================================
+     排版重做 v2（2026-12-25）：学音游主界面，不学网页表单
+     原则来源：Project SEKAI（UI 退到边缘、角色/舞台占满画面、
+     只有 LIVE 按钮用渐变提优先级、底部全局菜单）、BanG Dream
+     （大演出按钮在角落、菜单收进角落）、Apple WWDC（主 CTA
+     必须全场最 dominant）、Cytus（玩法元素最大，分数贴边不抢戏）、
+     移动游戏主屏分区（顶部状态小、中央舞台、拇指区主行动、底部导航）。
+     ============================================================ */
+
+  /* ---- 全屏游戏画面：舞台是主角，占 69dvh ---- */
+  body { padding: 0; }
+  .wrap {
+    display: block; position: relative;
+    width: min(100vw, 540px); height: 100dvh; margin: 0 auto;
+    overflow: hidden;
+  }
+  .wrap > .stage {
+    position: absolute; top: 0; left: 0; right: 0; height: 69dvh; z-index: 1;
+  }
+  .stage > canvas#game {
+    height: 100%; width: auto; max-width: 100%; margin: 0 auto;
+    border: 0; border-radius: 0 0 30px 30px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 60px rgba(57,197,187,.16);
+  }
+  .overlay {
+    border-radius: 0 0 30px 30px;
+    padding: 208px 26px 30px; justify-content: flex-start;
+    background: linear-gradient(180deg, rgba(3,15,20,.55) 0%, rgba(3,15,20,.05) 34%, rgba(3,15,20,.12) 62%, rgba(3,15,20,.72) 100%);
+  }
+  .overlay .big { font-size: 30px; }
+  .chips { top: 196px; left: 12px; }
+  .btn-pause { top: 196px; right: 12px; }
+  .mode-tag { top: 200px; right: 64px; }
+
+  /* ---- 海报式标题：压在舞台上方，斜切大字 + 竖排角标 ---- */
+  .wrap > header {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 12;
+    margin: 0; padding: max(env(safe-area-inset-top, 0px), 16px) 18px 0;
+    pointer-events: none; text-align: left;
+  }
+  header::before { font-size: 10px; letter-spacing: .5em; margin-bottom: 2px; }
+  h1 {
+    font-size: clamp(42px, 11.5vw, 56px); line-height: 1.02; letter-spacing: .04em;
+    transform: rotate(-3deg); transform-origin: left center;
+    text-shadow: 0 3px 0 rgba(3,32,40,.85), 0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(57,197,187,.45);
+  }
+  h1 .pink {
+    color: transparent; -webkit-text-stroke: 2px var(--star);
+    text-shadow: 0 10px 30px rgba(0,0,0,.55);
+  }
+  .sub { display: none; }
+  header::after {
+    content: "STARLIGHT CATCH ✦ MIKU";
+    position: absolute; right: 12px; top: 132px; height: auto; margin: 0;
+    writing-mode: vertical-rl; letter-spacing: .52em;
+    font-size: 10px; font-weight: 700; color: var(--faint);
+    background: none;
+  }
+
+  /* ---- HUD 融进舞台边缘：分数左上、连击右上、其余小字居中 ---- */
+  .wrap > .hud {
+    position: absolute; top: 122px; left: 18px; right: 18px; z-index: 11;
+    display: flex; align-items: flex-start; gap: 10px;
+    margin: 0; padding: 0; border: 0; pointer-events: none;
+  }
+  .hud .stat { flex: 0 0 auto; text-align: center; border: 0 !important; padding: 0; }
+  .hud .stat:nth-child(1) { order: 1; text-align: left; margin-right: auto; }
+  .hud .stat:nth-child(2) { order: 5; text-align: right; margin-left: auto; }
+  .hud .stat:nth-child(3) { order: 2; }
+  .hud .stat:nth-child(4) { order: 3; }
+  .hud .stat:nth-child(5) { order: 4; }
+  .hud .stat .label {
+    font-size: 9.5px; letter-spacing: .34em; text-indent: .34em;
+    color: rgba(196,232,226,.75); text-shadow: 0 1px 8px rgba(0,0,0,.8);
+  }
+  .hud .stat .value {
+    font-size: 17px; font-weight: 800; color: var(--star);
+    text-shadow: 0 2px 12px rgba(0,0,0,.85);
+  }
+  .hud .stat:nth-child(1) .value,
+  .hud .stat:nth-child(2) .value { font-size: 31px; line-height: 1.1; }
+  #lives { font-size: 14px; padding-top: 4px; }
+  #best { color: var(--gold); }
+
+  /* ---- 难度/模式：舞台底部浮层，半压在舞台边缘上 ---- */
+  .wrap > .diff, .wrap > .modes {
+    position: absolute; top: calc(69dvh - 21px); z-index: 12;
+    height: 42px; margin: 0; padding: 3px;
+    background: rgba(3,18,24,.78);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: 0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  .wrap > .diff { left: 12px; width: 55%; }
+  .wrap > .modes { right: 12px; width: 41%; }
+  .diff button, .modes button { min-height: 34px; font-size: 12.5px; }
+
+  /* ---- 选歌：舞台下方一条幽灵 pill ---- */
+  .wrap > .songbar {
+    position: absolute; left: 12px; right: 12px; z-index: 10;
+    bottom: calc(188px + env(safe-area-inset-bottom, 0px));
+    margin: 0; gap: 8px;
+  }
+  .songbar button { min-height: 42px; }
+
+  /* ---- 开始：拇指区全场最大、唯一渐变实心（SEKAI 的 LIVE） ---- */
+  .wrap > .controls, .wrap > .gacha-bar { display: contents; }
+  .btn-main {
+    position: absolute; z-index: 12;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    width: min(78%, 350px); min-height: 68px;
+    font-size: 22px; letter-spacing: .18em; text-indent: .18em;
+    border-radius: 999px;
+  }
+  .btn-main:active:not(:disabled) { transform: translateX(-50%) scale(.96); }
+
+  /* ---- 底部全局菜单：一排圆形玻璃图标 + 小字标签 ---- */
+  .btn-demo, .btn-gacha, .btn-album, .btn-rank, .btn-sound {
+    position: absolute; z-index: 12;
+    bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    width: 54px; height: 54px; min-height: 54px; padding: 0;
+    border-radius: 50% !important;
+    font-size: 0; line-height: 1;
+    color: rgba(233,250,246,.94);
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--hair-strong);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 8px 20px rgba(0,0,0,.35);
+  }
+  .btn-demo { left: 16px; }
+  .btn-gacha {
+    left: calc(50% - 94px);
+    color: #3a2400;
+    background: linear-gradient(160deg, #ffeeb0, var(--gold) 55%, #ffb03c);
+    border-color: rgba(255,255,255,.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 10px 24px rgba(255,176,60,.35);
+  }
+  .btn-album { left: calc(50% - 27px); }
+  .btn-rank { left: calc(50% + 40px); }
+  #btnSound { right: 78px; }
+  #btnHaptic { right: 16px; }
+  .btn-demo::before, .btn-gacha::before, .btn-album::before,
+  .btn-rank::before, .btn-sound::before {
+    display: block; font-size: 22px; line-height: 54px; text-align: center;
+  }
+  .btn-demo::before { content: "👁"; }
+  .btn-gacha::before { content: "🎴"; }
+  .btn-album::before { content: "📖"; }
+  .btn-rank::before { content: "🏆"; }
+  #btnSound::before { content: "🔊"; }
+  #btnSound.off::before { content: "🔇"; }
+  #btnHaptic::before { content: "📳"; }
+  .btn-demo::after, .btn-gacha::after, .btn-album::after,
+  .btn-rank::after, .btn-sound::after {
+    position: absolute; top: 57px; left: 50%; transform: translateX(-50%);
+    width: 60px; text-align: center;
+    font-size: 10px; font-weight: 700; letter-spacing: .14em; text-indent: .14em;
+    color: var(--muted); pointer-events: none;
+  }
+  .btn-demo::after { content: "演示"; }
+  .btn-gacha::after { content: "抽卡"; color: var(--gold); }
+  .btn-album::after { content: "图鉴"; }
+  .btn-rank::after { content: "排名"; }
+  #btnSound::after { content: "声音"; }
+  #btnHaptic::after { content: "震动"; }
+
+  /* ---- 说明区退场：主界面不放说明书（overlay 里已有） ---- */
+  .wrap > .legend, .wrap > .howto, .wrap > footer { display: none; }
+
+  /* ---- 矮屏：舞台让一点，底部区不打架 ---- */
+  @media (max-height: 760px) {
+    .wrap > .stage { height: 60dvh; }
+    .wrap > .diff, .wrap > .modes { top: calc(60dvh - 21px); }
+    .overlay { padding-top: 178px; }
+    .chips, .btn-pause { top: 172px; }
+    .mode-tag { top: 176px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1 { transform: none; }
+  }
+
+
+  /* v2 修正：标题避开简繁切换、圆钮藏字特异性、竖排字让开连击 */
+  header::before { letter-spacing: .38em; }
+  h1 { font-size: clamp(36px, 9.2vw, 46px); letter-spacing: .02em; }
+  header::after { top: 178px; right: 7px; opacity: .8; }
+  .wrap > .hud { right: 30px; }
+  .controls .btn-demo, .gacha-bar .btn-gacha, .gacha-bar .btn-album,
+  .gacha-bar .btn-rank, .controls .btn-sound {
+    font-size: 0; width: 54px; height: 54px; min-height: 54px;
+  }
+
+  header::before { content: "MIKU · STARLIGHT"; }
+
+  /* ============================================================
+     配色靓丽版（2026-12-25）：初音演唱会主视觉
+     排版保留 v2，只换配色与光感：亮青绿舞台光 + 星光白
+     + 樱粉 + 金，饱和拉满，同色系和谐不乱炖。
+     ============================================================ */
+  :root {
+    --star: #ffffff;
+    --miku: #00c9b7;
+    --miku-soft: #5ff5df;
+    --gold: #ffc93c;
+    --pink: #ff7bac;
+    --ink-deep: #06333b;
+    --muted: rgba(6, 51, 59, .66);
+    --faint: rgba(6, 51, 59, .45);
+    --hair: rgba(0, 160, 150, .22);
+    --hair-strong: rgba(0, 160, 150, .38);
+  }
+  body {
+    color: var(--ink-deep);
+    background:
+      /* 舞台光束：两道斜切亮光 */
+      linear-gradient(112deg, transparent 52%, rgba(255,255,255,.55) 60%, rgba(95,245,223,.35) 64%, transparent 74%),
+      linear-gradient(68deg, transparent 58%, rgba(255,183,217,.40) 66%, rgba(255,255,255,.45) 70%, transparent 80%),
+      /* 星尘：更亮更大颗 */
+      radial-gradient(2px 2px at 12% 14%, #ffffff, transparent 60%),
+      radial-gradient(2.5px 2.5px at 82% 8%, #fff3b0, transparent 60%),
+      radial-gradient(2px 2px at 34% 38%, #ffffff, transparent 60%),
+      radial-gradient(2px 2px at 90% 34%, #ffd3e6, transparent 60%),
+      radial-gradient(2.5px 2.5px at 58% 60%, #ffffff, transparent 60%),
+      radial-gradient(2px 2px at 8% 70%, #b8fff2, transparent 60%),
+      radial-gradient(2px 2px at 44% 84%, #ffffff, transparent 60%),
+      radial-gradient(2px 2px at 94% 80%, #fff3b0, transparent 60%),
+      radial-gradient(2px 2px at 66% 24%, #ffffff, transparent 60%),
+      radial-gradient(2px 2px at 24% 54%, #ffd3e6, transparent 60%),
+      /* 光晕：顶部青绿、右下樱粉、左下金 */
+      radial-gradient(720px 460px at 50% -14%, rgba(0,229,199,.55), transparent 62%),
+      radial-gradient(560px 420px at 96% 104%, rgba(255,123,172,.45), transparent 62%),
+      radial-gradient(480px 360px at -6% 96%, rgba(255,201,60,.38), transparent 62%),
+      linear-gradient(180deg, #8ff7e4 0%, #c9fff3 34%, #eafff8 62%, #fff0f6 100%);
+    background-attachment: fixed;
+  }
+
+  /* 舞台图提亮增艳，overlay 改亮色光幕 */
+  .stage > canvas#game {
+    filter: brightness(1.48) saturate(1.65);
+    box-shadow: 0 26px 54px rgba(0,140,130,.38), 0 0 64px rgba(0,229,199,.45);
+  }
+  .overlay {
+    background: radial-gradient(420px 240px at 18% 0%, rgba(95,245,223,.38), transparent 65%), radial-gradient(420px 260px at 88% 6%, rgba(255,158,198,.34), transparent 65%), linear-gradient(180deg, rgba(0,90,95,.34) 0%, rgba(0,180,170,.06) 34%, rgba(255,150,190,.08) 62%, rgba(0,110,115,.40) 100%);
+  }
+  .overlay .big {
+    color: #ffffff;
+    text-shadow: 0 2px 0 rgba(0,140,130,.55), 0 6px 26px rgba(0,90,95,.55), 0 0 36px rgba(95,245,223,.75);
+  }
+  .overlay p { color: #ffffff; text-shadow: 0 1px 12px rgba(0,70,80,.85); }
+  .overlay .score-big { color: #ffe066; text-shadow: 0 2px 0 rgba(180,110,0,.45), 0 0 38px rgba(255,201,60,.8); }
+  .chip, .btn-pause { background: rgba(255,255,255,.82); color: var(--ink-deep); border-color: rgba(255,255,255,.9); }
+  .mode-tag { background: linear-gradient(120deg,#ff9ec6,#ff7bac); color: #fff; border-color: rgba(255,255,255,.8); }
+
+  /* 标题：渐变字 + 粉描边 */
+  header::before { color: #00796f; opacity: 1; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  h1 {
+    background: linear-gradient(92deg, #00b8a9 0%, #00e5c7 45%, #5ff5df 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 rgba(255,255,255,.85)) drop-shadow(0 10px 24px rgba(0,160,150,.45));
+    text-shadow: none;
+  }
+  h1 .pink {
+    background: linear-gradient(92deg, #ff7bac, #ffb3d1);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255,255,255,.9);
+  }
+  header::after { color: rgba(0,121,111,.75); }
+
+  /* HUD：白字亮光晕 */
+  .hud .stat .label { color: #eafffb; text-shadow: 0 1px 10px rgba(0,80,85,.9); }
+  .hud .stat .value { color: #ffffff; text-shadow: 0 2px 0 rgba(0,120,115,.6), 0 4px 18px rgba(0,90,95,.7), 0 0 24px rgba(95,245,223,.65); }
+  #best { color: #ffe066; }
+
+  /* 难度/模式浮层：白玻璃 + 鲜艳选中 */
+  .wrap > .diff, .wrap > .modes {
+    background: rgba(255,255,255,.86);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 14px 32px rgba(0,140,130,.30), inset 0 1px 0 #ffffff;
+  }
+  .diff button, .modes button { color: rgba(6,51,59,.62); }
+  .diff button[aria-pressed="true"] {
+    color: #ffffff;
+    background: linear-gradient(120deg, #00c9b7, #00e5c7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(0,201,183,.5);
+    text-shadow: 0 1px 6px rgba(0,100,95,.5);
+  }
+  .modes button[aria-pressed="true"] {
+    color: #ffffff;
+    background: linear-gradient(120deg, #ff7bac, #ffb03c);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(255,123,172,.5);
+    text-shadow: 0 1px 6px rgba(160,60,90,.5);
+  }
+
+  /* 选歌条：白玻璃，金字 */
+  .btn-songs {
+    color: var(--ink-deep);
+    background: rgba(255,255,255,.88);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 10px 26px rgba(0,140,130,.24), inset 0 1px 0 #ffffff;
+  }
+  .btn-songs #curSongName { color: #e8890c; }
+  .btn-song-sub {
+    color: rgba(6,51,59,.72);
+    background: rgba(255,255,255,.72);
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 10px 26px rgba(0,140,130,.20);
+  }
+
+  /* 开始：青绿→樱粉鲜艳渐变 + 双色光晕 */
+  .btn-main {
+    color: #ffffff;
+    background: linear-gradient(95deg, #00c9b7 0%, #00e5c7 38%, #ff9ec6 78%, #ff7bac 100%);
+    border: 2px solid rgba(255,255,255,.9);
+    text-shadow: 0 2px 10px rgba(0,100,95,.45);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.85),
+      0 14px 34px rgba(0,201,183,.5), 0 8px 30px rgba(255,123,172,.45);
+  }
+  @keyframes mainBreath {
+    0%, 100% { box-shadow: inset 0 2px 0 rgba(255,255,255,.85), 0 14px 34px rgba(0,201,183,.48), 0 8px 30px rgba(255,123,172,.42), 0 0 0 0 rgba(0,229,199,.5); }
+    50% { box-shadow: inset 0 2px 0 rgba(255,255,255,.85), 0 16px 40px rgba(0,201,183,.62), 0 10px 36px rgba(255,123,172,.58), 0 0 0 9px rgba(255,123,172,0); }
+  }
+
+  /* 底部圆钮：彩色玻璃，各有色相 */
+  .btn-demo, .btn-gacha, .btn-album, .btn-rank, .btn-sound {
+    color: var(--ink-deep);
+    border: 2px solid rgba(255,255,255,.95);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 12px 26px rgba(0,140,130,.28);
+  }
+  .btn-demo { background: linear-gradient(160deg, #d6f6ff, #8fe3ff); }
+  .btn-gacha { background: linear-gradient(160deg, #fff3b0, #ffc93c 60%, #ffb03c); color: #6b4200; }
+  .btn-album { background: linear-gradient(160deg, #ffe3ee, #ff9ec6); }
+  .btn-rank { background: linear-gradient(160deg, #fff0d6, #ffb26b); }
+  #btnSound { background: linear-gradient(160deg, #d9fff2, #5ff5df); }
+  #btnHaptic { background: linear-gradient(160deg, #ffe9e3, #ffb59e); }
+  .btn-demo::after, .btn-gacha::after, .btn-album::after,
+  .btn-rank::after, .btn-sound::after { color: rgba(6,51,59,.78); }
+  .btn-gacha::after { color: #b56a00; }
+
+  /* 简繁切换：白玻璃 */
+  .lang-switch {
+    background: rgba(255,255,255,.88); border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 8px 22px rgba(0,140,130,.28);
+  }
+  .lang-switch button { color: rgba(6,51,59,.6); }
+  .lang-switch button[aria-pressed="true"] {
+    color: #ffffff; background: linear-gradient(120deg,#00c9b7,#00e5c7);
+  }
+
+  /* 弹窗面板：亮色薄荷白 */
+  .gacha-modal { background: rgba(0,90,95,.45); }
+  .gacha-panel, .rank-panel {
+    color: var(--ink-deep);
+    background: linear-gradient(180deg, #ffffff 0%, #eafff8 55%, #fff0f6 100%);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: inset 0 2px 0 #ffffff, 0 28px 64px rgba(0,110,105,.40);
+  }
+  .gacha-panel h2, .leaderboard h2 { color: var(--ink-deep); }
+  .gacha-wallet { color: #e8890c; }
+  .gacha-rates, .song-note, .board-note, .overlay .detail { color: rgba(6,51,59,.55); }
+  .leaderboard li, .rank-panel .leaderboard li { color: var(--ink-deep); border-bottom-color: rgba(0,160,150,.18); }
+  .leaderboard li.new { background: rgba(255,201,60,.22); }
+  .board-tabs button, .rank-panel .board-tabs button,
+  .song-filters button, .album-filter button {
+    color: rgba(6,51,59,.66); background: rgba(255,255,255,.8); border-color: rgba(0,160,150,.25);
+  }
+  .board-tabs button.on, .rank-panel .board-tabs button.on,
+  .song-filters button.on, .album-filter button.on {
+    color: #ffffff; background: linear-gradient(120deg,#00c9b7,#00e5c7);
+  }
+  .song-card { background: rgba(255,255,255,.85); border-color: rgba(0,160,150,.20); }
+  .song-card.sel { background: rgba(255,201,60,.20); border-color: #ffc93c; }
+  .song-icon { background: rgba(0,229,199,.18); }
+  .song-search, .rank-form input, .sync-row input {
+    background: #ffffff; border-color: rgba(0,160,150,.30); color: var(--ink-deep);
+  }
+  .btn-gclose, .rank-panel .btn-gclose, .btn-dust {
+    color: rgba(6,51,59,.7); background: rgba(255,255,255,.85); border-color: rgba(0,160,150,.28);
+  }
+  .btn-resume {
+    color: #ffffff;
+    background: linear-gradient(95deg,#00c9b7,#00e5c7 45%,#ff7bac);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.85), 0 12px 30px rgba(0,201,183,.5);
+  }
+  .btn-pause-sub { color: rgba(6,51,59,.75); background: rgba(255,255,255,.88); border-color: rgba(0,160,150,.28); }
+  .stat.hot .value { color: #ffe066; }
+  .stat.fever .value { color: #ffb3d1; }
+
+  /* ============================================================
+     顶部修复 + 时间小部件（2026-12-25）
+     标题衬底提对比、简繁与月亮拉开、HUD 玻璃条不贴边；
+     左上 iOS 毛玻璃时间小部件，实时 HH:MM + 日期星期。
+     ============================================================ */
+  .time-widget {
+    position: absolute; z-index: 14;
+    top: max(env(safe-area-inset-top, 0px), 12px); left: 14px;
+    width: 138px; min-height: 58px; box-sizing: border-box;
+    padding: 8px 13px 7px; border-radius: 20px; pointer-events: none;
+    color: #ffffff;
+    background: linear-gradient(135deg, rgba(0,201,183,.72), rgba(0,145,155,.58) 58%, rgba(255,123,172,.58));
+    border: 1px solid rgba(255,255,255,.88);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -12px 24px rgba(255,255,255,.14), 0 12px 28px rgba(0,95,105,.34);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+  }
+  .time-widget .tw-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 8.5px; font-weight: 800; letter-spacing: .24em;
+    color: rgba(255,255,255,.88); text-shadow: 0 1px 6px rgba(0,70,80,.55);
+  }
+  .time-widget .tw-star { font-size: 11px; letter-spacing: 0; color: #ffe066; }
+  .time-widget .tw-clock {
+    margin-top: 1px; font-size: 29px; line-height: 1.02; font-weight: 850;
+    letter-spacing: .015em; font-variant-numeric: tabular-nums;
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    text-shadow: 0 2px 10px rgba(0,70,80,.48);
+  }
+  .time-widget .tw-date {
+    margin-top: 1px; font-size: 10.5px; line-height: 1.25; font-weight: 750;
+    letter-spacing: .08em; color: rgba(255,255,255,.96);
+    text-shadow: 0 1px 7px rgba(0,70,80,.62); white-space: nowrap;
+  }
+
+  /* 标题下移给小部件让位，整块加渐变暗角衬底 */
+  .wrap > header {
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 12px) + 84px);
+    padding-left: 20px; padding-right: 20px; padding-bottom: 34px;
+    background: linear-gradient(180deg, rgba(2,48,58,.50) 0%, rgba(2,48,58,.30) 58%, rgba(2,48,58,0) 100%);
+  }
+  header::before { display: none; }
+  h1 {
+    filter: drop-shadow(0 2px 0 rgba(2,58,64,.72)) drop-shadow(0 5px 14px rgba(0,45,55,.72)) drop-shadow(0 0 22px rgba(95,245,223,.42));
+  }
+  h1 .pink {
+    -webkit-text-stroke: 1px rgba(122,0,58,.38);
+    filter: drop-shadow(0 2px 0 rgba(122,0,58,.45)) drop-shadow(0 5px 14px rgba(90,0,45,.55));
+  }
+  header::after { top: 264px; }
+
+  /* 简繁切换与时间小部件同排、靠右独立成岛，避开标题与月亮主体 */
+  .lang-switch {
+    top: max(env(safe-area-inset-top, 0px), 14px); right: 14px;
+    padding: 3px; border-radius: 999px;
+    background: rgba(255,255,255,.92);
+    box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px rgba(0,80,90,.34);
+  }
+  .lang-switch button { min-width: 40px; min-height: 32px; }
+
+  /* HUD 改成内缩玻璃条：数字加大、标签清楚、四边留白 */
+  .wrap > .hud {
+    top: 200px; left: 16px; right: 16px;
+    align-items: center; gap: 8px;
+    padding: 8px 15px 9px; border-radius: 22px;
+    background: linear-gradient(180deg, rgba(2,54,64,.46), rgba(2,54,64,.30));
+    border: 1px solid rgba(255,255,255,.42);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 12px 28px rgba(0,55,65,.30);
+    -webkit-backdrop-filter: blur(12px) saturate(165%);
+    backdrop-filter: blur(12px) saturate(165%);
+  }
+  .hud .stat .label {
+    display: block; margin-bottom: 1px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .20em; text-indent: .20em;
+    color: rgba(234,255,251,.96); text-shadow: 0 1px 8px rgba(0,40,50,.95);
+    white-space: nowrap;
+  }
+  .hud .stat .value { display: block; font-size: 20px; line-height: 1.08; }
+  .hud .stat:nth-child(1) .value,
+  .hud .stat:nth-child(2) .value { font-size: 34px; line-height: 1.02; }
+  #lives { font-size: 15px; padding-top: 2px; letter-spacing: .06em; }
+
+  /* 顶部整体下移后，舞台内提示同步让位，避免压住 HUD */
+  .overlay { padding-top: 288px; }
+  .chips { top: 274px; }
+  .btn-pause { top: 274px; }
+  .mode-tag { top: 278px; }
+
+  @media (max-height: 760px) {
+    .wrap > header { padding-top: calc(max(env(safe-area-inset-top, 0px), 10px) + 74px); padding-bottom: 26px; }
+    .time-widget { width: 126px; min-height: 52px; padding: 7px 11px 6px; border-radius: 18px; }
+    .time-widget .tw-clock { font-size: 25px; }
+    .wrap > .hud { top: 182px; padding: 7px 13px 8px; }
+    .hud .stat:nth-child(1) .value, .hud .stat:nth-child(2) .value { font-size: 30px; }
+    .overlay { padding-top: 254px; }
+    .chips, .btn-pause { top: 242px; }
+    .mode-tag { top: 246px; }
+    header::after { top: 238px; }
+  }
+
+
+  /* ============================================================
+     顶部标题恢复原版观感（2026-12-25）
+     原版：居中、clamp(24px,6.5vw,32px)、800 字重、.06em 字距；
+     Miku 为 #b8fff4 青绿辉光，「星光接拍」为 #ffb7d9 粉色辉光，
+     下方 13px #9fd8d2 副标题。无眉题、无斜切、无竖排角标。
+     保留时间小部件、靓丽配色、HUD 玻璃条与现有排版结构，
+     仅给辉光补一层轻微深色投影，保证亮舞台上对比度。
+     ============================================================ */
+  .wrap > header {
+    text-align: center;
+    padding-left: 18px; padding-right: 18px; padding-bottom: 22px;
+    background: linear-gradient(180deg, rgba(2,48,58,.34) 0%, rgba(2,48,58,.16) 62%, rgba(2,48,58,0) 100%);
+  }
+  header::before, header::after { display: none; content: none; }
+  h1 {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: clamp(24px, 6.5vw, 32px); line-height: 1.2;
+    letter-spacing: .06em; font-weight: 800;
+    color: #b8fff4; background: none;
+    -webkit-background-clip: border-box; background-clip: border-box;
+    transform: none; filter: none;
+    text-shadow: 0 1px 3px rgba(2,48,58,.72), 0 0 18px rgba(57,197,187,.65);
+  }
+  h1 .pink {
+    color: #ffb7d9; background: none;
+    -webkit-background-clip: border-box; background-clip: border-box;
+    -webkit-text-stroke: 0; filter: none;
+    text-shadow: 0 1px 3px rgba(74,10,42,.66), 0 0 18px rgba(255,105,180,.55);
+  }
+  .sub {
+    display: block; margin: 4px 0 0;
+    font-size: 13px; line-height: 1.35; letter-spacing: normal;
+    color: #9fd8d2; text-align: center;
+    white-space: normal; overflow: visible; text-overflow: clip;
+    text-shadow: 0 1px 4px rgba(2,48,58,.78);
+  }
 </style>
 </head>
 <body>
 <div class="lang-switch" role="group" aria-label="语言切换 / 語言切換"><button type="button" id="langHans" aria-pressed="true">简</button><button type="button" id="langHant" aria-pressed="false">繁</button></div>
 <div class="wrap">
+  <div class="time-widget" aria-label="当前时间">
+    <div class="tw-top"><span>MIKU TIME</span><span class="tw-star" aria-hidden="true">✦</span></div>
+    <div class="tw-clock" id="twClock">--:--</div>
+    <div class="tw-date" id="twDate">--月--日 星期-</div>
+  </div>
   <header>
     <h1>Miku <span class="pink">星光接拍</span></h1>
     <p class="sub" id="subText">60 秒，跟着原创电子旋律的谱面接住星光音符 ♪</p>
@@ -4537,6 +5481,177 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
   window.__mikuLang = { get: function(){ return lang; }, set: applyLang, convert: convert };
+})();
+</script>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+/* ios-liquid-glass-2026-12-25: 独立撒花层，只观察 HUD/结算 DOM，不改原玩法逻辑。 */
+(function () {
+  var canvas = document.getElementById("confetti");
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  var colors = ["#39c5bb", "#7df0e1", "#ff8fb8", "#ffb7d9", "#ffd95e", "#ffb03c", "#eafffb"];
+  var particles = [], raf = 0, lastT = 0;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+
+  function add(x, y, vx, vy, life) {
+    var kind = Math.random();
+    particles.push({
+      x: x, y: y, vx: vx, vy: vy, life: life, t: 0,
+      size: 4 + Math.random() * 7,
+      color: colors[(Math.random() * colors.length) | 0],
+      shape: kind < .58 ? "rect" : (kind < .82 ? "circle" : "star"),
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - .5) * 14,
+      sway: Math.random() * Math.PI * 2
+    });
+  }
+  function burst(x, y, count, power) {
+    if (reduced && reduced.matches) return;
+    count = count || 70; power = power || 1;
+    for (var i = 0; i < count; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 1.9;
+      var v = (260 + Math.random() * 460) * power;
+      add(x, y, Math.cos(a) * v, Math.sin(a) * v, 1.5 + Math.random() * 1.15);
+    }
+    start();
+  }
+  function cannons(count) {
+    var h = window.innerHeight, w = window.innerWidth;
+    burst(8, h * .88, count, 1.08);
+    burst(w - 8, h * .88, count, 1.08);
+  }
+  function rain(count) {
+    if (reduced && reduced.matches) return;
+    for (var i = 0; i < count; i++) {
+      add(Math.random() * window.innerWidth, -20 - Math.random() * 180,
+        (Math.random() - .5) * 90, 120 + Math.random() * 180, 2.4 + Math.random() * 1.2);
+    }
+    start();
+  }
+  function drawStar(size) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var r = i % 2 ? size * .45 : size;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function frame(t) {
+    raf = 0;
+    var dt = Math.min(.034, lastT ? (t - lastT) / 1000 : .016);
+    lastT = t;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles = particles.filter(function (p) {
+      p.t += dt;
+      if (p.t >= p.life || p.y > window.innerHeight + 40) return false;
+      p.vy += 760 * dt;
+      p.vx *= Math.pow(.12, dt);
+      p.sway += dt * 7;
+      p.x += (p.vx + Math.sin(p.sway) * 34) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, (p.life - p.t) / .45));
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      if (p.shape === "circle") {
+        ctx.beginPath(); ctx.arc(0, 0, p.size * .42, 0, Math.PI * 2); ctx.fill();
+      } else if (p.shape === "star") {
+        drawStar(p.size * .72);
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size * .32, p.size, p.size * .64);
+      }
+      ctx.restore();
+      return true;
+    });
+    if (particles.length) raf = requestAnimationFrame(frame);
+    else { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); lastT = 0; }
+  }
+  function start() { if (!raf) raf = requestAnimationFrame(frame); }
+  function centerOf(el) {
+    if (!el) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  var comboEl = document.getElementById("combo");
+  var comboStat = document.getElementById("comboStat");
+  var lastCombo = comboEl ? (parseInt(comboEl.textContent, 10) || 0) : 0;
+  if (comboEl && window.MutationObserver) {
+    new MutationObserver(function () {
+      var combo = parseInt(comboEl.textContent, 10) || 0;
+      if (combo > lastCombo && combo % 10 === 0) {
+        var c = centerOf(comboStat || comboEl);
+        burst(c.x, c.y, Math.min(46 + combo, 120), combo >= 30 ? 1.12 : .92);
+      }
+      lastCombo = combo;
+    }).observe(comboEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  var overlay = document.getElementById("overlay");
+  var ovScore = document.getElementById("ovScore");
+  var ovRecord = document.getElementById("ovRecord");
+  var settlementShown = false;
+  function checkSettlement() {
+    if (!overlay || !ovScore) return;
+    var shown = !overlay.classList.contains("hidden") && ovScore.style.display !== "none";
+    if (shown && !settlementShown) {
+      settlementShown = true;
+      var score = parseInt(ovScore.textContent, 10) || 0;
+      var c = centerOf(ovScore);
+      if (ovRecord && ovRecord.classList.contains("on")) {
+        rain(110); cannons(85); burst(c.x, c.y, 90, 1.05);
+      } else if (score >= 700) {
+        cannons(75); burst(c.x, c.y, 80, 1);
+      } else if (score >= 450) {
+        burst(c.x, c.y, 95, 1);
+      } else if (score >= 220) {
+        burst(c.x, c.y, 65, .9);
+      } else {
+        burst(c.x, c.y, 38, .78);
+      }
+    } else if (!shown) {
+      settlementShown = false;
+    }
+  }
+  if (overlay && window.MutationObserver) {
+    var mo = new MutationObserver(checkSettlement);
+    mo.observe(overlay, { attributes: true, attributeFilter: ["class"] });
+    if (ovScore) mo.observe(ovScore, { attributes: true, attributeFilter: ["style"], childList: true, characterData: true, subtree: true });
+    if (ovRecord) mo.observe(ovRecord, { attributes: true, attributeFilter: ["class"] });
+  }
+  window.__mikuConfetti = { burst: burst, cannons: cannons, rain: rain };
+})();
+</script>
+<script>
+(function () {
+  var clockEl = document.getElementById("twClock");
+  var dateEl = document.getElementById("twDate");
+  if (!clockEl || !dateEl) return;
+  var weekHans = ["日", "一", "二", "三", "四", "五", "六"];
+  var weekHant = ["日", "一", "二", "三", "四", "五", "六"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function renderTimeWidget() {
+    var now = new Date();
+    var hant = /hant|tw|hk/i.test(document.documentElement.lang || "");
+    clockEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    dateEl.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日 " +
+      (hant ? "星期" : "星期") + (hant ? weekHant : weekHans)[now.getDay()];
+  }
+  renderTimeWidget();
+  window.setInterval(renderTimeWidget, 1000);
 })();
 </script>
 </body>
