@@ -1817,6 +1817,83 @@
     .btn-demo::after, .btn-gacha::after, .btn-album::after,
     .btn-rank::after, .btn-sound::after, #btnHaptic::after { top: 58px; }
   }
+
+  /* ============================================================
+     结算修复（2026-12-25 真机截图）：重叠三处
+     1. 简繁 fixed 钉在视口，页面一滑就压到 HUD 右端遮数字
+        → 改 absolute 随页面滚走，只待在顶栏。
+     2. 结算 overlay 半透明亮底 + 深色统计字看不清，内容超高
+        时 justify-content:center 把上下挤出舞台层层叠字
+        → 深色实底面板、白字、从顶部流式排、可滑。
+     3. 分镜 story-overlay 背景被后层 .overlay 亮色覆盖成半透明，
+        结算文字透出来和分镜按钮叠在一起
+        → 分镜恢复不透明深底、层级最高、按钮一行排开。
+     道具徽章/暂停钮在 overlay 显示时隐藏，不压标题。
+     ============================================================ */
+  .lang-switch { position: absolute; top: 14px; right: 10px; z-index: 20; }
+
+  /* 结算/菜单面板：深青实底，白字高对比，流式不重叠 */
+  #overlay {
+    z-index: 6;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 26px 22px 30px;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: linear-gradient(180deg, rgba(0,125,130,.20) 0%, rgba(0,180,170,.04) 38%, rgba(255,150,190,.10) 72%, rgba(0,115,120,.26) 100%);
+  }
+  /* 结算态（分数显示时）才换深色实底，主菜单保留舞台光幕 */
+  #overlay:has(> #ovScore[style*="block"]) {
+    background: linear-gradient(180deg, rgba(4,42,52,.94) 0%, rgba(6,58,66,.92) 55%, rgba(74,24,58,.92) 100%);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  #overlay > * { flex: 0 0 auto; }
+  #overlay .big { color: #ffffff; text-shadow: 0 2px 14px rgba(0,0,0,.55), 0 0 26px rgba(57,197,187,.55); }
+  #overlay .score-big { color: #ffd95e; }
+  #overlay p { color: #eafffb; text-shadow: 0 1px 8px rgba(0,0,0,.6); max-width: 100%; }
+  #overlay .detail {
+    color: #c9fff6; font-size: 14px; line-height: 1.9;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 14px; padding: 10px 14px; width: 100%; box-sizing: border-box;
+  }
+  #overlay .detail:empty { display: none; }
+  #overlay .credits { height: 76px; }
+  #overlay .rank-msg { color: #ffe98a !important; line-height: 1.6; max-width: 100%; }
+  #overlay .rank-form { width: 100%; }
+  #overlay .btn-story {
+    min-height: 48px; padding: 0 26px; margin: 2px auto 0;
+    color: #fff3c4; background: linear-gradient(135deg, #0e6b7a, #08394a);
+    border: 1px solid rgba(255,233,138,.55); border-radius: 999px;
+  }
+
+  /* overlay 显示时道具徽章/暂停/模式牌退场，不压标题 */
+  .stage:has(> #overlay:not(.hidden)) .chips,
+  .stage:has(> #overlay:not(.hidden)) .btn-pause,
+  .stage:has(> #overlay:not(.hidden)) .mode-tag,
+  .stage:has(> #storyOverlay:not(.hidden)) .chips,
+  .stage:has(> #storyOverlay:not(.hidden)) .btn-pause,
+  .stage:has(> #storyOverlay:not(.hidden)) .mode-tag { display: none !important; }
+
+  /* 结局分镜：不透明深底盖住结算层，内容流式可滑 */
+  #storyOverlay {
+    z-index: 9;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 26px 20px 30px;
+    overflow-y: auto; overscroll-behavior: contain;
+    background-color: #03141f;
+    background-image: radial-gradient(420px 260px at 82% 8%, rgba(255,240,180,.20), transparent 62%),
+      radial-gradient(520px 360px at 12% 88%, rgba(57,197,187,.22), transparent 65%),
+      linear-gradient(180deg, #04222f, #020e18);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  #storyOverlay > * { flex: 0 0 auto; }
+  #storyOverlay .frame-nav {
+    display: flex; flex-direction: row; gap: 10px;
+    width: min(340px, 100%); margin: 0 auto;
+  }
+  #storyOverlay .frame-nav button { flex: 1 1 0; min-width: 0; min-height: 48px; white-space: nowrap; }
+  #storyOverlay .btn-story-skip { min-height: 42px; padding: 0 22px; }
 </style>
 </head>
 <body>
