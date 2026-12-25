@@ -1894,6 +1894,339 @@
   }
   #storyOverlay .frame-nav button { flex: 1 1 0; min-width: 0; min-height: 48px; white-space: nowrap; }
   #storyOverlay .btn-story-skip { min-height: 42px; padding: 0 22px; }
+
+  /* ============================================================
+     iOS 版重做（2026-12-25 真机截图 17:52）
+     1. 顶栏两行：时间小部件/简繁一行，标题整行居中不再被夹。
+     2. HUD 白玻璃按比例分列，分数大、其余小，数字不重叠。
+     3. 底部 iOS 方圆角图标（统一白玻璃+符号图标），图例改
+        iOS 卡片列表，操作说明收进小字玻璃卡。
+     液态玻璃 / 大圆角 / 弹性按压 / 安全区 / iOS 字体栈，
+     靓丽青绿粉金保留。纯 CSS 追加，JS 玩法不动。
+     ============================================================ */
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(34px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ---- 顶栏第一行：时间小部件左、简繁右 ---- */
+  .time-widget {
+    top: calc(10px + env(safe-area-inset-top, 0px)); left: 12px;
+    width: 118px; min-height: 56px; padding: 7px 13px 6px;
+    border-radius: 20px;
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .lang-switch {
+    top: calc(16px + env(safe-area-inset-top, 0px)); right: 12px;
+    padding: 3px; border-radius: 999px;
+    background: rgba(255,255,255,.78); /* colors.surface-strong */
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 24px rgba(0,120,115,.22);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .lang-switch button {
+    min-width: 40px; min-height: 32px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; color: #4a6b6b;
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1), background .18s ease, color .18s ease;
+  }
+  .lang-switch button:active { transform: scale(.92); }
+  .lang-switch button[aria-pressed="true"] {
+    color: #ffffff; font-weight: 700;
+    background: linear-gradient(120deg, #00b8a9, #39c5bb);
+    box-shadow: 0 4px 12px rgba(0,184,169,.4);
+  }
+
+  /* ---- 标题整行居中（iOS 大标题），不再被左右夹 ---- */
+  .wrap > header {
+    margin: 0; min-height: 0;
+    padding: 74px 16px 10px;
+    display: block; text-align: center; background: none;
+    pointer-events: none;
+  }
+  h1 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 32px; line-height: 1.15;
+    font-weight: 800; letter-spacing: .06em; white-space: nowrap;
+    color: #0E7C74; /* colors.primary-deep */
+    text-shadow: 0 1px 0 rgba(255,255,255,.85), 0 0 22px rgba(57,197,187,.55);
+  }
+  h1 .pink {
+    color: #FF7BAC; /* colors.secondary */
+    text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 1px 3px rgba(120,20,60,.45), 0 0 22px rgba(255,123,172,.55);
+  }
+  .sub {
+    display: block; margin: 5px 0 0;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .02em;
+    color: #4a6b6b; text-shadow: 0 1px 0 rgba(255,255,255,.7);
+  }
+
+  /* ---- 难度/模式/选歌：iOS 分段控件白玻璃 ---- */
+  .wrap > .diff, .wrap > .modes, .wrap > .songbar {
+    margin-top: 10px; padding: 4px; gap: 4px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 24px rgba(0,120,115,.16);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .diff button, .modes button, .songbar button {
+    border-radius: 16px; min-height: 42px;
+    font-weight: 600; color: #33565a;
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1), background .18s ease, color .18s ease;
+  }
+  .diff button:active, .modes button:active, .songbar button:active { transform: scale(.95); }
+  .diff button[aria-pressed="true"] {
+    color: #ffffff; font-weight: 700;
+    background: linear-gradient(120deg, #00b8a9, #39c5bb);
+    box-shadow: 0 6px 16px rgba(0,184,169,.38);
+  }
+  .modes button[aria-pressed="true"] {
+    color: #ffffff; font-weight: 700;
+    background: linear-gradient(120deg, #ff7bac, #ffb03c);
+    box-shadow: 0 6px 16px rgba(255,123,172,.38);
+  }
+
+  /* ---- HUD：白玻璃条，比例分列，数字永不重叠 ---- */
+  .wrap > .hud {
+    display: flex; align-items: center; gap: 0;
+    margin: 10px 0 10px; padding: 10px 6px 11px;
+    border-radius: 24px;
+    background: rgba(255,255,255,.55); /* colors.surface */
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 14px 30px rgba(0,120,115,.20);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .hud .stat {
+    flex: 1 1 0; min-width: 0; padding: 0 4px;
+    text-align: center; background: transparent; border: 0;
+  }
+  .hud .stat:nth-child(1) { flex-grow: 1.55; }  /* 分数 */
+  .hud .stat:nth-child(2) { flex-grow: .85; }   /* 连击 */
+  .hud .stat:nth-child(3) { flex-grow: .95; }   /* 命 */
+  .hud .stat:nth-child(4) { flex-grow: .85; }   /* 时间 */
+  .hud .stat:nth-child(5) { flex-grow: 1.25; }  /* 最佳 */
+  .hud .stat .label {
+    display: block; margin: 0 0 2px;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em; text-indent: 0;
+    color: #6b8a8a; text-shadow: none; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .hud .stat .value {
+    display: block; line-height: 1.05; white-space: nowrap;
+    font-size: 19px; font-weight: 800; color: #173a3a;
+    font-variant-numeric: tabular-nums; text-shadow: none;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .hud .stat:nth-child(1) .value { font-size: 29px; color: #0b6b64; }
+  .hud .stat:nth-child(2) .value { font-size: 23px; color: #e7548f; }
+  .hud .stat:nth-child(5) .value { font-size: 21px; color: #b56a00; }
+  #lives { font-size: 14px; padding-top: 5px; letter-spacing: .1em; color: #ff5a7a; }
+  #lives .heart.off { color: rgba(23,58,58,.22); }
+
+  /* ---- 开始按钮：iOS 胶囊 ---- */
+  .wrap > .controls { gap: 18px 34px; margin-top: 16px; }
+  .btn-main {
+    min-height: 52px; border-radius: 999px; /* components.button-primary height */ font-size: 21px; font-weight: 800;
+    letter-spacing: .1em; text-indent: .1em;
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn-main:active:not(:disabled) { transform: scale(.96); }
+
+  /* ---- 底部图标：iOS 方圆角 App 图标，统一白玻璃+符号 ---- */
+  .wrap > .gacha-bar { gap: 34px; margin: 40px 0 34px; }
+  .wrap .controls .btn-demo, .wrap .controls .btn-sound,
+  .wrap .gacha-bar .btn-gacha, .wrap .gacha-bar .btn-album, .wrap .gacha-bar .btn-rank {
+    flex: 0 0 54px; width: 54px; height: 54px; min-height: 54px; margin: 0;
+    border-radius: 16px !important; font-size: 0;
+    background: rgba(255,255,255,.78); /* colors.surface-strong */
+    border: 1px solid rgba(255,255,255,.92);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 10px 22px rgba(0,120,115,.20);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .wrap .controls .btn-demo:active, .wrap .controls .btn-sound:active,
+  .wrap .gacha-bar .btn-gacha:active, .wrap .gacha-bar .btn-album:active,
+  .wrap .gacha-bar .btn-rank:active { transform: scale(.9); }
+  .btn-demo::before, .btn-gacha::before, .btn-album::before,
+  .btn-rank::before, .btn-sound::before, #btnHaptic::before {
+    display: block; line-height: 54px; font-size: 24px; font-weight: 700;
+    text-align: center;
+  }
+  .btn-demo::before { content: "▶"; color: #0b8f86; font-size: 21px; }
+  .btn-gacha::before { content: "✦"; color: #e8890c; }
+  .btn-album::before { content: "▦"; color: #e7548f; font-size: 22px; }
+  .btn-rank::before { content: "★"; color: #e8890c; }
+  #btnSound::before { content: "♪"; color: #0b8f86; }
+  #btnSound.off::before { content: "✕"; color: #9db8b8; font-size: 20px; }
+  #btnHaptic::before { content: "≋"; color: #e7548f; }
+  .btn-demo::after, .btn-gacha::after, .btn-album::after,
+  .btn-rank::after, .btn-sound::after, #btnHaptic::after {
+    top: 59px; width: 64px;
+    font-size: 11px; font-weight: 600; letter-spacing: .06em; text-indent: .06em;
+    color: #33565a; white-space: nowrap;
+  }
+  .btn-gacha::after { color: #b56a00; }
+
+  /* ---- 图例：iOS 卡片列表 ---- */
+  .wrap > .legend {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; /* spacing.card-gap */
+    margin-top: 8px; padding: 0; text-align: left;
+  }
+  .wrap > .legend::before {
+    content: "ITEMS"; grid-column: 1 / -1;
+    margin: 6px 4px 0;
+    font-size: 11px; font-weight: 700; letter-spacing: .22em; color: #6b8a8a;
+  }
+  .legend > span {
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 16px; border-radius: 16px; /* rounded.lg */
+    font-size: 13px; font-weight: 600; color: #33565a; white-space: nowrap;
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 18px rgba(0,120,115,.13);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .legend > span:last-child { grid-column: 1 / -1; }
+  .legend b { font-weight: 800; }
+  .legend b.note { color: #0b8f86; } .legend b.star { color: #b56a00; }
+  .legend b.bomb { color: #e5484d; } .legend b.magnet { color: #8a5cf6; }
+  .legend b.shield { color: #0b7ea4; } .legend b.double { color: #e7548f; }
+  .legend b.fever { color: #e8890c; }
+
+  /* ---- 操作说明：小字玻璃卡，不堆大段文字 ---- */
+  .wrap > .howto {
+    display: block; margin: 16px 0 0; padding: 16px; /* spacing.glass-padding */
+    border-radius: 24px; /* rounded.xl */ text-align: left;
+    font-size: 12.5px; line-height: 1.7; color: #4a6b6b;
+    background: rgba(255,255,255,.55); /* colors.surface */
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 18px rgba(0,120,115,.13);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .wrap > .howto::before {
+    content: "HOW TO PLAY"; display: block; margin-bottom: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .22em; color: #6b8a8a;
+  }
+  .wrap > footer {
+    margin-top: 14px; text-align: center;
+    font-size: 11.5px; color: #6b8a8a;
+  }
+
+  #btnSound, #btnHaptic { background: rgba(255,255,255,.78); }
+  @media (max-width: 400px) {
+    .time-widget { width: 108px; }
+    .wrap > header { padding-top: 70px; }
+    h1 { font-size: 28px; }
+    .hud .stat:nth-child(1) .value { font-size: 26px; }
+    .hud .stat:nth-child(2) .value { font-size: 21px; }
+    .hud .stat .value { font-size: 17px; }
+    .wrap > .controls, .wrap > .gacha-bar { gap: 18px 26px; }
+    .legend > span { font-size: 12px; padding: 10px 11px; }
+  }
+
+  /* ---- iOS 底部悬浮圆形导航（液态玻璃胶囊 tab bar） ---- */
+  body { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+  .wrap { padding-bottom: 18px; }
+  .wrap > .controls { display: block; margin-top: 16px; }
+  .wrap > .controls .btn-main { width: 100%; }
+  .ios-nav {
+    position: fixed; z-index: 60;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: min(430px, calc(100vw - 24px));
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    padding: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.62);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(57,197,187,.18), 0 22px 44px rgba(14,90,86,.28), 0 4px 14px rgba(255,123,172,.20);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(26px) saturate(190%);
+  }
+  .ios-nav button {
+    position: relative; min-width: 0; height: 62px; min-height: 62px; margin: 0; padding: 7px 0 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 0; border-radius: 999px; background: transparent;
+    font-size: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .22s cubic-bezier(.34,1.56,.64,1), background .2s ease, box-shadow .2s ease;
+  }
+  .ios-nav button::before {
+    display: block; line-height: 1; font-size: 23px; font-weight: 700; text-align: center;
+  }
+  .ios-nav button::after {
+    position: static; width: auto; margin-top: 3px;
+    font-size: 10.5px; font-weight: 650; letter-spacing: .04em; line-height: 1;
+    color: #33565a; white-space: nowrap; transform: none;
+  }
+  .ios-nav .btn-demo::before { content: "▶"; color: #0b8f86; font-size: 20px; }
+  .ios-nav .btn-gacha::before { content: "✦"; color: #e8890c; }
+  .ios-nav .btn-album::before { content: "▦"; color: #e7548f; font-size: 21px; }
+  .ios-nav .btn-rank::before { content: "★"; color: #e8890c; }
+  .ios-nav #btnSound::before { content: "♪"; color: #0b8f86; }
+  .ios-nav #btnSound.off::before { content: "✕"; color: #9db8b8; font-size: 19px; }
+  .ios-nav #btnHaptic::before { content: "≋"; color: #e7548f; }
+  .ios-nav .btn-demo::after { content: "演示"; }
+  .ios-nav .btn-gacha::after { content: "抽卡"; color: #b56a00; }
+  .ios-nav .btn-album::after { content: "图鉴"; }
+  .ios-nav .btn-rank::after { content: "排名"; }
+  .ios-nav #btnSound::after { content: "声音"; }
+  .ios-nav #btnHaptic::after { content: "震动"; }
+  .ios-nav button:active { transform: scale(.88); }
+  .ios-nav button.nav-on {
+    background: linear-gradient(135deg, rgba(57,197,187,.34), rgba(255,183,217,.42));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 18px rgba(57,197,187,.28);
+  }
+  .ios-nav button.nav-on::after { color: #0e5f59; font-weight: 800; }
+  .ios-nav button:focus-visible { outline: 3px solid rgba(57,197,187,.65); outline-offset: 2px; }
+  .ios-nav button:disabled { opacity: .45; }
+  @media (max-width: 400px) {
+    .ios-nav { width: calc(100vw - 16px); padding: 6px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .ios-nav button { height: 58px; min-height: 58px; }
+    .ios-nav button::before { font-size: 21px; }
+    .ios-nav button::after { font-size: 10px; }
+  }
+
+  .ios-nav > button { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  .ios-nav > button::after { position: static !important; transform: none !important; }
+  .ios-nav > button.nav-on { background: linear-gradient(135deg, rgba(57,197,187,.34), rgba(255,183,217,.42)) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 18px rgba(57,197,187,.28) !important; }
+
+  .ios-nav > button { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; width: auto !important; margin: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .ios-nav > button::before { line-height: 1 !important; }
+
+  .ios-nav > button::after { width: auto !important; letter-spacing: .04em !important; text-indent: 0 !important; }
+
+  .ios-nav > button { grid-column: auto !important; grid-row: auto !important; justify-self: stretch !important; align-self: stretch !important; }
+
+  /* ---- Threads 液态拉伸指示器（借鉴 liquidglass 效果，纯 CSS/JS 复刻） ---- */
+  .ios-nav { overflow: visible; }
+  .ios-nav .nav-lens {
+    position: absolute; z-index: 0; top: 8px; bottom: 8px; left: 8px;
+    width: calc((100% - 16px) / 6);
+    border-radius: 999px; pointer-events: none;
+    background: linear-gradient(135deg, rgba(57,197,187,.38), rgba(255,183,217,.48));
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), inset 0 -8px 16px rgba(255,123,172,.22), 0 10px 22px rgba(57,197,187,.30);
+    -webkit-backdrop-filter: blur(14px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(190%);
+    transform: translateX(0) scaleX(1);
+    transform-origin: center;
+    transition: transform .55s cubic-bezier(.34,1.45,.64,1);
+    will-change: transform;
+  }
+  .ios-nav .nav-lens.stretch { transition-duration: .28s; }
+  .ios-nav .nav-lens.dragging { transition: none; }
+  .ios-nav > button { z-index: 1; }
+  .ios-nav > button.nav-on { background: transparent !important; box-shadow: none !important; }
+  .ios-nav > button.nav-on::before { transform: scale(1.12); }
+  .ios-nav > button::before { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
 </style>
 </head>
 <body>
@@ -1985,10 +2318,73 @@
 
   <div class="controls">
     <button class="btn-main" id="btnPlay" type="button">▶ 开始玩</button>
+  </div>
+  <nav class="ios-nav" aria-label="底部导航"><span class="nav-lens" aria-hidden="true"></span>
     <button class="btn-demo" id="btnDemo" type="button">看 Miku 自己玩</button>
+    <button class="btn-gacha" id="btnGacha" type="button">🎴 抽卡</button>
+    <button class="btn-album" id="btnAlbum" type="button">📖 图鉴</button>
+    <button class="btn-rank" id="btnRank" type="button">🏆 排名</button>
     <button class="btn-sound" id="btnSound" type="button" aria-label="静音开关">🔊</button>
     <button class="btn-sound" id="btnHaptic" type="button" aria-label="震动开关" title="触觉震动开关（安卓有效）">📳</button>
-  </div>
+  </nav>
+  <script>
+  // iOS 底部导航液态拉伸指示器（仅视觉，不改玩法逻辑）
+  (function () {
+    var nav = document.querySelector(".ios-nav");
+    if (!nav) return;
+    var lens = nav.querySelector(".nav-lens");
+    var btns = Array.prototype.slice.call(nav.querySelectorAll("button"));
+    var cur = 0, drag = null;
+    function cellW() { return (nav.clientWidth - 16) / btns.length; }
+    function move(i, stretch) {
+      cur = Math.max(0, Math.min(btns.length - 1, i));
+      btns.forEach(function (x, j) { x.classList.toggle("nav-on", j === cur); });
+      if (!lens) return;
+      lens.classList.remove("dragging");
+      if (stretch) {
+        lens.classList.add("stretch");
+        lens.style.transform = "translateX(" + (cur * cellW()) + "px) scaleX(1.5) scaleY(.92)";
+        setTimeout(function () {
+          lens.classList.remove("stretch");
+          lens.style.transform = "translateX(" + (cur * cellW()) + "px) scaleX(1) scaleY(1)";
+        }, 190);
+      } else {
+        lens.style.transform = "translateX(" + (cur * cellW()) + "px) scaleX(1) scaleY(1)";
+      }
+    }
+    move(0, false);
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      move(btns.indexOf(b), true);
+    });
+    nav.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, moved: false };
+    });
+    nav.addEventListener("pointermove", function (e) {
+      if (!drag || !lens) return;
+      if (Math.abs(e.clientX - drag.x) < 14) return;
+      drag.moved = true;
+      var r = nav.getBoundingClientRect();
+      var x = Math.max(0, Math.min(r.width - 16 - cellW(), e.clientX - r.left - 8 - cellW() / 2));
+      lens.classList.add("dragging");
+      lens.style.transform = "translateX(" + x + "px) scaleX(1.45) scaleY(.92)";
+      drag.x = e.clientX; drag.pos = x;
+    });
+    function endDrag(e) {
+      if (!drag) return;
+      var wasDrag = drag.moved, pos = drag.pos;
+      drag = null;
+      if (!wasDrag) return;
+      var i = Math.round((pos || 0) / cellW());
+      move(i, true);
+      if (btns[cur] && !btns[cur].disabled) btns[cur].click();
+    }
+    nav.addEventListener("pointerup", endDrag);
+    nav.addEventListener("pointercancel", endDrag);
+    window.addEventListener("resize", function () { move(cur, false); });
+  })();
+  </script>
   <script>
   // 早期启动兜底：主脚本较大，慢网下页面先渲染、按钮尚无绑定时点击不能没反应。
   // 加载中点「开始玩/演示」先排队，主脚本就绪后自动开局；按钮文案提示加载状态。
@@ -2006,12 +2402,6 @@
   })();
   </script>
 
-
-  <div class="gacha-bar">
-    <button class="btn-gacha" id="btnGacha" type="button">🎴 抽卡</button>
-    <button class="btn-album" id="btnAlbum" type="button">📖 图鉴</button>
-    <button class="btn-rank" id="btnRank" type="button">🏆 排名</button>
-  </div>
 
   <div class="legend">
     <span><b class="note">♪ 音符</b> +10</span>
