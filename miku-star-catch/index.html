@@ -1562,6 +1562,157 @@
     white-space: normal; overflow: visible; text-overflow: clip;
     text-shadow: 0 1px 4px rgba(2,48,58,.78);
   }
+
+  /* ============================================================
+     排版修复（2026-12-25 真机反馈）：流式一屏布局
+     旧版舞台高度绑 69dvh、画布宽度由高度反推，内嵌浏览器
+     高度一缩舞台就变窄留边；HUD 绝对定位横在舞台中段切画面。
+     新版：网格流式排版，舞台占满宽度吃剩余高度，HUD 在
+     标题下方、舞台顶部边缘之上，不再压舞台。画布 object-fit
+     cover 填满舞台（锚定底部保篮子），不拉伸变形。
+     ============================================================ */
+  .wrap {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
+    width: min(100vw, 540px); height: 100dvh; margin: 0 auto;
+    overflow: hidden;
+  }
+  /* 顶栏：时间小部件左、标题居中、简繁右，一行装下 */
+  .time-widget {
+    top: max(env(safe-area-inset-top, 0px), 8px); left: 10px;
+    width: 112px; min-height: 52px; padding: 6px 11px 5px; border-radius: 17px;
+  }
+  .time-widget .tw-clock { font-size: 24px; }
+  .time-widget .tw-date { font-size: 9.5px; }
+  .lang-switch { top: max(env(safe-area-inset-top, 0px), 12px); right: 10px; }
+  .lang-switch button { min-width: 34px; min-height: 30px; }
+  .wrap > header {
+    grid-column: 1 / -1; grid-row: 1;
+    position: static; margin: 0;
+    padding: calc(max(env(safe-area-inset-top, 0px), 8px) + 8px) 96px 4px 128px;
+    background: none; text-align: center; pointer-events: none;
+    min-height: 68px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  h1 { font-size: clamp(23px, 6.2vw, 29px); white-space: nowrap; }
+  .sub { display: none; }
+  /* HUD：标题下方、舞台顶部边缘的亮玻璃条，不压舞台 */
+  .wrap > .hud {
+    grid-column: 1 / -1; grid-row: 2;
+    position: static; margin: 2px 12px 0; padding: 6px 16px 7px;
+    border-radius: 20px;
+    background: linear-gradient(95deg, rgba(0,190,175,.88), rgba(0,160,180,.82) 55%, rgba(255,123,172,.78));
+    border: 1px solid rgba(255,255,255,.9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 24px rgba(0,140,130,.32);
+    -webkit-backdrop-filter: blur(12px) saturate(170%);
+    backdrop-filter: blur(12px) saturate(170%);
+  }
+  .hud .stat { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .hud .stat::before { display: none; }
+  .hud .stat .label { font-size: 10px; }
+  .hud .stat .value { font-size: 19px; }
+  .hud .stat:nth-child(1) .value,
+  .hud .stat:nth-child(2) .value { font-size: 30px; }
+  /* 舞台：占满宽度，吃掉剩余高度，左右不留边 */
+  .wrap > .stage {
+    grid-column: 1 / -1; grid-row: 3;
+    position: relative; top: auto; left: auto; right: auto;
+    width: 100%; height: auto; min-height: 0; margin-top: 8px;
+    overflow: hidden; border-radius: 26px;
+    background: linear-gradient(180deg, #37e0cd 0%, #7fe8dd 42%, #ffd3e6 100%);
+    box-shadow: 0 22px 46px rgba(0,140,130,.34), 0 0 54px rgba(0,229,199,.42);
+  }
+  .stage > canvas#game {
+    display: block; width: 100%; height: 100%; max-width: none; margin: 0;
+    aspect-ratio: auto; object-fit: cover; object-position: 50% 84%;
+    border: 0; border-radius: 26px;
+    filter: brightness(2.02) saturate(1.96) contrast(1.02);
+    box-shadow: none;
+  }
+  /* 演唱会光幕：舞台上叠亮色光束（screen 混合，只提亮不压暗） */
+  .wrap > .stage::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    border-radius: 26px; mix-blend-mode: screen;
+    background:
+      linear-gradient(104deg, transparent 46%, rgba(170,255,244,.46) 58%, transparent 70%),
+      linear-gradient(76deg, transparent 52%, rgba(255,196,226,.42) 64%, transparent 76%),
+      radial-gradient(520px 300px at 50% -6%, rgba(150,255,238,.58), transparent 66%),
+      radial-gradient(340px 200px at 96% 96%, rgba(255,170,205,.30), transparent 68%),
+      radial-gradient(300px 190px at 2% 92%, rgba(255,225,150,.28), transparent 68%);
+  }
+  .overlay {
+    inset: 0; border-radius: 26px; z-index: 3;
+    padding: 22px 26px; justify-content: center;
+    background: linear-gradient(180deg, rgba(0,125,130,.20) 0%, rgba(0,180,170,.04) 38%, rgba(255,150,190,.10) 72%, rgba(0,115,120,.26) 100%);
+  }
+  .chips { top: 12px; left: 12px; z-index: 4; }
+  .btn-pause { top: 12px; right: 12px; z-index: 4; }
+  .mode-tag { top: 14px; right: 62px; z-index: 4; }
+  /* 难度/模式一行并排，舞台下方 */
+  .wrap > .diff, .wrap > .modes {
+    position: static; top: auto; height: 42px; margin-top: 8px; padding: 3px;
+  }
+  .wrap > .diff { grid-column: 1 / span 7; grid-row: 4; margin-left: 12px; margin-right: 5px; width: auto; }
+  .wrap > .modes { grid-column: 8 / span 5; grid-row: 4; margin-left: 5px; margin-right: 12px; width: auto; }
+  /* 选歌条 */
+  .wrap > .songbar {
+    grid-column: 1 / -1; grid-row: 5;
+    position: static; margin: 7px 12px 0; gap: 8px;
+  }
+  .songbar button { min-height: 40px; }
+  /* 开始按钮 + 底部圆钮：流式排布，不再绝对定位 */
+  .wrap > .controls, .wrap > .gacha-bar { display: contents; }
+  .btn-main {
+    grid-column: 1 / -1; grid-row: 6;
+    position: static; left: auto; bottom: auto; transform: none;
+    justify-self: center; width: min(80%, 360px); min-height: 58px;
+    margin-top: 9px; font-size: 21px;
+  }
+  .btn-main:active:not(:disabled) { transform: scale(.96); }
+  .btn-demo, .btn-gacha, .btn-album, .btn-rank, .btn-sound {
+    grid-row: 7; position: relative; bottom: auto; left: auto; right: auto;
+    justify-self: center; align-self: start;
+    width: 54px; height: 54px; min-height: 54px;
+    margin: 10px 0 calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .btn-demo { grid-column: 1 / span 2; }
+  .btn-gacha { grid-column: 3 / span 2; left: auto; }
+  .btn-album { grid-column: 5 / span 2; left: auto; }
+  .btn-rank { grid-column: 7 / span 2; left: auto; }
+  #btnSound { grid-column: 9 / span 2; right: auto; }
+  #btnHaptic { grid-column: 11 / span 2; right: auto; }
+  .wrap > .legend, .wrap > .howto, .wrap > footer { display: none; }
+  /* 窄屏：顶栏三件套收紧不打架 */
+  @media (max-width: 400px) {
+    .time-widget { width: 98px; padding: 5px 9px 4px; }
+    .time-widget .tw-clock { font-size: 20px; }
+    .time-widget .tw-date { font-size: 8.5px; }
+    .wrap > header { padding-left: 112px; padding-right: 84px; min-height: 60px; }
+    h1 { font-size: 21px; }
+    .lang-switch button { min-width: 30px; min-height: 28px; }
+    .hud .stat:nth-child(1) .value, .hud .stat:nth-child(2) .value { font-size: 26px; }
+  }
+  /* 矮屏（内嵌浏览器）：底部区收紧，舞台优先 */
+  @media (max-height: 760px) {
+    .wrap > header { min-height: 66px; }
+    .time-widget { min-height: 48px; }
+    .time-widget .tw-clock { font-size: 21px; }
+    .wrap > .hud { padding: 4px 14px 5px; }
+    .hud .stat:nth-child(1) .value, .hud .stat:nth-child(2) .value { font-size: 25px; }
+    .hud .stat .value { font-size: 16px; }
+    .wrap > .diff, .wrap > .modes { height: 38px; margin-top: 6px; }
+    .wrap > .songbar { margin-top: 5px; }
+    .songbar button { min-height: 36px; }
+    .btn-main { min-height: 50px; margin-top: 7px; font-size: 19px; }
+    .btn-demo, .btn-gacha, .btn-album, .btn-rank, .btn-sound {
+      width: 48px; height: 48px; min-height: 48px; margin-top: 8px;
+    }
+    .btn-demo::before, .btn-gacha::before, .btn-album::before,
+    .btn-rank::before, .btn-sound::before { line-height: 48px; font-size: 20px; }
+    .btn-demo::after, .btn-gacha::after, .btn-album::after,
+    .btn-rank::after, .btn-sound::after { top: 51px; }
+  }
 </style>
 </head>
 <body>
