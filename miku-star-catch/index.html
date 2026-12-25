@@ -2227,6 +2227,72 @@
   .ios-nav > button.nav-on { background: transparent !important; box-shadow: none !important; }
   .ios-nav > button.nav-on::before { transform: scale(1.12); }
   .ios-nav > button::before { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+
+  /* ---- 底部导航只留四项 + 声音/震动移侧边 + 弹窗关闭修复 ---- */
+  .ios-nav { grid-template-columns: repeat(4, 1fr); width: min(400px, calc(100vw - 24px)); }
+  .ios-nav .nav-lens { width: calc((100% - 16px) / 4); }
+  .side-tools {
+    position: fixed; z-index: 55; right: 10px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .side-tools > button {
+    position: relative !important; left: auto !important; right: auto !important;
+    top: auto !important; bottom: auto !important; grid-column: auto !important; grid-row: auto !important;
+    width: 54px !important; height: 54px !important; min-height: 54px !important; margin: 0 !important;
+    padding: 6px 0 4px !important; border-radius: 999px !important;
+    display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 0 !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    background: rgba(255,255,255,.62) !important; /* colors.surface + 玻璃 */
+    border: 1px solid rgba(255,255,255,.95) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 12px 26px rgba(14,90,86,.24) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    transition: transform .22s cubic-bezier(.34,1.56,.64,1), opacity .2s ease;
+  }
+  .side-tools > button:active { transform: scale(.88); }
+  .side-tools > button:focus-visible { outline: 3px solid rgba(57,197,187,.65); outline-offset: 2px; }
+  .side-tools > button::before {
+    display: block !important; line-height: 1 !important; font-size: 20px !important; font-weight: 700; text-align: center;
+  }
+  .side-tools > button::after {
+    position: static !important; width: auto !important; margin-top: 2px; transform: none !important;
+    font-size: 9.5px !important; font-weight: 650; letter-spacing: .04em; text-indent: 0 !important;
+    line-height: 1; color: #33565a; white-space: nowrap;
+  }
+  .side-tools #btnSound::before { content: "♪"; color: #0b8f86; }
+  .side-tools #btnSound.off::before { content: "✕"; color: #9db8b8; font-size: 17px !important; }
+  .side-tools #btnHaptic::before { content: "≋"; color: #e7548f; }
+  .side-tools #btnHaptic.off::before { content: "✕"; color: #9db8b8; font-size: 17px !important; }
+  .side-tools #btnSound::after { content: "声音"; }
+  .side-tools #btnHaptic::after { content: "震动"; }
+  @media (max-width: 400px) {
+    .side-tools { right: 8px; gap: 8px; }
+    .side-tools > button { width: 50px !important; height: 50px !important; min-height: 50px !important; }
+  }
+
+  /* 弹窗层级高于底部导航(60)，面板底部避开导航区，关闭钮常驻右上角 */
+  .gacha-modal {
+    z-index: 80;
+    padding: 14px 14px calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+  .gacha-panel { position: relative; max-height: calc(100dvh - 128px); }
+  .gacha-panel h2 { padding: 0 44px; }
+  .modal-x {
+    position: sticky; top: 0; z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; min-height: 38px;
+    margin: -6px -4px -38px auto; padding: 0;
+    border-radius: 999px; border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.72);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 8px 18px rgba(14,90,86,.22);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    color: #0e5f59; font-size: 22px; font-weight: 700; line-height: 1;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  .modal-x:active { transform: scale(.88); }
+  .modal-x:focus-visible { outline: 3px solid rgba(57,197,187,.65); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -2324,9 +2390,11 @@
     <button class="btn-gacha" id="btnGacha" type="button">🎴 抽卡</button>
     <button class="btn-album" id="btnAlbum" type="button">📖 图鉴</button>
     <button class="btn-rank" id="btnRank" type="button">🏆 排名</button>
+  </nav>
+  <div class="side-tools" aria-label="声音与震动">
     <button class="btn-sound" id="btnSound" type="button" aria-label="静音开关">🔊</button>
     <button class="btn-sound" id="btnHaptic" type="button" aria-label="震动开关" title="触觉震动开关（安卓有效）">📳</button>
-  </nav>
+  </div>
   <script>
   // iOS 底部导航液态拉伸指示器（仅视觉，不改玩法逻辑）
   (function () {
@@ -2419,7 +2487,8 @@
 
 <div class="gacha-modal" id="rankModal" role="dialog" aria-label="排行榜">
   <div class="gacha-panel rank-panel">
-      <section class="leaderboard" aria-label="排行榜">
+    <button class="modal-x" type="button" data-close-modal aria-label="关闭">×</button>
+          <section class="leaderboard" aria-label="排行榜">
         <h2 id="boardTitle">🏆 联机排名 TOP 10</h2>
         <div class="board-tabs">
           <button type="button" id="tabOnline" class="on">🌐 联机</button>
@@ -2439,7 +2508,8 @@
 </div>
 <div class="gacha-modal" id="songModal" role="dialog" aria-label="选歌">
   <div class="gacha-panel song-panel">
-    <h2>🎵 选歌</h2>
+    <button class="modal-x" type="button" data-close-modal aria-label="关闭">×</button>
+        <h2>🎵 选歌</h2>
     <div class="gacha-wallet" id="songCount"></div>
     <div class="song-tools">
       <input class="song-search" id="songSearch" type="search" placeholder="搜歌名 / 风格…" aria-label="搜索曲目" />
@@ -2455,6 +2525,7 @@
 </div>
 <div class="gacha-modal" id="gachaModal" role="dialog" aria-label="抽卡">
   <div class="gacha-panel">
+    <button class="modal-x" type="button" data-close-modal aria-label="关闭">×</button>
     <h2 id="gachaTitle">🎴 星光卡池</h2>
     <div class="gacha-wallet" id="gachaWallet"></div>
     <div class="gacha-rates" id="gachaRates"></div>
@@ -2469,6 +2540,7 @@
 </div>
 <div class="gacha-modal" id="albumModal" role="dialog" aria-label="卡片图鉴">
   <div class="gacha-panel">
+    <button class="modal-x" type="button" data-close-modal aria-label="关闭">×</button>
     <h2>📖 星光图鉴</h2>
     <div class="gacha-wallet" id="albumWallet"></div>
     <div class="sync-row">
@@ -6375,6 +6447,17 @@
   renderTimeWidget();
   window.setInterval(renderTimeWidget, 1000);
 })();
+</script>
+<script>
+  // 弹窗右上角 × 关闭（仅 UI，不改玩法；点空白处关闭已由主脚本处理）
+  (function () {
+    document.querySelectorAll("[data-close-modal]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.closest(".gacha-modal");
+        if (m) m.classList.remove("on");
+      });
+    });
+  })();
 </script>
 </body>
 </html>
