@@ -716,6 +716,132 @@ button,input{touch-action:manipulation}
   font-size:11.5px;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
 .photo-cell .mine-badge{position:absolute;left:6px;bottom:6px;z-index:2;color:#fff;font-size:10.5px;font-weight:700;
   padding:2.5px 8px;border-radius:999px;background:rgba(20,26,34,.55);backdrop-filter:blur(10px)}
+
+/* ===== stringers.io motion pack: spring(response,damping) -> CSS linear() =====
+   shared-element-card-expand .5/.8 · dynamic-pill-toast .5/.7 + island .4/.45
+   contextual-quick-action-popover .34/.6 · multi-detent-spring-sheet .42/.84
+   blur-scale-modal-dialog .42/.55 · swipe-to-action-spring-row .36/.84
+   liquid-glass-floating-tabbar w20/z.42 · heart-particle-spray-burst k380/c17
+   send-paper-plane press w15/z.72 launch w20/z.42 · press .26/.62 */
+:root{
+  --sp-open:cubic-bezier(.3,1.12,.36,1);
+  --sp-banner:cubic-bezier(.3,1.18,.38,1);
+  --sp-island:cubic-bezier(.32,1.45,.4,1);
+  --sp-pop:cubic-bezier(.3,1.32,.4,1);
+  --sp-sheet:cubic-bezier(.32,1.06,.36,1);
+  --sp-alert:cubic-bezier(.3,1.35,.4,1);
+  --sp-row:cubic-bezier(.32,1.06,.36,1);
+  --sp-lens:cubic-bezier(.3,1.5,.4,1);
+  --sp-heart:cubic-bezier(.3,1.5,.4,1);
+  --sp-press:cubic-bezier(.3,1.3,.4,1);
+}
+@supports (transition-timing-function:linear(0,1)){
+:root{
+  --sp-open:linear(0.000, 0.066 3.6%, 0.211 7.1%, 0.380 10.7%, 0.543 14.3%, 0.682 17.9%, 0.793 21.4%, 0.875 25.0%, 0.933 28.6%, 0.972 32.1%, 0.995 35.7%, 1.008 39.3%, 1.014 42.9%, 1.015 46.4%, 1.014 50.0%, 1.012 53.6%, 1.009 57.1%, 1.007 60.7%, 1.005 64.3%, 1.003 67.9%, 1.002 71.4%, 1.001 75.0%, 1.000 78.6%, 1.000);
+  --sp-banner:linear(0.000, 0.067 3.6%, 0.220 7.1%, 0.403 10.7%, 0.580 14.3%, 0.732 17.9%, 0.852 21.4%, 0.938 25.0%, 0.994 28.6%, 1.027 32.1%, 1.042 35.7%, 1.046 39.3%, 1.042 42.9%, 1.035 46.4%, 1.027 50.0%, 1.018 53.6%, 1.012 57.1%, 1.006 60.7%, 1.003 64.3%, 1.000 67.9%, 0.999 71.4%, 0.998 78.6%, 1.000);
+  --sp-island:linear(0.000, 0.104 3.6%, 0.343 7.1%, 0.623 10.7%, 0.875 14.3%, 1.061 17.9%, 1.169 21.4%, 1.205 25.0%, 1.189 28.6%, 1.142 32.1%, 1.085 35.7%, 1.031 39.3%, 0.991 42.9%, 0.967 46.4%, 0.958 50.0%, 0.960 53.6%, 0.969 57.1%, 0.981 60.7%, 0.992 64.3%, 1.001 67.9%, 1.006 71.4%, 1.008 75.0%, 1.004 82.1%, 1.000);
+  --sp-pop:linear(0.000, 0.069 3.6%, 0.230 7.1%, 0.428 10.7%, 0.622 14.3%, 0.790 17.9%, 0.921 21.4%, 1.011 25.0%, 1.065 28.6%, 1.090 32.1%, 1.094 35.7%, 1.085 39.3%, 1.068 42.9%, 1.049 46.4%, 1.031 50.0%, 1.016 53.6%, 1.005 57.1%, 0.997 60.7%, 0.993 64.3%, 0.991 67.9%, 0.992 75.0%, 0.996 82.1%, 1.000);
+  --sp-sheet:linear(0.000, 0.065 3.6%, 0.207 7.1%, 0.372 10.7%, 0.529 14.3%, 0.664 17.9%, 0.771 21.4%, 0.853 25.0%, 0.911 28.6%, 0.951 32.1%, 0.977 35.7%, 0.993 39.3%, 1.002 42.9%, 1.006 46.4%, 1.008 50.0%, 1.007 53.6%, 1.005 60.7%, 1.003 67.9%, 1.001 75.0%, 1.000);
+  --sp-alert:linear(0.000, 0.101 3.6%, 0.325 7.1%, 0.579 10.7%, 0.805 14.3%, 0.972 17.9%, 1.074 21.4%, 1.120 25.0%, 1.124 28.6%, 1.104 32.1%, 1.073 35.7%, 1.042 39.3%, 1.016 42.9%, 0.998 46.4%, 0.988 50.0%, 0.984 53.6%, 0.985 57.1%, 0.988 60.7%, 0.992 64.3%, 0.996 67.9%, 0.999 71.4%, 1.001 78.6%, 1.000);
+  --sp-row:var(--sp-sheet);
+  --sp-lens:linear(0.000, 0.105 3.6%, 0.349 7.1%, 0.637 10.7%, 0.899 14.3%, 1.091 17.9%, 1.201 21.4%, 1.234 25.0%, 1.210 28.6%, 1.153 32.1%, 1.086 35.7%, 1.024 39.3%, 0.979 42.9%, 0.953 46.4%, 0.945 50.0%, 0.951 53.6%, 0.964 57.1%, 0.980 60.7%, 0.994 64.3%, 1.005 67.9%, 1.011 71.4%, 1.013 75.0%, 1.008 82.1%, 1.000);
+  --sp-heart:linear(0.000, 0.104 3.6%, 0.346 7.1%, 0.630 10.7%, 0.886 14.3%, 1.075 17.9%, 1.183 21.4%, 1.218 25.0%, 1.198 28.6%, 1.147 32.1%, 1.085 35.7%, 1.028 39.3%, 0.986 42.9%, 0.961 46.4%, 0.952 50.0%, 0.956 53.6%, 0.967 57.1%, 0.980 60.7%, 0.993 64.3%, 1.003 67.9%, 1.008 71.4%, 1.010 75.0%, 1.004 82.1%, 1.000);
+  --sp-press:linear(0.000, 0.069 3.6%, 0.228 7.1%, 0.422 10.7%, 0.613 14.3%, 0.778 17.9%, 0.906 21.4%, 0.995 25.0%, 1.050 28.6%, 1.077 32.1%, 1.083 35.7%, 1.077 39.3%, 1.063 42.9%, 1.047 46.4%, 1.031 50.0%, 1.017 53.6%, 1.007 57.1%, 1.000 60.7%, 0.996 64.3%, 0.993 67.9%, 0.995 78.6%, 1.000);
+}}
+/* dynamic island: liquid expand/shrink */
+.island{transition:width .52s var(--sp-island),height .52s var(--sp-island)}
+.island .isl-ic{animation:islPop .5s var(--sp-pop) both}
+.island .live-txt{animation:islPop .5s var(--sp-pop) both}
+@keyframes islPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+/* notification pill banner: drop-in with rebound, swipe-up to dismiss */
+#banner{transition:transform .56s var(--sp-banner),opacity .3s;touch-action:none}
+#banner.dragging{transition:none}
+#banner .banner-in{will-change:transform}
+/* app open shared-element handled in JS (WAAPI); press feedback spring release */
+.appicon{transition:transform .36s var(--sp-press),filter .18s}
+.appbtn:active .appicon{transform:scale(.86);transition-duration:.09s}
+.dock .appbtn:active .appicon{transform:scale(1.16) translateY(-5px)}
+.lime-tab svg{transition:transform .42s var(--sp-lens)}
+.lime-tab:active svg{transform:scale(.78);transition-duration:.09s}
+.lime-tab.on svg{animation:tabPop .46s var(--sp-lens) both}
+@keyframes tabPop{from{transform:scale(.72)}to{transform:scale(1)}}
+.send-btn{transition:transform .36s var(--sp-press),background .16s}
+.send-btn:active{transform:scale(.8);transition-duration:.08s;opacity:1}
+.plane-fly{position:absolute;z-index:170;pointer-events:none;color:#06c755;filter:drop-shadow(0 3px 6px rgba(6,120,60,.35))}
+/* chat bubble pop */
+.row{animation:msgPop .46s var(--sp-pop) both;transform-origin:8% 100%}
+.row.me{transform-origin:92% 100%}
+@keyframes msgPop{from{opacity:0;transform:translateY(10px) scale(.72)}to{opacity:1;transform:none}}
+.row.fresh{animation:msgPop .46s var(--sp-pop) both!important}
+/* sheet + alert */
+.sheet{animation:sheetUp .52s var(--sp-sheet);touch-action:pan-y;will-change:transform}
+@keyframes sheetUp{from{transform:translateY(62%)}to{transform:none}}
+.sheet.dragging{animation:none;transition:none}
+.sheet.snapback{transition:transform .46s var(--sp-sheet)}
+.overlay{backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);animation:ovIn .34s ease both}
+@keyframes ovIn{from{opacity:0;backdrop-filter:blur(0px)}to{opacity:1;backdrop-filter:blur(7px)}}
+.alert-card{animation:alertIn .52s var(--sp-alert)}
+@keyframes alertIn{from{opacity:0;transform:scale(.78) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+/* long-press jiggle edit mode + contextual popover */
+@keyframes jiggle{0%{transform:rotate(-1.7deg)}50%{transform:rotate(1.7deg)}100%{transform:rotate(-1.7deg)}}
+.jiggling .appbtn .appicon,.jiggling .widget,.jiggling .photo-widget{animation:jiggle .24s ease-in-out infinite}
+.jiggling .appbtn:nth-child(2n) .appicon{animation-delay:-.12s}
+.jiggling .appbtn:nth-child(3n) .appicon{animation-duration:.28s}
+.ctx-menu{position:absolute;z-index:165;width:218px;border-radius:22px;padding:6px;
+  background:rgba(252,252,254,.78);backdrop-filter:blur(30px) saturate(200%);-webkit-backdrop-filter:blur(30px) saturate(200%);
+  box-shadow:0 22px 54px rgba(20,38,62,.34),inset 0 0 0 .5px rgba(255,255,255,.7);
+  animation:ctxIn .44s var(--sp-pop) both;color:var(--label)}
+@keyframes ctxIn{from{opacity:0;transform:scale(.55) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.ctx-head{display:flex;align-items:center;gap:10px;padding:9px 11px 8px;font-weight:700;font-size:15.5px}
+.ctx-head .appicon{width:36px;height:36px;border-radius:9px;animation:none}
+.ctx-head small{display:block;font-weight:500;color:var(--label2);font-size:12px}
+.ctx-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;
+  font-size:15.5px;font-weight:500;min-height:46px}
+.ctx-item:active{background:rgba(120,140,170,.16);transform:none;opacity:1}
+.ctx-item.red{color:var(--red)}
+.ctx-item svg{flex:none;color:var(--label2)}
+.ctx-item.red svg{color:var(--red)}
+.ctx-sep{height:.5px;background:var(--sep);margin:3px 10px}
+/* swipe-to-action rows */
+.conv-wrap{position:relative;overflow:hidden;background:#fff}
+.conv-actions{position:absolute;top:0;right:0;bottom:0;display:flex}
+.conv-actions button{width:68px;color:#fff;font-size:14.5px;font-weight:600;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px}
+.conv-actions .act-pin{background:#ff9500}
+.conv-actions .act-del{background:#ff3b30}
+.conv{position:relative;z-index:1;touch-action:pan-y;will-change:transform}
+.conv.snapping{transition:transform .46s var(--sp-row)}
+/* heart burst */
+.photo-toolbar button{position:relative}
+.photo-toolbar button.fav svg{animation:heartPop .5s var(--sp-heart) both}
+@keyframes heartPop{from{transform:scale(.4)}to{transform:scale(1)}}
+.burst-p{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;
+  pointer-events:none;z-index:5}
+/* photo zoom */
+.photo-stage img{transition:transform .5s var(--sp-open)}
+.photo-stage.zoomed{cursor:zoom-out}
+.photo-stage.zoomed img{transition:transform .5s var(--sp-open)}
+/* control center sliders spring fill */
+.cc-slider .fill{transition:height .34s var(--sp-sheet)}
+.cc-slider .cc-ic{transition:transform .34s var(--sp-pop)}
+.cc-toggle{transition:background .25s,transform .38s var(--sp-press)}
+.cc-toggle:active{transform:scale(.86);transition-duration:.08s}
+/* toast pill pop */
+.toast{transition:transform .48s var(--sp-pop),opacity .28s}
+/* camera fullscreen-restore button */
+.cam-fs{position:absolute;top:calc(var(--sbh,56px) + 8px);right:15px;z-index:20;width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  background:rgba(25,32,42,.42);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4);animation:ctxIn .44s var(--sp-pop) both}
+.cam-fs:active{transform:scale(.88)}
+/* home paging + dots spring */
+.home-pages{transition:transform .52s var(--sp-sheet)}
+.dots i{transition:transform .4s var(--sp-pop),background .25s}
+.switch{transition:background .3s var(--sp-sheet)}
+.switch::after{transition:left .42s var(--sp-pop)}
+@media (prefers-reduced-motion:reduce){
+  .jiggling .appbtn .appicon,.jiggling .widget,.jiggling .photo-widget{animation:none}
+}
 </style>
 </head>
 <body>
@@ -1243,13 +1369,13 @@ var SAVE_KEY="linchuan-game-v2";
 var state=null;
 function freshState(){ return {day:1,phase:"play",loggedIn:false,answers:{},blankReq:false,blankAccepted:false,
  escapeStep:-1,escapeLog:[],langOverride:null,reduceMotion:window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,
- finished:false,seenDay2:false,sloganSeen:false,sent:{},found:{},favs:{},wrongCount:0,wrongDay:{},escapeFails:0,hinted:{},guideShown:false,dayBanner:{},bestFound:0,fsHintSeen:false,camMonster:true,userPhotos:[]}; }
+ finished:false,seenDay2:false,sloganSeen:false,sent:{},found:{},favs:{},wrongCount:0,wrongDay:{},escapeFails:0,hinted:{},guideShown:false,dayBanner:{},bestFound:0,fsHintSeen:false,camFsHintSeen:false,readUpTo:{},unreadExtra:{},camMonster:true,userPhotos:[]}; }
 function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){} }
 function load(){ try{var s=localStorage.getItem(SAVE_KEY); if(s){state=JSON.parse(s);
   var f=freshState(); for(var k in f) if(state[k]===undefined) state[k]=f[k];
   if(!state.sent||typeof state.sent!=="object") state.sent={};
   if(!Array.isArray(state.userPhotos))state.userPhotos=[];
-  ["found","favs","hinted","dayBanner","wrongDay"].forEach(function(k){if(!state[k]||typeof state[k]!=="object")state[k]={};});
+  ["found","favs","hinted","dayBanner","wrongDay","readUpTo","unreadExtra"].forEach(function(k){if(!state[k]||typeof state[k]!=="object")state[k]={};});
   return;}}catch(e){} state=freshState(); }
 load();
 var view="lock", viewArg=null, chatTab="chats", browserTab="home", docOpen=null, draft={};
@@ -1402,8 +1528,38 @@ var APP_DEFS=[
  {id:"reminders",icon:"reminders",bg:"#ffffff",label:"reminders"},
  {id:"school",icon:"school",bg:"linear-gradient(165deg,#c0272d,#8f171f)",label:"schoolSite"}
 ];
+/* unread: story messages light up per day until the chat is opened; persisted */
+function convUnread(c){
+  var base=0;
+  if(c.id==="friend")base=1;
+  else if(c.id==="blank")base=state.phase==="escape"?1:(state.day>=2?2:0);
+  var readDay=(state.readUpTo&&state.readUpTo[c.id])||0;
+  var n=(readDay<state.day||state.phase==="escape"&&readDay<99)?base:0;
+  if(state.phase==="escape"&&c.id==="blank"&&readDay>=99)n=0;
+  n+=(state.unreadExtra&&state.unreadExtra[c.id])||0;
+  return n;
+}
+function totalUnreadCount(){
+  var n=(state.blankReq&&!state.blankAccepted&&state.phase==="play")?1:0;
+  CONVS.filter(convVisible).forEach(function(c){n+=convUnread(c);});
+  return n;
+}
+function markRead(id){
+  if(!id)return;
+  if(!state.readUpTo)state.readUpTo={};
+  if(!state.unreadExtra)state.unreadExtra={};
+  state.readUpTo[id]=state.phase==="escape"?99:state.day;
+  delete state.unreadExtra[id];
+  save();
+}
+function bumpUnread(id){
+  if(view==="chatroom"&&viewArg===id)return;
+  if(!state.unreadExtra)state.unreadExtra={};
+  state.unreadExtra[id]=(state.unreadExtra[id]||0)+1;
+  save();
+}
 function appBadge(id){
-  if(id==="lime"){ if(state.phase==="escape")return 1; if(state.blankReq&&!state.blankAccepted)return 1; return state.day; }
+  if(id==="lime")return totalUnreadCount();
   if(id==="browser")return state.finished?1:(state.phase==="play"?1:0);
   if(id==="photos"&&state.day>=2)return 1;
   return 0;
@@ -1495,6 +1651,69 @@ function isStandalone(){
       ||navigator.standalone);
   }catch(e){ return false; }
 }
+/* PWA display-mode only (added to home screen) — camera permission can't kick this out */
+function isPWA(){
+  try{
+    if(navigator.standalone)return true;
+    if(!window.matchMedia)return false;
+    if(window.matchMedia("(display-mode: standalone)").matches)return true;
+    /* home-screen launch with manifest display:fullscreen has no fullscreenElement */
+    if(window.matchMedia("(display-mode: fullscreen)").matches&&!inFullscreen())return true;
+    return false;
+  }catch(e){ return false; }
+}
+function fsSupported(){
+  var el=document.documentElement;
+  return !!(el.requestFullscreen||el.webkitRequestFullscreen);
+}
+function inFullscreen(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+/* Camera permission dialogs can force-exit fullscreen; remember the user wanted it
+   and re-enter on the next touch (requestFullscreen needs a user gesture). */
+var fsWanted=false, fsArmCleanup=null;
+function requestFs(silent){
+  var el=document.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req){
+    if(!silent)toast(tr(["这台设备不支持网页全屏：请用分享菜单「添加到主屏幕」",
+               "這台裝置不支援網頁全螢幕：請用分享選單「加入主畫面」",
+               "この端末は全画面に対応していません。共有メニューから「ホーム画面に追加」してください"]));
+    return;
+  }
+  fsWanted=true;
+  function fail(){
+    if(!silent)toast(tr(["全屏被浏览器拒绝了，可「添加到主屏幕」再打开","全螢幕被瀏覽器拒絕了，可「加入主畫面」再開啟","全画面が拒否されました。「ホーム画面に追加」して開いてください"]));
+  }
+  try{
+    var r=req.call(el,{navigationUI:"hide"});
+    if(r&&r.catch)r.catch(function(){
+      try{ var r2=req.call(el); if(r2&&r2.catch)r2.catch(fail); }
+      catch(e){ fail(); }
+    });
+  }catch(e){
+    try{ req.call(el); }catch(e2){ fail(); }
+  }
+}
+function disarmFsRecovery(){
+  if(fsArmCleanup){fsArmCleanup();fsArmCleanup=null;}
+}
+function armFsRecovery(){
+  if(isPWA()||inFullscreen()||!fsSupported()||fsArmCleanup)return;
+  var phone=$("phone"); if(!phone)return;
+  var done=false;
+  function onTouch(){
+    if(done)return; done=true; disarmFsRecovery();
+    if(!inFullscreen()&&!isPWA())requestFs(true);
+  }
+  phone.addEventListener("pointerdown",onTouch,true);
+  fsArmCleanup=function(){phone.removeEventListener("pointerdown",onTouch,true);};
+  /* don't nag forever: disarm after 30s, the camera button stays as fallback */
+  setTimeout(function(){ if(!done){done=true;disarmFsRecovery();} },30000);
+}
+function fsRestoreBtnHTML(){
+  if(isPWA()||inFullscreen()||!fsSupported())return "";
+  return '<button class="cam-fs" aria-label="'+esc(tr(["恢复全屏","恢復全螢幕","全画面に戻す"]))+'" onclick="App.fsRestore()">'
+   +'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
+}
 function fsEntryHTML(){
   if(isStandalone())return "";
   var h='<div class="fs-row"><button class="fs-btn" onclick="App.fullscreen()">'
@@ -1535,7 +1754,7 @@ function viewLock(){
 }
 function appBtnHTML(a,delay){
   var b=appBadge(a.id);
-  return '<button class="appbtn" style="animation-delay:'+(delay||0)+'ms" onclick="App.openApp(\''+a.id+'\')"><span class="iconwrap"><span class="appicon" style="background:'+a.bg+'">'+iconSVG(a.icon)+'</span>'
+  return '<button class="appbtn" data-app="'+a.id+'" style="animation-delay:'+(delay||0)+'ms" onclick="App.openApp(\''+a.id+'\')"><span class="iconwrap"><span class="appicon" style="background:'+a.bg+'">'+iconSVG(a.icon)+'</span>'
     +(b?'<span class="badge">'+b+'</span>':"")+'</span><span class="applabel">'+u(a.label)+'</span></button>';
 }
 function homeWidget(){
@@ -1559,7 +1778,7 @@ function viewHome(){
   var dock=["phone","browser","lime","music"].map(function(id){
     var a=APP_DEFS.filter(function(x){return x.id===id;})[0];
     var b=appBadge(id);
-    return '<button class="appbtn" aria-label="'+u(a.label)+'" onclick="App.openApp(\''+id+'\')"><span class="iconwrap"><span class="appicon" style="background:'+a.bg+'">'+iconSVG(a.icon)+'</span>'+(b?'<span class="badge">'+b+'</span>':"")+'</span><span class="applabel">'+u(a.label)+'</span></button>';
+    return '<button class="appbtn" data-app="'+id+'" aria-label="'+u(a.label)+'" onclick="App.openApp(\''+id+'\')"><span class="iconwrap"><span class="appicon" style="background:'+a.bg+'">'+iconSVG(a.icon)+'</span>'+(b?'<span class="badge">'+b+'</span>':"")+'</span><span class="applabel">'+u(a.label)+'</span></button>';
   }).join("");
   return '<div class="home">'+wallpaperSVG()+statusBar(true)
    +'<div class="home-in"><div class="home-pages-wrap"><div class="home-pages" id="homepages" style="transform:translateX(-'+(homePage*100)+'%)">'
@@ -1679,9 +1898,27 @@ function scheduleReply(id){
     var reply={f:"them",t:pool[done%pool.length],time:nowTime()};
     if(id==="group")reply.n=GROUP_REPLY_NAMES[done%GROUP_REPLY_NAMES.length];
     if(!state.sent[id])state.sent[id]=[];
-    state.sent[id].push(reply); save();
-    if(view==="chatroom"&&viewArg===id){window._scrollMsgBottom=true;render();}
+    state.sent[id].push(reply); save(); bumpUnread(id);
+    if(view==="chatroom"&&viewArg===id){window._scrollMsgBottom=true;render();popFreshRow(false);}
   },1850);
+}
+function flyPlane(){
+  if(state.reduceMotion)return;
+  var btn=document.querySelector(".send-btn"),phone=$("phone");
+  if(!btn||!phone||!btn.animate)return;
+  var br=btn.getBoundingClientRect(),pr=phone.getBoundingClientRect();
+  var p=document.createElement("div");
+  p.className="plane-fly";
+  p.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l18-8-6 18-4.5-7.5z"/></svg>';
+  p.style.left=(br.left-pr.left+br.width/2-12)+"px";
+  p.style.top=(br.top-pr.top+br.height/2-12)+"px";
+  phone.appendChild(p);
+  var anim=p.animate([
+    {transform:"translate(0,0) rotate(0deg) scale(.6)",opacity:0},
+    {transform:"translate(-34px,-52px) rotate(-18deg) scale(1)",opacity:1,offset:.35},
+    {transform:"translate(-120px,-150px) rotate(-32deg) scale(.85)",opacity:0}
+  ],{duration:720,easing:springEase("--sp-pop","cubic-bezier(.3,1.32,.4,1)")});
+  anim.onfinish=function(){if(p.parentNode)p.parentNode.removeChild(p);};
 }
 function pushSent(id,msg){
   var wasFocused=document.activeElement&&document.activeElement.id==="chatinput";
@@ -1730,14 +1967,16 @@ function viewChatList(){
       +'<button class="btn gray" style="flex:1;min-height:48px" onclick="App.toastMsg(\''+esc(tr(["忽略了。但申请还在那里。","忽略了。但申請還在那裡。","無視した。でも申請はそこにある。"]))+'\')">'+u("ignore")+'</button></div></div>';
   }
   rows+=CONVS.filter(convVisible).map(function(c){
-    var unread=(c.id==="blank"&&state.day>=2)?2:(c.id==="friend"?1:0);
-    if(state.phase==="escape"&&c.id==="blank")unread=1;
-    return '<button class="conv" data-name="'+esc(tr(c.name))+'" onclick="App.openChat(\''+c.id+'\')">'+avatarHTML(c)
+    var unread=convUnread(c);
+    return '<div class="conv-wrap"><div class="conv-actions">'
+      +'<button class="act-pin" onclick="App.convPin(\''+c.id+'\')"><svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M14.5 3.5a1.8 1.8 0 0 1 2.5 0l3.5 3.5a1.8 1.8 0 0 1 0 2.5L17 13l.8 4.2-2.4 1-3-3-5 5-1.7-1.7 5-5-3-3 1-2.4L13 9z"/></svg>'+esc(tr(["置顶","置頂","ピン留め"]))+'</button>'
+      +'<button class="act-del" onclick="App.convDelete(\''+c.id+'\')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M9.5 6V4.2A1.2 1.2 0 0 1 10.7 3h2.6a1.2 1.2 0 0 1 1.2 1.2V6M6.5 6.5l1 13a1.6 1.6 0 0 0 1.6 1.5h5.8a1.6 1.6 0 0 0 1.6-1.5l1-13M10 10.5v6M14 10.5v6"/></svg>'+esc(tr(["删除","刪除","削除"]))+'</button></div>'
+      +'<button class="conv" data-name="'+esc(tr(c.name))+'" onclick="App.openChat(\''+c.id+'\')">'+avatarHTML(c)
       +'<span class="conv-main"><span class="conv-name">'+esc(convDisplayName(c))
       +(c.pinned?'<span class="pin">'+u("pinned")+'</span>':"")
       +(c.tag?'<span class="pin" style="color:#8e8e93;border-color:#c9ced6">'+(c.id==="group"?tr(["群聊 · "+(43-state.day)+"人","群組 · "+(43-state.day)+"人","グループ・"+(43-state.day)+"人"]):u(c.tag))+'</span>':"")
       +'</span><span class="conv-prev">'+esc(msgPreview(c))+'</span></span>'
-      +'<span class="conv-meta"><time>'+LC().days[state.day-1]+'</time>'+(unread?'<br><span class="unread">'+unread+'</span>':"")+'</span></button>';
+      +'<span class="conv-meta"><time>'+LC().days[state.day-1]+'</time>'+(unread?'<br><span class="unread">'+unread+'</span>':"")+'</span></button></div>';
   }).join("");
   var tabBody = chatTab==="chats"
     ? '<div class="scroll" style="background:#fff"><div class="ios-search" style="margin-top:12px">'
@@ -1745,7 +1984,7 @@ function viewChatList(){
       +'<input aria-label="search chats" placeholder="'+u("search")+'" oninput="App.convFilter(this.value)"></div>'+rows
       +'<p class="small" style="text-align:center;padding:18px 30px 30px">'+esc(tr(["左边缘右滑返回 · 底部上滑回主屏幕","左邊緣右滑返回 · 底部上滑回主畫面","左端からスワイプで戻る・下からスワイプでホームへ"]))+'</p></div>'
     : viewLimeTab();
-  var totalUnread=(state.blankReq&&!state.blankAccepted)?1:(state.day>=2?3:1);
+  var totalUnread=totalUnreadCount();
   return '<div class="view">'+statusBar(false)
    +'<div class="topbar lime-head"><button class="backbtn" style="color:#333" onclick="App.navBack()">'+'<svg class="chev-l" width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2 2.5 11l8 9"/></svg>'+esc(parentLabel())+'</button><span class="lime-title">'+u("chats")+'</span><span style="flex:1"></span>'
    +'<button class="iconbtn" style="color:#333" aria-label="search" onclick="App.toastMsg(\''+esc(tr(["搜索：试试搜她的名字。","搜尋：試試搜她的名字。","検索：彼女の名前で探してみて。"]))+'\')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21" stroke-linecap="round"/></svg></button>'
@@ -1828,7 +2067,7 @@ function viewChatRoom(id){
   return '<div class="view push">'+statusBar(false)
    +'<div class="topbar lime-head"><button class="backbtn" style="color:#333" onclick="App.navBack()">'
    +'<svg class="chev-l" width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2 2.5 11l8 9"/></svg>'
-   +esc(parentLabel())+'<span class="unread-pill">'+(state.day>=2?3:1)+'</span></button>'
+   +esc(parentLabel())+(function(){var n=totalUnreadCount()-convUnread(c);return n>0?'<span class="unread-pill">'+n+'</span>':"";})()+'</button>'
    +'<h1 style="text-align:left">'+esc(convDisplayName(c))+(id==="blank"?'<div style="font-size:11.5px;color:#b0b0b5;font-weight:500">'+u("deregistered")+'</div>':"")+'</h1>'
    +'<button class="iconbtn" style="color:#333" aria-label="call" onclick="App.callTap(\''+id+'\')"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>'
    +'<button class="iconbtn" style="color:#333" aria-label="more" onclick="App.pokeInChat(\''+id+'\')"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>'
@@ -2077,12 +2316,21 @@ function ensureCamera(){
     setCamStatus(); return;
   }
   camState.pending=true; setCamStatus();
+  if(!state.camFsHintSeen&&!isPWA()&&fsSupported()&&(fsWanted||inFullscreen())){
+    state.camFsHintSeen=true; save();
+    toast(tr(["授权后点一下屏幕恢复全屏","授權後點一下畫面恢復全螢幕","許可後、画面をタップすると全画面に戻ります"]));
+  }
   navigator.mediaDevices.getUserMedia({video:{facingMode:camState.facing},audio:false})
    .then(function(stream){
      camState.pending=false;
      if(view!=="camera"){stream.getTracks().forEach(function(t){t.stop();});return;}
      camState.stream=stream; camState.error="";
      attachCamVideo(); setCamStatus();
+     /* permission dialog may have kicked us out of fullscreen: next touch re-enters */
+     if(fsWanted&&!inFullscreen()&&!isPWA()){
+       armFsRecovery(); render();
+       toast(tr(["授权后点一下屏幕恢复全屏","授權後點一下畫面恢復全螢幕","許可後、画面をタップすると全画面に戻ります"]));
+     }
    })
    .catch(function(err){
      camState.pending=false;
@@ -2249,6 +2497,7 @@ function viewCamera(){
    +'<div class="camera-stage"><img src="'+(state.day>=2?SCENE_IMG.corridor:SCENE_IMG.building)+'" alt="" decoding="async">'
    +'<video id="camvideo" autoplay playsinline muted></video>'
    +(state.camMonster!==false?'<div class="monster'+(state.reduceMotion?"":" jitter")+((camState.monsterAt&&Date.now()-camState.monsterAt>3600)?" show":"")+'" id="monster" style="'+monsterStyle()+'">'+monsterSVG()+'</div>':"")
+   +fsRestoreBtnHTML()
    +'<div class="cam-status" id="cam-status">'+esc(camStatusText())+'</div>'
    +'<div class="camera-frame"></div>'
    +'<div class="cam-privacy">'+esc(tr(["照片仅保存在本机，不上传","照片僅保存在本機，不上傳","写真はこの端末のみに保存され、アップロードされません"]))+'</div></div>'
@@ -2503,6 +2752,56 @@ function modalHTML(){
   }
   return "";
 }
+/* ---- stringers motion helpers ---- */
+function springEase(name,fallback){
+  try{
+    var v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    if(v)return v;
+  }catch(e){}
+  return fallback;
+}
+var lastTapRect=null,lastTapAt=0,pendingOpenAnim=false;
+document.addEventListener("pointerdown",function(e){
+  var t=e.target.closest?e.target.closest(".appbtn,.widget,.photo-widget,.lock-tool,.cc-short"):null;
+  if(t){var r=t.getBoundingClientRect();
+    lastTapRect={x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};lastTapAt=Date.now();}
+},true);
+function runOpenAnim(){
+  if(!pendingOpenAnim)return; pendingOpenAnim=false;
+  if(state.reduceMotion||!lastTapRect||Date.now()-lastTapAt>900)return;
+  var phone=$("phone"),pr=phone.getBoundingClientRect();
+  var el=null,scr=$("screen");
+  for(var i=0;i<scr.children.length;i++){
+    var c=scr.children[i];
+    if(c.classList&&(c.classList.contains("view")||c.classList.contains("home")))el=c;
+  }
+  if(!el||!el.animate)return;
+  var dx=lastTapRect.x-(pr.left+pr.width/2), dy=lastTapRect.y-(pr.top+pr.height/2);
+  var sc=Math.max(.12,Math.min(.4,lastTapRect.w/pr.width));
+  el.style.transformOrigin="50% 50%";
+  el.style.animation="none";
+  el.style.willChange="transform,opacity";
+  var anim=el.animate([
+    {transform:"translate("+dx+"px,"+dy+"px) scale("+sc+")",borderRadius:"44px",opacity:.55},
+    {transform:"translate(0px,0px) scale(1)",borderRadius:"0px",opacity:1}
+  ],{duration:540,easing:springEase("--sp-open","cubic-bezier(.3,1.12,.36,1)"),fill:"backwards"});
+  anim.onfinish=function(){el.style.willChange="";};
+}
+function popFreshRow(me){
+  if(state.reduceMotion)return;
+  var rows=document.querySelectorAll("#msgscroll .row"+(me?".me":""));
+  var last=rows[rows.length-1];
+  if(last)last.classList.add("fresh");
+}
+function closeSwipeRows(except){
+  document.querySelectorAll(".conv").forEach(function(el){
+    if(el===except)return;
+    if(el.style.transform&&el.style.transform!=="translateX(0px)"){
+      el.classList.add("snapping");el.style.transform="translateX(0px)";
+      setTimeout(function(){el.classList.remove("snapping");},480);
+    }
+  });
+}
 function render(){
   document.documentElement.lang=["zh-Hans","zh-Hant","ja"][li()];
   document.title=tr(["临川三中 · 校史核查","青山高中 · 校史核查","青葉高校・校史確認"]);
@@ -2537,7 +2836,9 @@ function render(){
   spot.classList.toggle("show",spotOpen);
   var sw=$("switcher"); if(sw)sw.classList.toggle("show",switcherOpen);
   lastRenderKey=key;
+  if(view==="chatroom")markRead(viewArg);
   save();
+  runOpenAnim();
   if(view==="camera")ensureCamera(); else if(camState.stream||camState.pending||camState.monsterAt)stopCamera();
 }
 /* ============ actions ============ */
@@ -2558,7 +2859,7 @@ function sendHint(day){
   if(state.hinted[day]||state.phase!=="play"||state.finished)return;
   state.hinted[day]=1;
   if(!state.sent.mate)state.sent.mate=[];
-  state.sent.mate.push({f:"them",t:HINTS[day-1],time:nowTime()}); save();
+  state.sent.mate.push({f:"them",t:HINTS[day-1],time:nowTime()}); save(); bumpUnread("mate");
   var tries=0;
   (function show(){
     if(modal&&tries++<14){setTimeout(show,900);return;}
@@ -2600,8 +2901,10 @@ var App={
    if(k==="moon"&&ccState.moon)toast(tr(["勿扰模式已打开。她敲门的声音听不见了。","勿擾模式已打開。她敲門的聲音聽不見了。","おやすみモードをオンにした。ノックの音が聞こえなくなった。"]));
    render();},
  ccBright:function(v){ccState.bright=+v;var f=$("cc-bright-fill");if(f)f.style.height=v+"%";
+   if(f&&f.parentNode){var ic=f.parentNode.querySelector(".cc-ic");if(ic)ic.style.transform="translateX(-50%) scale("+(0.78+v/320)+")";}
    $("screen").style.filter="brightness("+(0.72+ccState.bright/100*0.34)+")";},
- ccVol:function(v){ccState.vol=+v;var f=$("cc-vol-fill");if(f)f.style.height=v+"%";},
+ ccVol:function(v){ccState.vol=+v;var f=$("cc-vol-fill");if(f)f.style.height=v+"%";
+   if(f&&f.parentNode){var ic=f.parentNode.querySelector(".cc-ic");if(ic)ic.style.transform="translateX(-50%) scale("+(0.78+v/320)+")";}},
  toggleFlash:function(){ccState.flash=!ccState.flash;vibrate(14);
    toast(ccState.flash?tr(["手电筒已打开。走廊里什么都没有。","手電筒已打開。走廊裡什麼都沒有。","懐中電灯をつけた。廊下には何もない。"])
                        :tr(["手电筒已关闭。","手電筒已關閉。","懐中電灯を消した。"]));
@@ -2614,7 +2917,14 @@ var App={
    var nr=tmp.querySelector("#spotresults");if(nr)r.innerHTML=nr.innerHTML;},
  convFilter:function(q){q=(q||"").trim();
    document.querySelectorAll(".conv").forEach(function(el){
-     el.style.display=(!q||(el.getAttribute("data-name")||"").indexOf(q)>=0)?"":"none";});},
+     var w=el.closest(".conv-wrap")||el;
+     w.style.display=(!q||(el.getAttribute("data-name")||"").indexOf(q)>=0)?"":"none";});},
+ convPin:function(id){vibrate(12);closeSwipeRows();
+   toast(tr(["已经置顶了。她的位置，从来没变过。","已經置頂了。她的位置，從來沒變過。","ピン留め済み。彼女の位置は変わらない。"]));},
+ convDelete:function(id){vibrate([50,40,50]);closeSwipeRows();glitch();
+   toast(id==="blank"
+     ?tr(["删除失败。这个对话不属于你。","刪除失敗。這個對話不屬於你。","削除できません。このトークはあなたのものではありません。"])
+     :tr(["删除失败。名单上的对话，删不掉。","刪除失敗。名單上的對話，刪不掉。","削除できません。名簿のトークは消せません。"]));},
  noteFilter:function(q){q=(q||"").trim();
    document.querySelectorAll(".note-item").forEach(function(el){
      el.style.display=(!q||(el.getAttribute("data-title")||"").indexOf(q)>=0)?"":"none";});},
@@ -2656,9 +2966,29 @@ var App={
    if(n<0||n>=allPhotos().length)return;
    photoOpen=n;vibrate(8);render();},
  photoFilterSet:function(f){photoFilter=f;render();},
- photoFav:function(){var p=PHOTOS[photoOpen],fm=favMap();
+ photoFav:function(){var p=allPhotos()[photoOpen],fm=favMap();
    if(fm[p.id])delete fm[p.id];else fm[p.id]=true;
    save();vibrate(12);render();
+   if(fm[p.id]&&!state.reduceMotion){
+     var btn=document.querySelector(".photo-toolbar button.fav");
+     if(btn&&btn.animate){
+       var colors=["#ff3b30","#ff6482","#ff9500","#ffd60a","#ff375f"];
+       for(var i=0;i<12;i++){
+         var s=document.createElement("span");
+         s.className="burst-p";
+         s.style.background=colors[i%colors.length];
+         btn.appendChild(s);
+         var a=(i/12)*Math.PI*2+Math.random()*.5, d=30+Math.random()*26;
+         (function(el,dx,dy){
+           var an=el.animate([
+             {transform:"translate(0,0) scale(1)",opacity:1},
+             {transform:"translate("+dx+"px,"+(dy+14)+"px) scale(.25)",opacity:0}
+           ],{duration:560+Math.random()*220,easing:springEase("--sp-heart","cubic-bezier(.3,1.5,.4,1)")});
+           an.onfinish=function(){if(el.parentNode)el.parentNode.removeChild(el);};
+         })(s,Math.cos(a)*d,Math.sin(a)*d);
+       }
+     }
+   }
    toast(fm[p.id]?tr(["已收藏","已收藏","お気に入りに追加"]):tr(["已取消收藏","已取消收藏","お気に入りを解除"]));},
  photoInfo:function(){var e=$("photoexif");if(e)e.scrollIntoView({behavior:"smooth",block:"center"});},
  photoDelete:function(){
@@ -2673,26 +3003,8 @@ var App={
      toast(tr(["删除失败。这张照片不属于你。","刪除失敗。這張照片不屬於你。","削除できません。この写真はあなたのものではありません。"]));}
    else toast(tr(["已移到最近删除（30天后自动恢复）","已移到最近刪除（30天後自動恢復）","最近削除した項目へ移動（30日後に自動復元）"]));},
  toastMsg:function(m){toast(m);},
- fullscreen:function(){
-   var el=document.documentElement;
-   var req=el.requestFullscreen||el.webkitRequestFullscreen;
-   if(!req){
-     toast(tr(["这台设备不支持网页全屏：请用分享菜单「添加到主屏幕」",
-               "這台裝置不支援網頁全螢幕：請用分享選單「加入主畫面」",
-               "この端末は全画面に対応していません。共有メニューから「ホーム画面に追加」してください"]));
-     return;
-   }
-   try{
-     var r=req.call(el,{navigationUI:"hide"});
-     if(r&&r.catch)r.catch(function(){
-       try{ var r2=req.call(el); if(r2&&r2.catch)r2.catch(function(){toast(tr(["全屏被浏览器拒绝了，可「添加到主屏幕」再打开","全螢幕被瀏覽器拒絕了，可「加入主畫面」再開啟","全画面が拒否されました。「ホーム画面に追加」して開いてください"]));}); }
-       catch(e){ toast(tr(["全屏被浏览器拒绝了，可「添加到主屏幕」再打开","全螢幕被瀏覽器拒絕了，可「加入主畫面」再開啟","全画面が拒否されました。「ホーム画面に追加」して開いてください"])); }
-     });
-   }catch(e){
-     try{ req.call(el); }catch(e2){}
-   }
-   vibrate(12);
- },
+ fullscreen:function(){ requestFs(false); vibrate(12); },
+ fsRestore:function(){ disarmFsRecovery(); requestFs(false); vibrate(12); },
  dismissFsHint:function(){state.fsHintSeen=true;save();render();},
  go:function(v){
    if(v==="home"){App.goHome();return;}
@@ -2722,7 +3034,7 @@ var App={
      },6500);
    }
  },
- unlockTo:function(v){navStack=[];view=v;touchRecent(appIdOf(v));saveAppState();render();},
+ unlockTo:function(v){navStack=[];view=v;touchRecent(appIdOf(v));saveAppState();pendingOpenAnim=true;render();},
  bannerTap:function(){
    $("banner").classList.remove("show");
    var a=window._bannerAction;
@@ -2750,7 +3062,22 @@ var App={
    }else{
      switchToAppId(id);
    }
+   pendingOpenAnim=true;
    render(); scheduleIdle();
+ },
+ ctxAct:function(act,id){
+   closeCtxMenu(true);
+   if(act==="open"){App.openApp(id);return;}
+   if(act==="badge"){
+     var b=appBadge(id);
+     toast(b?tr(["有 "+b+" 条未读。点开看看吧。","有 "+b+" 條未讀。點開看看吧。","未読が"+b+"件あります。開いてみて。"])
+            :tr(["没有新通知。安静得有点过分。","沒有新通知。安靜得有點過分。","新しい通知はありません。静かすぎます。"]));
+     return;
+   }
+   if(act==="remove"){
+     vibrate([50,40,50]);glitch();
+     toast(tr(["移除失败。这个 App 删不掉。","移除失敗。這個 App 刪不掉。","削除できません。このアプリは消せません。"]));
+   }
  },
  openSwitcher:function(){
    if(view==="home"||view==="lock")return;
@@ -2914,6 +3241,7 @@ var App={
    var id=viewArg, failed=(id==="blank");
    if(inp)inp.value="";
    pushSent(id,{f:"me",t:v,time:nowTime(),failed:failed});
+   popFreshRow(true); if(!failed)flyPlane();
    vibrate(12);
    if(failed){
      toast(tr(["发送失败：对方账号已注销","傳送失敗：對方帳號已註銷","送信失敗：削除済みアカウントです"]));
@@ -2923,6 +3251,7 @@ var App={
  sendSticker:function(){
    var id=viewArg, failed=(id==="blank");
    pushSent(id,{f:"me",type:"sticker",t:"",time:nowTime(),failed:failed});
+   popFreshRow(true);
    vibrate(15);
    if(failed){
      toast(tr(["发送失败：对方账号已注销","傳送失敗：對方帳號已註銷","送信失敗：削除済みアカウントです"]));
@@ -3069,10 +3398,187 @@ function startErasure(){
     scheduleIdle();
   },700+name.length*650+1100);
 }
+/* ---------- stringers motions: long-press popover+jiggle / banner swipe / sheet drag / conv swipe ---------- */
+var ctxMenuEl=null;
+function closeCtxMenu(exitJiggle){
+  if(ctxMenuEl&&ctxMenuEl.parentNode)ctxMenuEl.parentNode.removeChild(ctxMenuEl);
+  ctxMenuEl=null;
+  if(exitJiggle){var s=$("screen");if(s)s.classList.remove("jiggling");}
+}
+(function(){
+  var phone=$("phone");
+  /* --- contextual quick-action popover + jiggle edit mode --- */
+  var lpTimer=null,lpX=0,lpY=0,lpBtn=null;
+  function cancelLP(){if(lpTimer){clearTimeout(lpTimer);lpTimer=null;}lpBtn=null;}
+  phone.addEventListener("pointerdown",function(e){
+    if(view!=="home"||ccOpen||spotOpen||modal||switcherOpen)return;
+    var btn=e.target.closest?e.target.closest(".appbtn[data-app]"):null;
+    if(!btn)return;
+    lpBtn=btn;lpX=e.clientX;lpY=e.clientY;
+    lpTimer=setTimeout(function(){
+      lpTimer=null;
+      if(view!=="home"||!lpBtn)return;
+      var id=lpBtn.getAttribute("data-app");
+      var def=APP_DEFS.filter(function(a){return a.id===id;})[0];
+      if(!def)return;
+      suppressClickUntil=Date.now()+700;
+      vibrate(18);
+      $("screen").classList.add("jiggling");
+      closeCtxMenu(false);
+      var pr=phone.getBoundingClientRect(),br=lpBtn.getBoundingClientRect();
+      var menu=document.createElement("div");
+      menu.className="ctx-menu";
+      var badge=appBadge(id);
+      menu.innerHTML='<div class="ctx-head"><span class="appicon" style="background:'+def.bg+'">'+iconSVG(def.icon)+'</span>'
+        +'<span>'+esc(u(def.label))+'<small>'+esc(badge?tr([badge+" 条未读",badge+" 條未讀","未読"+badge+"件"]):tr(["没有新通知","沒有新通知","通知なし"]))+'</small></span></div>'
+        +'<div class="ctx-sep"></div>'
+        +'<button class="ctx-item" onclick="App.ctxAct(\'open\',\''+id+'\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+esc(tr(["打开","打開","開く"]))+'</button>'
+        +'<button class="ctx-item" onclick="App.ctxAct(\'badge\',\''+id+'\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.5v1H5v-1l1.8-1.8V10a5.2 5.2 0 0 1 4-5.1V4a1.2 1.2 0 0 1 2.4 0v.9a5.2 5.2 0 0 1 4 5.1v4.7z"/></svg>'+esc(tr(["查看通知","查看通知","通知を見る"]))+'</button>'
+        +'<div class="ctx-sep"></div>'
+        +'<button class="ctx-item red" onclick="App.ctxAct(\'remove\',\''+id+'\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>'+esc(tr(["从主屏幕移除","從主畫面移除","ホーム画面から削除"]))+'</button>';
+      phone.appendChild(menu);
+      ctxMenuEl=menu;
+      var mw=218,mh=menu.offsetHeight||240;
+      var x=Math.max(10,Math.min(pr.width-mw-10,br.left-pr.left+br.width/2-mw/2));
+      var y=br.bottom-pr.top+8;
+      if(y+mh>pr.height-70)y=br.top-pr.top-mh-8;
+      menu.style.left=x+"px";menu.style.top=Math.max(58,y)+"px";
+      menu.style.transformOrigin=((br.left-pr.left+br.width/2)-x)+"px "+(y>br.top-pr.top?"0%":"100%");
+    },480);
+  },{passive:true});
+  phone.addEventListener("pointermove",function(e){
+    if(lpTimer&&(Math.abs(e.clientX-lpX)>12||Math.abs(e.clientY-lpY)>12))cancelLP();
+  },{passive:true});
+  phone.addEventListener("pointerup",cancelLP,{passive:true});
+  phone.addEventListener("pointercancel",cancelLP,{passive:true});
+  /* tap outside menu / any tap while jiggling exits edit mode */
+  phone.addEventListener("click",function(e){
+    var scr=$("screen");
+    if(ctxMenuEl&&!(e.target.closest&&e.target.closest(".ctx-menu"))){
+      closeCtxMenu(true);
+      e.preventDefault();e.stopPropagation();return;
+    }
+    if(scr&&scr.classList.contains("jiggling")&&view==="home"){
+      scr.classList.remove("jiggling");
+      e.preventDefault();e.stopPropagation();
+    }
+  },true);
+
+  /* --- banner swipe-up dismiss (dynamic pill toast) --- */
+  var banner=$("banner"),bd=null;
+  banner.addEventListener("pointerdown",function(e){
+    if(!banner.classList.contains("show"))return;
+    bd={y0:e.clientY,dy:0,t0:Date.now(),moved:false};
+  },{passive:true});
+  banner.addEventListener("pointermove",function(e){
+    if(!bd)return;
+    bd.dy=e.clientY-bd.y0;
+    if(Math.abs(bd.dy)>8)bd.moved=true;
+    if(bd.dy<0){
+      banner.classList.add("dragging");
+      banner.style.transform="translateY("+bd.dy+"px) scale("+(1+bd.dy/900)+")";
+      banner.style.opacity=String(Math.max(.25,1+bd.dy/170));
+    }
+  },{passive:true});
+  function bannerEnd(){
+    if(!bd)return;
+    var dy=bd.dy,fast=dy<-26&&(Date.now()-bd.t0)<260;
+    if(bd.moved)suppressClickUntil=Date.now()+450;
+    bd=null;
+    banner.classList.remove("dragging");
+    banner.style.transform="";banner.style.opacity="";
+    if(dy<-52||fast){banner.classList.remove("show");clearTimeout(bannerTimer);}
+  }
+  banner.addEventListener("pointerup",bannerEnd,{passive:true});
+  banner.addEventListener("pointercancel",bannerEnd,{passive:true});
+
+  /* --- multi-detent sheet drag-to-dismiss --- */
+  var sd=null;
+  phone.addEventListener("pointerdown",function(e){
+    if(!modal||modal.type!=="login")return;
+    var sheet=e.target.closest?e.target.closest(".sheet"):null;
+    if(!sheet)return;
+    if(e.target.closest("input,button"))return;
+    sd={el:sheet,y0:e.clientY,dy:0};
+  },{passive:true});
+  phone.addEventListener("pointermove",function(e){
+    if(!sd)return;
+    sd.dy=Math.max(0,e.clientY-sd.y0);
+    if(sd.dy>4){
+      sd.el.classList.add("dragging");sd.el.classList.remove("snapback");
+      sd.el.style.transform="translateY("+sd.dy+"px)";
+    }
+  },{passive:true});
+  function sheetEnd(){
+    if(!sd)return;
+    var el=sd.el,dy=sd.dy;sd=null;
+    if(!modal)return;
+    el.classList.remove("dragging");
+    if(dy>96){
+      el.style.transition="transform .34s cubic-bezier(.4,0,.8,.4)";
+      el.style.transform="translateY(105%)";
+      suppressClickUntil=Date.now()+450;
+      setTimeout(function(){App.closeModal();},300);
+    }else if(dy>4){
+      el.classList.add("snapback");el.style.transform="";
+      setTimeout(function(){el.classList.remove("snapback");},480);
+    }
+  }
+  phone.addEventListener("pointerup",sheetEnd,{passive:true});
+  phone.addEventListener("pointercancel",sheetEnd,{passive:true});
+
+  /* --- swipe-to-action conversation rows --- */
+  var cd=null;
+  phone.addEventListener("pointerdown",function(e){
+    if(view!=="chatlist"||chatTab!=="chats")return;
+    var conv=e.target.closest?e.target.closest(".conv"):null;
+    if(!conv)return;
+    var cur=0,m=/translateX\((-?[\d.]+)px\)/.exec(conv.style.transform||"");
+    if(m)cur=parseFloat(m[1]);
+    cd={el:conv,x0:e.clientX,y0:e.clientY,dx:0,cur:cur,active:false};
+  },{passive:true});
+  phone.addEventListener("pointermove",function(e){
+    if(!cd)return;
+    var dx=e.clientX-cd.x0,dy=e.clientY-cd.y0;
+    if(!cd.active){
+      if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.4){
+        cd.active=true;closeSwipeRows(cd.el);
+        cd.el.classList.remove("snapping");
+        try{phone.setPointerCapture(e.pointerId);}catch(err){}
+      }else if(Math.abs(dy)>14){cd=null;return;}
+      else return;
+    }
+    cd.dx=dx;
+    var x=Math.max(-136,Math.min(0,cd.cur+dx));
+    if(cd.cur+dx<-136)x=-136+(cd.cur+dx+136)*.28;
+    cd.el.style.transform="translateX("+x+"px)";
+  },{passive:true});
+  function convEnd(){
+    if(!cd)return;
+    var el=cd.el,wasActive=cd.active,total=cd.cur+cd.dx,wasOpen=cd.cur<-60;
+    cd=null;
+    if(!wasActive)return;
+    suppressClickUntil=Date.now()+450;
+    el.classList.add("snapping");
+    el.style.transform="translateX("+(total<-64?-136:0)+"px)";
+    if(total<-64&&!wasOpen)vibrate(10);
+    setTimeout(function(){el.classList.remove("snapping");},480);
+  }
+  phone.addEventListener("pointerup",convEnd,{passive:true});
+  phone.addEventListener("pointercancel",convEnd,{passive:true});
+  /* tapping an open row closes it instead of opening the chat */
+  phone.addEventListener("click",function(e){
+    var conv=e.target.closest?e.target.closest(".conv"):null;
+    if(conv&&/translateX\(-/.test(conv.style.transform||"")){
+      closeSwipeRows();e.preventDefault();e.stopPropagation();
+    }
+  },true);
+})();
 /* ---------- iOS gestures: edge back / home / switcher / paging / photo / CC ---------- */
 (function(){
   var phone=$("phone");
   var g=null, animating=false;
+  var photoZoom={on:false,x:0,y:0,idx:null,lastTap:0};
   function rel(e){var r=phone.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
   function curEl(){
     var scr=$("screen");
@@ -3124,7 +3630,9 @@ function startErasure(){
   }
   function setLock(gg,dy){
     var prog=Math.min(1,-dy/300);
-    if(gg.cur)gg.cur.style.transform="translateY("+Math.max(dy,-gg.h)+"px)";
+    /* rubber-band resistance when pulling down past the lock screen */
+    var y=dy>0?dy*0.32:Math.max(dy,-gg.h);
+    if(gg.cur)gg.cur.style.transform="translateY("+y+"px)";
     if(gg.underInner)gg.underInner.style.transform="scale("+(0.94+0.06*prog)+")";
     if(gg.dim)gg.dim.style.opacity=String(0.20*(1-prog));
   }
@@ -3218,14 +3726,23 @@ function startErasure(){
       }
     }else if(g.mode==="photo"){
       var st=$("photostage"),img=$("photoimg");
-      if(dy>12&&dy>Math.abs(dx)*1.25){
+      if(photoZoom.idx!==photoOpen){photoZoom.on=false;photoZoom.x=0;photoZoom.y=0;photoZoom.idx=photoOpen;}
+      if(photoZoom.on){
+        if(st&&img&&(Math.abs(dx)>4||Math.abs(dy)>4)){
+          st.classList.add("dragging");
+          var mx=g.w*0.62,my=g.h*0.34;
+          var px=Math.max(-mx,Math.min(mx,photoZoom.x+dx));
+          var py=Math.max(-my,Math.min(my,photoZoom.y+dy));
+          img.style.transform="translate("+px+"px,"+py+"px) scale(2.25)";
+        }
+      }else if(dy>12&&dy>Math.abs(dx)*1.25){
         g.photoVertical=true;
         if(st&&img){st.classList.add("dragging");
           img.style.transform="translateY("+(dy*0.62)+"px) scale("+(1-Math.min(0.14,dy/1500))+")";}
       }else if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){
         g.photoVertical=false;
         if(st&&img){st.classList.add("dragging");
-          var edge=(photoOpen<=0&&dx>0)||(photoOpen>=ALL.length-1&&dx<0);
+          var edge=(photoOpen<=0&&dx>0)||(photoOpen>=allPhotos().length-1&&dx<0);
           img.style.transform="translateX("+(edge?dx*0.3:dx)+"px) scale(.985)";}
       }
     }else if(g.mode==="top"){
@@ -3256,7 +3773,7 @@ function startErasure(){
     if(gg.acted){cleanup(gg);return;}
     var dx=gg.dx,dy=gg.dy;
     if(gg.moved)suppressClickUntil=Date.now()+450;
-    var spring="transform .30s cubic-bezier(.32,.72,.24,1),opacity .30s";
+    var spring="transform .44s "+springEase("--sp-sheet","cubic-bezier(.32,1.06,.36,1)")+",opacity .30s";
 
     if(gg.mode==="edge"){
       if(!gg.under)return;
@@ -3267,7 +3784,7 @@ function startErasure(){
         gg.underInner.style.transform="translateX("+(complete?0:-0.30*gg.w)+"px)";}
       if(gg.dim){gg.dim.style.transition="opacity .30s";gg.dim.style.opacity=complete?"0":"0.18";}
       if(complete)vibrate(10);
-      finishAnim(gg,complete?275:245,function(){if(complete)performBack();});
+      finishAnim(gg,complete?330:300,function(){if(complete)performBack();});
     }else if(gg.mode==="bottom"){
       if(!gg.under)return;
       if(dy<-150||(dy<-72&&gg.vy<-0.85)){
@@ -3276,15 +3793,15 @@ function startErasure(){
           gg.cur.style.borderRadius="46px";gg.cur.style.opacity="0.25";}
         if(gg.underInner){gg.underInner.style.transition=spring;gg.underInner.style.transform="scale(1)";}
         if(gg.dim)gg.dim.style.opacity="0";
-        finishAnim(gg,265,function(){goHomeNow();vibrate(12);});
+        finishAnim(gg,320,function(){goHomeNow();vibrate(12);});
       }else if(dy<-52){
         if(gg.cur){gg.cur.style.transition=spring;
           gg.cur.style.transform="translateY(-42px) scale(.78)";gg.cur.style.borderRadius="44px";}
-        finishAnim(gg,245,function(){App.openSwitcher();});
+        finishAnim(gg,300,function(){App.openSwitcher();});
       }else{
         if(gg.cur){gg.cur.style.transition=spring;gg.cur.style.transform="";gg.cur.style.borderRadius="";}
         if(gg.underInner){gg.underInner.style.transition=spring;gg.underInner.style.transform="scale(.93)";}
-        finishAnim(gg,245,null);
+        finishAnim(gg,300,null);
       }
     }else if(gg.mode==="lock"){
       if(!gg.under)return;
@@ -3294,7 +3811,7 @@ function startErasure(){
       if(gg.underInner){gg.underInner.style.transition=spring;
         gg.underInner.style.transform=unlock?"scale(1)":"scale(.94)";}
       if(gg.dim)gg.dim.style.opacity=unlock?"0":"0.20";
-      finishAnim(gg,unlock?285:245,function(){if(unlock)App.unlock();});
+      finishAnim(gg,unlock?340:300,function(){if(unlock)App.unlock();});
     }else if(gg.mode==="home"){
       var t=$("homepages");
       if(t)t.classList.remove("dragging");
@@ -3307,9 +3824,37 @@ function startErasure(){
     }else if(gg.mode==="photo"){
       var st=$("photostage"),img=$("photoimg");
       if(st)st.classList.remove("dragging");
-      if(gg.photoVertical){
+      if(photoZoom.idx!==photoOpen){photoZoom.on=false;photoZoom.x=0;photoZoom.y=0;photoZoom.idx=photoOpen;}
+      if(!gg.moved&&Date.now()-gg.t0<320){
+        var nowT=Date.now();
+        if(nowT-photoZoom.lastTap<340){
+          photoZoom.lastTap=0;
+          suppressClickUntil=Date.now()+450;
+          if(img&&st){
+            if(photoZoom.on){
+              photoZoom.on=false;photoZoom.x=0;photoZoom.y=0;
+              st.classList.remove("zoomed");img.style.transform="";
+            }else{
+              photoZoom.on=true;
+              var rct=st.getBoundingClientRect();
+              var ox=((gg.rx-(rct.left-phone.getBoundingClientRect().left))/rct.width)*100;
+              var oy=((gg.ry-(rct.top-phone.getBoundingClientRect().top))/rct.height)*100;
+              img.style.transformOrigin=Math.max(0,Math.min(100,ox))+"% "+Math.max(0,Math.min(100,oy))+"%";
+              photoZoom.x=0;photoZoom.y=0;
+              st.classList.add("zoomed");
+              img.style.transform="scale(2.25)";
+            }
+            vibrate(10);
+          }
+        }else photoZoom.lastTap=nowT;
+      }else if(photoZoom.on){
+        var mx2=gg.w*0.62,my2=gg.h*0.34;
+        photoZoom.x=Math.max(-mx2,Math.min(mx2,photoZoom.x+dx));
+        photoZoom.y=Math.max(-my2,Math.min(my2,photoZoom.y+dy));
+        if(img)img.style.transform="translate("+photoZoom.x+"px,"+photoZoom.y+"px) scale(2.25)";
+      }else if(gg.photoVertical){
         if(dy>92){performBack();}
-        else if(img){img.style.transition="transform .32s cubic-bezier(.32,.72,.24,1)";img.style.transform="";}
+        else if(img){img.style.transition="";img.style.transform="";}
       }else if(gg.moved&&Math.abs(dx)>8){
         if((dx<-56||gg.vx<-0.45)&&photoOpen<allPhotos().length-1){App.photoNav(1);return;}
         if((dx>56||gg.vx>0.45)&&photoOpen>0){App.photoNav(-1);return;}
@@ -3317,12 +3862,12 @@ function startErasure(){
       }
     }else if(gg.mode==="card"){
       if(dy<-88||(dy<-42&&gg.vy<-0.65)){
-        if(gg.card){gg.card.style.transition="transform .30s cubic-bezier(.32,.72,.24,1),opacity .30s";
+        if(gg.card){gg.card.style.transition="transform .42s "+springEase("--sp-row","cubic-bezier(.32,1.06,.36,1)")+",opacity .30s";
           gg.card.style.transform="translateY(-125%)";gg.card.style.opacity="0";}
         var appId=gg.app;
         setTimeout(function(){App.closeRecentApp(appId);},275);
       }else{
-        if(gg.card){gg.card.style.transition="transform .30s cubic-bezier(.32,.72,.24,1),opacity .30s";
+        if(gg.card){gg.card.style.transition="transform .42s "+springEase("--sp-row","cubic-bezier(.32,1.06,.36,1)")+",opacity .30s";
           gg.card.style.transform="";gg.card.style.opacity="";}
         if(!gg.moved&&gg.app)App.switchToApp(gg.app);
       }
@@ -3402,8 +3947,16 @@ window.App=App;
     var link=document.querySelector('link[rel="manifest"]');
     if(link)link.href=URL.createObjectURL(blob);
   }catch(e){}
-  document.addEventListener("fullscreenchange",function(){render();});
-  document.addEventListener("webkitfullscreenchange",function(){render();});
+  function onFsChange(){
+    if(inFullscreen()){ fsWanted=true; disarmFsRecovery(); }
+    else if(fsWanted&&(view==="camera"||camState.pending)){
+      /* system kicked us out (camera permission etc.): recover on next touch */
+      armFsRecovery();
+    }
+    render();
+  }
+  document.addEventListener("fullscreenchange",onFsChange);
+  document.addEventListener("webkitfullscreenchange",onFsChange);
 })();
 render();
 </script>
