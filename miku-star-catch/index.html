@@ -2398,6 +2398,19 @@
     .wrap > .controls .btn-main { min-height: 44px; font-size: 18px; }
     .wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   }
+
+  /* 恢复页面上下滚动（2026-12-27 chaos 反馈）：上一轮锁一屏滑不动，
+     改回自然高度可滚动；舞台内 touch-action none 只限舞台拖篮，
+     舞台外正常上下滑。静态背景不闪保留。 */
+  @media (max-width: 700px) {
+    html, body { height: auto !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior-y: auto; }
+    .wrap { height: auto !important; min-height: 100dvh; overflow: visible !important;
+      grid-template-rows: auto auto auto auto auto auto auto auto auto; }
+    .wrap > .stage { aspect-ratio: 420 / 640; min-height: 0; }
+    .stage > canvas#game { touch-action: none; }
+    .wrap > .gacha-bar, .wrap > .legend, .wrap > .howto, .wrap > footer { display: block !important; grid-column: 1 / -1; }
+    .wrap > .legend { margin-top: 10px; }
+  }
 </style>
 </head>
 <body>
