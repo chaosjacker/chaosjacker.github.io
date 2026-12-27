@@ -2373,7 +2373,11 @@
     border: 0; border-radius: 0; touch-action: none;
     transform: translateZ(0);
   }
-  .overlay { inset: 0; border-radius: 0; }
+  .overlay { inset: 0; border-radius: 0; touch-action: pan-y; }
+  /* 拖动修复兜底：隐藏层绝不挡触摸，舞台手势不被浏览器滚动接管 */
+  .overlay.hidden, .pause-overlay.hidden, .story-overlay.hidden { pointer-events: none !important; }
+  .wrap > .stage { touch-action: none; }
+  .stage > canvas#game { pointer-events: auto; }
   .wrap > .controls { grid-column: 1 / -1; display: block; margin: 8px 0 0; }
   .wrap > .controls .btn-main { width: 100%; min-height: 50px; font-size: 20px; }
   .wrap > .gacha-bar, .wrap > .legend, .wrap > .howto, .wrap > footer { display: none !important; }
@@ -4590,7 +4594,10 @@
   ["pointerdown","click"].forEach(function (ev) {
     el.overlay.addEventListener(ev, function (e) { e.stopPropagation(); });
   });
-  el.btnPlay.addEventListener("click", function () { start(false); });
+  el.btnPlay.addEventListener("click", function () {
+    if (window.__mikuSuppressPlayClick && Date.now() - window.__mikuSuppressPlayClick < 400) return;
+    start(false);
+  });
   el.btnDemo.addEventListener("click", function () { start(true); });
 
   // ---- 结局分镜：普通浏览器 Canvas 程序绘制动态版；微信内置浏览器静态手绘图（Canvas 在微信里黑框）----
@@ -5621,31 +5628,47 @@
     return (e.clientX - rect.left) / rect.width * W;
   }
   var touchDrag = null; // 触摸相对拖动：手指可在下半部滑动，篮子不被手指遮住
-  canvas.addEventListener("pointerdown", function (e) {
+  // 拖动区不限画布（2026-12-27 真机「划不动」修复）：新布局舞台变矮、
+  // 篮子贴舞台底，手指自然落在舞台下方按钮/导航间隙时旧版收不到事件；
+  // 且演示模式滑动无反应像卡死。改为：游戏进行中除按钮/导航/弹窗外
+  // 全屏可拖，move/up 挂 window 不丢事件，演示中一滑即接管为手动。
+  function dragBlockedTarget(t) {
+    if (t && t.closest && t.closest("#btnPlay")) return false; // 舞台下整行大按钮上滑动也算拖动
+    return !!(t && t.closest && t.closest("button, .ios-nav, .side-tools, .gacha-modal, input, a, .lang-switch"));
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (state !== "playing" || paused || dragBlockedTarget(e.target)) return;
     ensureAudio();
-    if (state === "playing" && !paused && !demo) {
-      if (e.pointerType === "touch") {
-        touchDrag = { id: e.pointerId, lastX: e.clientX };
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      } else {
-        targetX = pointerToX(e);
-      }
+    if (demo) { demo = false; el.modeTag.classList.remove("on"); }
+    if (e.pointerType === "touch" || e.pointerType === "pen") {
+      touchDrag = { id: e.pointerId, lastX: e.clientX, startX: e.clientX };
+    } else {
+      touchDrag = { id: e.pointerId, lastX: e.clientX, startX: e.clientX, mouse: true };
+      targetX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, pointerToX(e)));
     }
-  });
-  canvas.addEventListener("pointermove", function (e) {
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener("pointermove", function (e) {
     if (state !== "playing" || paused || demo) return;
-    if (e.pointerType === "touch") {
-      if (!touchDrag || touchDrag.id !== e.pointerId) return;
+    if (touchDrag && touchDrag.id === e.pointerId) {
       var rect = canvas.getBoundingClientRect();
       var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e];
       var lastEv = evs[evs.length - 1] || e;
-      var dx = (lastEv.clientX - touchDrag.lastX) / rect.width * W * 1.45;
-      touchDrag.lastX = lastEv.clientX;
-      targetX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, targetX + dx));
-    } else if (e.pointerType === "mouse" || e.buttons > 0) {
-      targetX = pointerToX(e);
+      if (touchDrag.mouse) {
+        targetX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, pointerToX(lastEv)));
+      } else {
+        var dx = (lastEv.clientX - touchDrag.lastX) / rect.width * W * 1.45;
+        touchDrag.lastX = lastEv.clientX;
+        targetX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, targetX + dx));
+      }
+      if (Math.abs(lastEv.clientX - (touchDrag.startX || lastEv.clientX)) > 12)
+        window.__mikuSuppressPlayClick = Date.now();
+      if (e.cancelable) e.preventDefault();
+    } else if (e.pointerType === "mouse" && e.buttons === 0 &&
+               e.target === canvas) {
+      targetX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, pointerToX(e)));
     }
-  });
+  }, { passive: false });
   function endTouchDrag(e) {
     if (touchDrag && touchDrag.id === e.pointerId) {
       touchDrag = null;
@@ -5656,8 +5679,27 @@
       }
     }
   }
-  canvas.addEventListener("pointerup", endTouchDrag);
-  canvas.addEventListener("pointercancel", endTouchDrag);
+  window.addEventListener("pointerup", endTouchDrag);
+  window.addEventListener("pointercancel", endTouchDrag);
+  // 无 PointerEvent 的旧浏览器兜底：touch 事件相对拖动
+  if (!window.PointerEvent) {
+    document.addEventListener("touchstart", function (e) {
+      if (state !== "playing" || paused || dragBlockedTarget(e.target)) return;
+      if (demo) { demo = false; el.modeTag.classList.remove("on"); }
+      touchDrag = { id: "touch", lastX: e.touches[0].clientX };
+      e.preventDefault();
+    }, { passive: false });
+    window.addEventListener("touchmove", function (e) {
+      if (!touchDrag || state !== "playing" || paused || demo) return;
+      var rect = canvas.getBoundingClientRect();
+      var dx = (e.touches[0].clientX - touchDrag.lastX) / rect.width * W * 1.45;
+      touchDrag.lastX = e.touches[0].clientX;
+      targetX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, targetX + dx));
+      e.preventDefault();
+    }, { passive: false });
+    window.addEventListener("touchend", function () { touchDrag = null; });
+    window.addEventListener("touchcancel", function () { touchDrag = null; });
+  }
   window.addEventListener("keydown", function (e) {
     if (document.activeElement === el.rankName || document.activeElement === el.songSearch) return;
     if (document.querySelector(".gacha-modal.on")) { if (e.key === "Escape") document.querySelectorAll(".gacha-modal.on").forEach(function (m) { m.classList.remove("on"); }); return; }
