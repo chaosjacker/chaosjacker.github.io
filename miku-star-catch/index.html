@@ -2269,6 +2269,9 @@
   .side-tools #btnHaptic.off::before { content: "✕"; color: #9db8b8; font-size: 17px !important; }
   .side-tools #btnSound::after { content: "声音"; }
   .side-tools #btnHaptic::after { content: "震动"; }
+  .side-tools #btnPower::before { content: "🍃"; color: #0e9a6b; }
+  .side-tools #btnPower.off::before { content: "✕"; color: #9db8b8; font-size: 17px !important; }
+  .side-tools #btnPower::after { content: "省电"; }
   @media (max-width: 400px) {
     .side-tools { right: 8px; gap: 8px; }
     .side-tools > button { width: 50px !important; height: 50px !important; min-height: 50px !important; }
@@ -2411,7 +2414,10 @@
     .wrap { height: auto !important; min-height: 100dvh; overflow: visible !important;
       grid-template-rows: auto auto auto auto auto auto auto auto auto; }
     .wrap > .stage { aspect-ratio: 420 / 640; min-height: 0; }
-    .stage > canvas#game { touch-action: none; }
+    /* 定案：菜单/结算保留竖滚（难度选曲在上、图例在下）；
+       仅游戏进行中游戏层锁滚动，舞台外照常上下滑 */
+    .wrap > .stage, .stage > canvas#game { touch-action: pan-y; }
+    body.is-playing .wrap > .stage, body.is-playing .stage > canvas#game { touch-action: none; }
     .wrap > .gacha-bar, .wrap > .legend, .wrap > .howto, .wrap > footer { display: block !important; grid-column: 1 / -1; }
     .wrap > .legend { margin-top: 10px; }
   }
@@ -2516,6 +2522,7 @@
   <div class="side-tools" aria-label="声音与震动">
     <button class="btn-sound" id="btnSound" type="button" aria-label="静音开关">🔊</button>
     <button class="btn-sound" id="btnHaptic" type="button" aria-label="震动开关" title="触觉震动开关（安卓有效）">📳</button>
+    <button class="btn-sound off" id="btnPower" type="button" aria-label="低功耗开关" aria-pressed="false" title="低功耗：降分辨率/粒子/背景动态">🍃</button>
   </div>
   <script>
   // iOS 底部导航液态拉伸指示器（仅视觉，不改玩法逻辑）
@@ -2701,8 +2708,58 @@
   function perfTick(rawDtMs) {
     if (rawDtMs > 0 && rawDtMs < 250) perfEma = perfEma * 0.94 + rawDtMs * 0.06;
     if (perfCooldown > 0) { perfCooldown--; return; }
-    if (perfEma > 26 && perfLevel < 2) { perfLevel++; perfCooldown = 240; syncPerfClass(); }
-    else if (perfEma < 17.5 && perfLevel > 0) { perfLevel--; perfCooldown = 600; syncPerfClass(); }
+    if (lowPower) { if (perfLevel !== 2) { perfLevel = 2; syncPerfClass(); resizeCanvas(); } return; }
+    if (perfEma > 26 && perfLevel < 2) { perfLevel++; perfCooldown = 240; syncPerfClass(); resizeCanvas(); }
+    else if (perfEma < 17.5 && perfLevel > 0) { perfLevel--; perfCooldown = 600; syncPerfClass(); resizeCanvas(); }
+  }
+  // 低功耗开关（议事厅定案）：手动开或系统 reduced-motion 时降 DPR/粒子/背景动态
+  var lowPower = false;
+  try { lowPower = localStorage.getItem(LS_PREFIX + "low-power") === "on"; } catch (e) {}
+  if (reducedMotion) lowPower = true;
+  if (lowPower) perfLevel = 2;
+  // DPR 限幅：逻辑坐标恒 420x640，渲染倍率封顶 2，省电 1、低端自动降级 1.25
+  var renderScale = 2;
+  function resizeCanvas() {
+    var cvs = document.getElementById("game"); if (!cvs) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderScale = lowPower || perfLevel >= 2 ? 1 : (perfLevel === 1 ? Math.min(dpr, 1.25) : dpr);
+    var w = Math.round(W * renderScale), h = Math.round(H * renderScale);
+    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; }
+  }
+  // 本地成绩历史 + 事件日志先埋（排行榜深度系统后补不丢数据）
+  var RUNS_LS = LS_PREFIX + "runs-v1", EVENTS_LS = LS_PREFIX + "events-v1";
+  function lsReadList(key) { try { var v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function logEvent(type, data) {
+    try {
+      var list = lsReadList(EVENTS_LS);
+      list.push({ ts: Date.now(), type: type, data: data || {} });
+      localStorage.setItem(EVENTS_LS, JSON.stringify(list.slice(-200)));
+    } catch (e) {}
+  }
+  function saveRun(rec) {
+    try {
+      var list = lsReadList(RUNS_LS); list.push(rec);
+      localStorage.setItem(RUNS_LS, JSON.stringify(list.slice(-50)));
+    } catch (e) {}
+    logEvent("game_end", rec);
+  }
+  // 胶囊判定区：固定适度扩大（不随难度动态缩小，定案），炸弹略收窄
+  var CATCH_RX = BASKET_W / 2 + 12, CATCH_RY = 24, CATCH_CY = BASKET_Y - 8;
+  var hitFx = { t: 0, color: "#5ff2df" }; // 半透明命中反馈
+  function capsuleCatch(it, prevY) {
+    var rx = it.type === "bomb" ? BASKET_W / 2 - 4 : CATCH_RX;
+    var lo = Math.min(prevY, it.y), hi = Math.max(prevY, it.y);
+    var cy = Math.max(lo, Math.min(hi, CATCH_CY)); // 扫掠段离胶囊中心最近点
+    var dy = (cy - CATCH_CY) / CATCH_RY;
+    if (Math.abs(dy) > 1) return false;
+    var allowX = rx * Math.sqrt(Math.max(0, 1 - dy * dy)) + it.r * 0.35;
+    return Math.abs(it.x - basketX) <= allowX;
+  }
+  // 下落速度按屏幕高度归一化：速度以「逻辑高度/秒」定义，
+  // 任意显示高度下到达判定线的时间一致（420x640 逻辑坐标恒定）
+  var FALL_REF_H = 640;
+  function fallTravel(dist, vyBase, speedFactor) {
+    return (dist / FALL_REF_H) / ((vyBase / FALL_REF_H) * speedFactor);
   }
 
   // ---- 难度参数（普通 = v4 平衡：落速 230–340 并加速至 +50%、炸弹约 13%、金星约 8%）----
@@ -3141,7 +3198,7 @@
     bgFrom = bgCur; bgMotifFrom = bgCur.motif; bgTo = t; bgMix = 0;
   }
   function bgStep(dt) {
-    if (!reducedMotion) bgScroll += dt * (state === "playing" ? 15 : 6);
+    if (!reducedMotion && !lowPower) bgScroll += dt * (state === "playing" ? 15 : 6);
     // 背景一帧一帧过故事：目标幕 = 当前章节，画面用约1.1秒过渡到下一帧
     // 细推进：幕内按分数插值（约每 50 分背景小变一格），幕间仍是关键帧
     var stageTarget = 0;
@@ -3152,7 +3209,7 @@
         stageTarget = ti + (sc - ths[ti]) / (ths[ti + 1] - ths[ti]); break; }
     }
     // 偶发事件帧：流星/烟花/灯笼群/信号脉冲，约每 14-22 秒一次
-    if (state === "playing" && !reducedMotion) {
+    if (state === "playing" && !reducedMotion && !lowPower) {
       if (bgEventT >= 0) { bgEventT += dt / 2.6; if (bgEventT >= 1) { bgEventT = -1; bgEventNext = 14 + Math.random() * 8; } }
       else { bgEventNext -= dt; if (bgEventNext <= 0) { bgEventT = 0; bgEventKind = (bgEventKind + 1) % 3; } }
     }
@@ -3456,12 +3513,14 @@
 
   var canvas = document.getElementById("game");
   var ctx = canvas.getContext("2d");
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
   var el = {};
   ["score","combo","lives","time","timeLabel","subText","best","bestLabel","comboStat","overlay","ovTitle","ovScore","ovText","ovDetail","ovRecord",
    "ovCredits","ovCreditsInner","modeTag","btnPlay","btnDemo","btnSound","btnHaptic","btnPause","pauseOverlay","btnResume","btnRestart","btnMenu","diffInfo","rankForm","rankName","rankMsg","leaderboardList","boardTitle","boardNote","tabOnline","tabLocal",
    "chipFever","chipFeverText","chipFeverBar","chipMagnet","chipMagnetText","chipMagnetBar","storyOverlay","btnStorySkip","frameImg","frameCanvas","frameKicker","frameDots","btnFramePrev","btnFrameNext","btnEnding",
    "chipShield","chipDouble","chipDoubleText","chipDoubleBar",
-   "btnRank","rankModal","btnRankClose","boardModeTimed","boardModeEndless","btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
+   "btnPower","btnRank","rankModal","btnRankClose","boardModeTimed","boardModeEndless","btnSongs","curSongName","btnRandomSong","songModal","songCount","songSearch","btnShuffleMode","songFilters","songList","btnSongClose"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   var diffBtns = Array.prototype.slice.call(document.querySelectorAll(".diff button"));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll(".modes button"));
@@ -4006,6 +4065,21 @@
     el.btnHaptic.style.opacity = hapticsOn ? "1" : ".55";
   }
   syncHapticBtn();
+  function syncPowerBtn() {
+    if (!el.btnPower) return;
+    el.btnPower.classList.toggle("off", !lowPower);
+    el.btnPower.setAttribute("aria-pressed", lowPower ? "true" : "false");
+    el.btnPower.setAttribute("aria-label", lowPower ? "关闭低功耗" : "开启低功耗");
+    el.btnPower.style.opacity = lowPower ? "1" : ".55";
+  }
+  syncPowerBtn();
+  if (el.btnPower) el.btnPower.addEventListener("click", function () {
+    lowPower = !lowPower;
+    try { localStorage.setItem(LS_PREFIX + "low-power", lowPower ? "on" : "off"); } catch (e) {}
+    if (lowPower) perfLevel = 2;
+    syncPerfClass(); resizeCanvas(); syncPowerBtn();
+    logEvent("low_power", { on: lowPower });
+  });
   el.btnHaptic.addEventListener("click", function () {
     hapticsOn = !hapticsOn;
     try { localStorage.setItem(LS_PREFIX + "haptics", hapticsOn ? "on" : "off"); } catch (e) {}
@@ -4052,8 +4126,12 @@
   rubberBand(el.songList, "y");
   rubberBand(el.songFilters, "x");
   // 自测钩子（弹簧参数验证用，无副作用）
-  window.__mikuTouch = { springStep: springStep,
-    state: function () { return { basketX: basketX, basketV: basketV, targetX: targetX, hapticsOn: hapticsOn }; } };
+  window.__mikuTouch = { springStep: springStep, capsuleCatch: capsuleCatch, fallTravel: fallTravel,
+    state: function () { return { basketX: basketX, basketV: basketV, targetX: targetX, hapticsOn: hapticsOn,
+      state: state, lowPower: lowPower, perfLevel: perfLevel, renderScale: renderScale,
+      canvasW: canvas.width, canvasH: canvas.height,
+      playingClass: document.body.classList.contains("is-playing") }; },
+    log: function () { return { runs: lsReadList(RUNS_LS), events: lsReadList(EVENTS_LS) }; } };
   // 自测钩子（终幕氛围段验证用）
   window.__mikuBg = { state: function () {
       var vs = {}; for (var k in BG_VIDEO) { var v = BG_VIDEO[k];
@@ -4343,7 +4421,7 @@
         ? endlessSpeedFactor(time) // 无限：每 30 秒一档爬升，180 秒 ×3.10 封顶
         : 1 + 0.5 * Math.min(1, time / GAME_TIME);
       var vyBase = c.spdMin + Math.random() * (c.spdMax - c.spdMin);
-      var travel = dist / (vyBase * speedFactor);
+      var travel = fallTravel(dist, vyBase, speedFactor);
       events.push({ type: type, x: x, freq: freq, arrive: time, spawnAt: time - travel });
       if (type === "bomb") lastBombTime = time;
       prevX = x; prevTime = time; prevType = type;
@@ -4590,6 +4668,9 @@
     reset();
     chart = buildChart();
     state = "playing";
+    syncPlayingClass();
+    loadBgArt((TRACK_BG[curTrack.id] || ["electro"])[0]); // 预加载本局静态背景
+    logEvent("game_start", { diff: diffKey, mode: modeKey, track: curTrack.id, demo: !!demo });
     pendingRank = null; highlightRankId = null;
     el.rankForm.classList.remove("on");
     el.rankMsg.classList.remove("on");
@@ -4790,7 +4871,11 @@
 
   // ---- 暂停：冻结 update（计时/谱面/生成全停）+ suspend 音频（BGM 已排程音符随之冻结）----
   var pauseGuardUntil = 0; // 刚暂停的短窗内忽略恢复/重开/回菜单（连点、滑指、幽灵点击）
+  function syncPlayingClass() {
+    try { document.body.classList.toggle("is-playing", state === "playing" && !paused); } catch (e) {}
+  }
   function syncPauseUI() {
+    syncPlayingClass();
     el.btnPause.classList.toggle("on", state === "playing" && !paused);
     el.pauseOverlay.classList.toggle("hidden", !paused);
     // 遮罩只盖舞台：暂停时禁用舞台外按键（开始/演示/抽卡/图鉴/排名），防误触穿透
@@ -4822,6 +4907,7 @@
   function toMenu() {
     paused = false;
     state = "idle"; demo = false;
+    syncPlayingClass();
     reset();
     el.modeTag.classList.remove("on");
     setDiffButtonsEnabled(true);
@@ -4869,6 +4955,9 @@
     lastEndReason = reason;
     paused = false;
     state = "ended";
+    syncPlayingClass();
+    saveRun({ ts: Date.now(), score: score, diff: diffKey, mode: modeKey, track: curTrack.id,
+              caught: caught, maxCombo: maxCombo, elapsed: Math.round(elapsed), reason: reason, demo: !!demo });
     syncPauseUI();
     el.modeTag.classList.remove("on");
     setDiffButtonsEnabled(true);
@@ -4929,7 +5018,7 @@
   }
 
   function burst(x, y, color, n) {
-    n = Math.round(n * (perfLevel === 2 ? 0.35 : perfLevel === 1 ? 0.6 : 1));
+    n = Math.round(n * (lowPower || perfLevel === 2 ? 0.35 : perfLevel === 1 ? 0.6 : 1));
     if (particles.length > 260) particles.splice(0, particles.length - 260);
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 190;
@@ -4964,6 +5053,7 @@
   }
 
   function catchItem(it) {
+    hitFx.t = 0.28; hitFx.color = it.type === "bomb" ? "#ff7b7b" : (it.type === "star" ? "#ffd95e" : "#5ff2df");
     if (it.type === "bomb") {
       if (shield) {
         shield = false;
@@ -5098,6 +5188,7 @@
       }
     } else update._tier = 0;
 
+    if (hitFx.t > 0) hitFx.t = Math.max(0, hitFx.t - dt);
     if (magnetT > 0) magnetT = Math.max(0, magnetT - dt);
     if (doubleT > 0) doubleT = Math.max(0, doubleT - dt);
     if (feverT > 0) feverT = Math.max(0, feverT - dt);
@@ -5168,11 +5259,8 @@
       }
       var magnetCatch = magnetT > 0 && isNoteLike &&
         Math.sqrt(Math.pow(it.x - basketX, 2) + Math.pow(BASKET_Y - 12 - it.y, 2)) <= 54;
-      // 扫掠判定：高速下落也不会穿过篮口漏判；音符/道具略宽容，哑炮判定略收窄（擦边不算中）
-      var xTol = it.type === "bomb" ? BASKET_W / 2 - 4 : BASKET_W / 2 + it.r * 0.55;
-      var caughtIt = magnetCatch ||
-                     (prevY < BASKET_Y + 22 && it.y > BASKET_Y - 16 &&
-                      Math.abs(it.x - basketX) <= xTol);
+      // 胶囊形判定区扫掠：高速下落不穿篮漏判；固定适度扩大，哑炮略收窄
+      var caughtIt = magnetCatch || capsuleCatch(it, prevY);
       if (caughtIt) {
         items.splice(i, 1);
         catchItem(it);
@@ -5264,7 +5352,7 @@
     var litScene = 0.12 + (bgStageT / 4) * 0.88;
     // MV 镜头感：缓慢推镜 + 横移 + 景别随幕变化（终幕最近）
     ctx.save();
-    if (!reducedMotion) {
+    if (!reducedMotion && !lowPower) {
       var beatPulse = (state === "playing" && (feverT > 0 || storyIdx >= 3)) ? Math.pow(1 - beatPhase(), 2) * 0.028 : 0;
       var camZoom = 1.04 + Math.sin(now * 0.11) * 0.035 + bgStageT * 0.012 + (feverT > 0 ? 0.03 : 0) + beatPulse;
       var camX = Math.sin(now * 0.07) * 14, camY = Math.cos(now * 0.09) * 8 - bgStageT * 3;
@@ -5360,7 +5448,7 @@
     // 星星
     for (var i = 0; i < stars.length; i += (perfLevel === 2 ? 3 : perfLevel === 1 ? 2 : 1)) {
       var s = stars[i];
-      var a = 0.35 + 0.65 * Math.abs(Math.sin(now * s.s + s.p));
+      var a = (reducedMotion || lowPower) ? 0.55 : 0.35 + 0.65 * Math.abs(Math.sin(now * s.s + s.p));
       ctx.globalAlpha = a;
       ctx.fillStyle = i % 7 === 0 ? "#ffe9a8" : "#c9fff6";
       var sy = H - (((H - s.y) + bgScroll * 0.35) % H);
@@ -5449,6 +5537,18 @@
   function drawBasket() {
     var bob = state === "playing" ? 0 : Math.sin(now * 2.2) * 3;
     var x = basketX, y = BASKET_Y + bob, hw = BASKET_W / 2;
+    // 胶囊判定区半透明反馈：命中时亮起，平时极淡提示判定范围
+    if (state === "playing") {
+      var hf = Math.max(0, hitFx.t) / 0.28;
+      ctx.save();
+      ctx.globalAlpha = 0.07 + hf * 0.30;
+      ctx.fillStyle = hitFx.color;
+      ctx.beginPath(); ctx.ellipse(x, CATCH_CY, CATCH_RX, CATCH_RY, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.16 + hf * 0.55;
+      ctx.strokeStyle = hitFx.color; ctx.lineWidth = 1.5 + hf * 1.5;
+      ctx.beginPath(); ctx.ellipse(x, CATCH_CY, CATCH_RX, CATCH_RY, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     // 磁铁吸附圈
     if (magnetT > 0) {
       var mr = MAGNET_R * 0.62 + (reducedMotion ? 0 : Math.sin(now * 5) * 5);
@@ -5621,7 +5721,7 @@
       var shownScore = String(Math.round(dispScore));
       if (el.score.textContent !== shownScore) el.score.textContent = shownScore;
     }
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     if (shake > 0) {
       if (!paused) shake -= dt;
       ctx.translate((Math.random() - 0.5) * 12 * shake / 0.35, (Math.random() - 0.5) * 10 * shake / 0.35);
