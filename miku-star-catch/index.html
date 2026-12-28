@@ -2421,6 +2421,96 @@
     .wrap > .gacha-bar, .wrap > .legend, .wrap > .howto, .wrap > footer { display: block !important; grid-column: 1 / -1; }
     .wrap > .legend { margin-top: 10px; }
   }
+
+  /* ============================================================
+     排版修复（2026-12-28 真机截图）：顶部不再三件套挤一行
+     1. 时间卡/简繁一行，标题整行居中在下方，互不压。
+     2. 难度、模式各占整行，按钮文字完整不截断。
+     3. HUD 五列按内容分宽，最佳分不再「31...」，连击不被挡。
+     4. 声音/震动/省电移出舞台，流式排在开始按钮下方。
+     5. overlay 标题单行，说明文字不再孤字换行。
+     保留页面竖滚；游戏中舞台锁滚动规则不变。
+     ============================================================ */
+  @media (max-width: 700px) {
+    .wrap {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(12, auto);
+      padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    }
+    .time-widget {
+      top: calc(8px + env(safe-area-inset-top, 0px)); left: 12px;
+      width: 114px; min-height: 50px; padding: 6px 11px 5px;
+    }
+    .time-widget .tw-clock { font-size: 22px; }
+    .lang-switch { top: calc(14px + env(safe-area-inset-top, 0px)); right: 12px; }
+    .lang-switch button { min-width: 40px; min-height: 34px; font-size: 14px; }
+    .wrap > header {
+      grid-column: 1 / -1; grid-row: 1;
+      min-height: 0; margin: 0;
+      padding: 62px 8px 2px;
+      display: block; text-align: center;
+    }
+    h1 { font-size: clamp(27px, 7.6vw, 32px); line-height: 1.18; white-space: nowrap; }
+    .wrap > .diff { grid-column: 1 / -1; grid-row: 2; margin: 8px 0 0; }
+    .wrap > .modes { grid-column: 1 / -1; grid-row: 3; margin: 8px 0 0; }
+    .diff button, .modes button {
+      flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px;
+      font-size: 15px; white-space: nowrap; overflow: visible; text-overflow: clip;
+    }
+    .wrap > .songbar { grid-column: 1 / -1; grid-row: 4; margin: 8px 0 0; }
+    .songbar button { min-height: 44px; font-size: 14.5px; }
+    .wrap > .hud {
+      grid-column: 1 / -1; grid-row: 5;
+      display: grid; align-items: center;
+      grid-template-columns: 1.12fr .78fr .72fr 1.28fr .8fr;
+      gap: 0; margin: 8px 0 0; padding: 8px 10px 9px;
+    }
+    .hud .stat { min-width: 0; padding: 0 2px; text-align: center; }
+    .hud .stat .label {
+      font-size: 10.5px; letter-spacing: .06em; text-indent: 0;
+      white-space: nowrap; overflow: visible; text-overflow: clip;
+    }
+    .hud .stat .value {
+      font-size: 18px; white-space: nowrap;
+      overflow: visible; text-overflow: clip;
+    }
+    .hud .stat:nth-child(1) .value,
+    .hud .stat:nth-child(2) .value { font-size: 25px; }
+    .hud .stat:nth-child(5) .value { font-size: 21px; }
+    #lives { font-size: 14px; letter-spacing: .04em; }
+    .wrap > .stage { grid-column: 1 / -1; grid-row: 6; }
+    .wrap > .controls { grid-column: 1 / -1; grid-row: 7; }
+    /* 侧边圆钮进流式：开始按钮下方一排，不再压舞台和 HUD */
+    .side-tools {
+      position: static; transform: none;
+      grid-column: 1 / -1; grid-row: 8;
+      flex-direction: row; justify-content: center; gap: 16px;
+      margin-top: 14px;
+    }
+    .side-tools > button { width: 54px !important; height: 54px !important; min-height: 54px !important; }
+    .wrap > .legend { grid-column: 1 / -1; grid-row: 9; margin-top: 22px; }
+    .wrap > .howto { grid-column: 1 / -1; grid-row: 10; }
+    .wrap > footer { grid-column: 1 / -1; grid-row: 11; }
+    .wrap > .gacha-bar { grid-column: 1 / -1; grid-row: 12; }
+    /* overlay：标题单行居中，说明按行平衡换行 */
+    #overlay { padding: 26px 18px 30px; }
+    #overlay .big {
+      width: 100%; text-align: center;
+      font-size: clamp(26px, 7.4vw, 33px); line-height: 1.25;
+      letter-spacing: .03em; white-space: nowrap;
+    }
+    #overlay p {
+      width: 100%; max-width: 344px; margin-inline: auto;
+      font-size: 14.5px; line-height: 1.75; text-wrap: balance;
+    }
+  }
+  @media (max-width: 360px) {
+    .diff button, .modes button { font-size: 13.5px; }
+    .hud .stat:nth-child(1) .value,
+    .hud .stat:nth-child(2) .value { font-size: 22px; }
+    .hud .stat:nth-child(5) .value { font-size: 19px; }
+    .hud .stat .value { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
