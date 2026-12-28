@@ -2698,8 +2698,10 @@
     <span><b class="shield">🛡 护盾</b> 挡一次炸弹</span>
     <span><b class="double">×2 双倍</b> 得分翻倍 8 秒</span>
     <span><b class="fever">🔥 狂热</b> 20 连击触发・得分 ×1.5</span>
+    <span><b class="star">双落点</b> 稳 ♪ +10 ／ 贪 ★ +60 贴炸弹</span>
+    <span><b class="shield">擦弹</b> 边缘擦过炸弹 +5・两次攒满护盾</span>
   </div>
-  <p class="howto">手机在画面下半部左右滑动即可相对移动接拍篮，手指不会挡住篮子；也可用鼠标或 ← → 方向键。漏接只断连击，不扣命。键盘 1/2/3 切难度，T 换曲，M 静音，Esc/P 或右上角 ⏸ 暂停。点 🎵 选歌可筛选、搜索、收藏和试听。</p>
+  <p class="howto">手机在画面下半部左右滑动即可相对移动接拍篮，手指不会挡住篮子；也可用鼠标或 ← → 方向键。漏接只断连击，不扣命；双落点选一边，另一边漏掉不断连击。键盘 1/2/3 切难度，T 换曲，M 静音，Esc/P 或右上角 ⏸ 暂停。点 🎵 选歌可筛选、搜索、收藏和试听。</p>
 
   <footer id="diffInfo"></footer>
 </div>
@@ -3921,6 +3923,7 @@
   var dispScore = 0; // 分数数字滚动显示值
   var keys = {};
   var magnetT = 0, doubleT = 0, shield = false;
+  var grazeCharge = 0, grazeCount = 0, choiceCount = 0; // 擦弹半盾充能 / 本局统计
   var feverT = 0, feverReady = true, feverCount = 0, powerCount = 0;
   var chart = [], chartIdx = 0, bgmStep = 0;
   var banner = "", bannerT = 0, bannerColor = "#ffd95e";
@@ -3954,7 +3957,7 @@
     timeLeft = isEndless() ? 0 : GAME_TIME; elapsed = 0;
     items = []; particles = []; floaters = [];
     basketX = W / 2; targetX = W / 2; basketV = 0; basketPop = 0; basketPopV = 0; basketTilt = 0; dispScore = 0; shake = 0; flash = 0;
-    magnetT = 0; doubleT = 0; shield = false;
+    magnetT = 0; doubleT = 0; shield = false; grazeCharge = 0; grazeCount = 0; choiceCount = 0;
     feverT = 0; feverReady = true; feverCount = 0; powerCount = 0;
     chart = []; chartIdx = 0; bgmStep = 0;
     banner = ""; bannerT = 0; update._tier = 0;
@@ -4013,7 +4016,9 @@
             "🔥 狂热 ×1.5 · " + Math.ceil(feverT) + "s", feverT / FEVER_TIME);
     setChip(el.chipMagnet, el.chipMagnetText, el.chipMagnetBar, magnetT > 0,
             "🧲 磁铁 · " + Math.ceil(magnetT) + "s", magnetT / MAGNET_TIME);
-    el.chipShield.classList.toggle("on", shield);
+    el.chipShield.classList.toggle("on", shield || grazeCharge > 0);
+    var shieldSpan = el.chipShield.querySelector("span");
+    if (shieldSpan) shieldSpan.textContent = shield ? "🛡 护盾待命" : (grazeCharge > 0 ? "🛡 半盾 " + grazeCharge + "/2" : "🛡 护盾待命");
     setChip(el.chipDouble, el.chipDoubleText, el.chipDoubleBar, doubleT > 0,
             "×2 双倍分 · " + Math.ceil(doubleT) + "s", doubleT / DOUBLE_TIME);
   }
@@ -4221,7 +4226,13 @@
       state: state, lowPower: lowPower, perfLevel: perfLevel, renderScale: renderScale,
       canvasW: canvas.width, canvasH: canvas.height,
       playingClass: document.body.classList.contains("is-playing") }; },
-    log: function () { return { runs: lsReadList(RUNS_LS), events: lsReadList(EVENTS_LS) }; } };
+    log: function () { return { runs: lsReadList(RUNS_LS), events: lsReadList(EVENTS_LS) }; },
+    game: function () { return { score: score, combo: combo, lives: lives, shield: shield, basketX: Math.round(basketX), magnetT: +magnetT.toFixed(2),
+      grazeCharge: grazeCharge, grazeCount: grazeCount, choiceCount: choiceCount, elapsed: elapsed,
+      items: items.map(function (it) { return { type: it.type, x: Math.round(it.x), y: Math.round(it.y),
+        choice: it.choice, big: it.big, r: it.r }; }),
+      chartChoice: chart.filter(function (e) { return e.choice; })
+        .map(function (e) { return { type: e.type, x: e.x, arrive: +e.arrive.toFixed(2), choice: e.choice, big: !!e.big }; }) }; } };
   // 自测钩子（终幕氛围段验证用）
   window.__mikuBg = { state: function () {
       var vs = {}; for (var k in BG_VIDEO) { var v = BG_VIDEO[k];
@@ -4445,9 +4456,34 @@
     var prevX = W / 2, prevTime = 0, prevType = null, lastBombTime = -10;
     var powerTypes = ["magnet", "shield", "double"];
     var powerIdx = 0, lastPowerTime = -6;
+    // 双落点二选一（议事厅定案）：每隔几秒同时掉「稳」小音符与「贪」大星星（旁贴炸弹），
+    // 两边够不着彼此，玩家每拍选贪/稳；分差明显（+10 vs +60），贪边贴着炸弹走位。
+    var choiceEvery = diffKey === "easy" ? 9 : (diffKey === "hard" ? 6.5 : 7.5);
+    var choiceTimes = [];
+    for (var ct = 8; ct < duration - 2; ct += choiceEvery + Math.random() * 1.5)
+      choiceTimes.push(Math.round(ct / eighth) * eighth);
+    var choiceIdx = 0, choiceSide = Math.random() < 0.5 ? 1 : -1;
     var noteIdxInLoop = 0;
     for (var step = 0; step * eighth < duration - 0.2; step++) {
       var time = step * eighth;
+      // 双落点时刻：清掉邻近普通事件，给决策留干净窗口
+      if (choiceIdx < choiceTimes.length && Math.abs(time - choiceTimes[choiceIdx]) < 0.5 &&
+          Math.abs(time - choiceTimes[choiceIdx]) > 0.001) continue;
+      if (choiceIdx < choiceTimes.length && Math.abs(time - choiceTimes[choiceIdx]) <= 0.001) {
+        choiceIdx++; choiceSide = -choiceSide;
+        var greedyX = choiceSide > 0 ? W - 70 : 70;
+        var safeX = choiceSide > 0 ? 70 : W - 70;
+        var bombX = greedyX + (choiceSide > 0 ? -76 : 76); // 炸弹贴贪边内侧：居中接贪星安全，偏向炸弹 12px+ 才擦弹、36px+ 撞上
+        var sf = isEndless() ? endlessSpeedFactor(time)
+                 : 1 + 0.5 * Math.min(1, time / GAME_TIME);
+        var vyC = c.spdMin + Math.random() * (c.spdMax - c.spdMin);
+        var travelC = fallTravel(dist, vyC, sf);
+        events.push({ type: "note", x: safeX, freq: degFreq(4), arrive: time, spawnAt: time - travelC, choice: "safe" });
+        events.push({ type: "star", x: greedyX, freq: degFreq(9), arrive: time, spawnAt: time - travelC, choice: "greedy", big: true });
+        events.push({ type: "bomb", x: bombX, freq: 0, arrive: time, spawnAt: time - travelC, choice: "bomb" });
+        lastBombTime = time; prevX = W / 2; prevTime = time; prevType = "bomb";
+        continue;
+      }
       var posInLoop = step % loopLen();
       if (posInLoop === 0) noteIdxInLoop = 0;
       var deg = curTrack.melody[posInLoop];
@@ -4523,10 +4559,12 @@
     var dist = BASKET_Y + 30;
     var remain = Math.max(0.35, ev.arrive - elapsed);
     var isPower = ev.type === "magnet" || ev.type === "shield" || ev.type === "double";
+    if (ev.choice === "greedy") choiceCount++;
     items.push({
       type: ev.type, x: ev.x, y: -30, freq: ev.freq, vx: 0,
+      choice: ev.choice || null, big: !!ev.big, grazed: false, minDx: Infinity,
       vy: dist / remain,
-      r: isPower ? 20 : (ev.type === "star" ? 19 : 18),
+      r: ev.big ? 27 : (ev.choice === "safe" ? 15 : (isPower ? 20 : (ev.type === "star" ? 19 : 18))),
       rot: (Math.random() - 0.5) * (isPower ? 0.25 : 0.6),
       vr: (Math.random() - 0.5) * (isPower ? 0.5 : 1.6)
     });
@@ -5142,6 +5180,30 @@
     feverReady = true;
   }
 
+  // 擦弹收益（议事厅定案）：篮子边缘擦过炸弹不接中，+5 并攒半个护盾（两次满盾）；
+  // 接中仍按炸弹处理断连扣命。判定带克制：最近距离 44~64px（接中约 ≤40，太远不算擦）。
+  function awardGraze(it) {
+    grazeCount++;
+    var gain = Math.round(5 * multiplier());
+    score += gain;
+    hitFx.t = 0.28; hitFx.color = "#6ee7ff";
+    burst(it.x, BASKET_Y - 16, "#6ee7ff", 10);
+    haptic(HAPTIC.catch); popBasket(1.4);
+    if (shield) {
+      floater(basketX, BASKET_Y - 44, "擦弹 +" + gain + " 🛡", "#6ee7ff");
+    } else {
+      grazeCharge++;
+      if (grazeCharge >= 2) {
+        grazeCharge = 0; shield = true;
+        floater(basketX, BASKET_Y - 44, "擦弹 +" + gain + " · 护盾攒满！🛡", "#6ee7ff", true);
+        sfxPower();
+      } else {
+        floater(basketX, BASKET_Y - 44, "擦弹 +" + gain + " · 半盾 " + grazeCharge + "/2", "#6ee7ff");
+      }
+    }
+    logEvent("graze", { charge: grazeCharge, shield: shield });
+  }
+
   function catchItem(it) {
     hitFx.t = 0.28; hitFx.color = it.type === "bomb" ? "#ff7b7b" : (it.type === "star" ? "#ffd95e" : "#5ff2df");
     if (it.type === "bomb") {
@@ -5193,7 +5255,7 @@
     var base, label, color;
     var perfect = Math.abs(it.x - basketX) <= 13; // 正中篮心 = Perfect
     if (it.type === "star") {
-      base = 30; color = "#ffd95e";
+      base = it.big ? 60 : 30; color = "#ffd95e";
       burst(it.x, BASKET_Y, "#ffd95e", 20); sfxStar();
       if (it.freq) sfxLead(it.freq);
     } else {
@@ -5203,7 +5265,7 @@
     }
     var gain = Math.round(base * multiplier());
     score += gain;
-    label = "+" + gain + (it.type === "star" ? " ★" : " ♪") +
+    label = (it.big ? "贪！+" : it.choice === "safe" ? "稳 +" : "+") + gain + (it.type === "star" ? " ★" : " ♪") +
             (doubleT > 0 ? " ×2" : "") + (feverT > 0 ? " 🔥" : "");
     if (perfect) {
       label = "PERFECT " + label; color = "#ffe98a";
@@ -5220,11 +5282,13 @@
   function aiMove(dt) {
     var i, it, tLand;
     if (!shield) {
+      var hasBig = items.some(function (x) { return x.big; });
       for (i = 0; i < items.length; i++) {
         it = items[i];
         if (it.type !== "bomb") continue;
+        if (it.choice && hasBig) continue; // 去贪途中不躲贪边炸弹；贪星接走后照常躲，免横穿
         tLand = (BASKET_Y - it.y) / it.vy;
-        if (tLand > -0.05 && tLand < 0.5 && Math.abs(it.x - basketX) < BASKET_W / 2 + 34) {
+        if (tLand > -0.05 && tLand < 0.5 && Math.abs(it.x - basketX) < BASKET_W / 2 + 20) {
           var dir = basketX <= it.x ? -1 : 1;
           if (basketX < 70) dir = 1;
           if (basketX > W - 70) dir = -1;
@@ -5236,11 +5300,11 @@
     var target = null, bestT = Infinity;
     for (i = 0; i < items.length; i++) {
       it = items[i];
-      if (it.type === "bomb") continue;
+      if (it.type === "bomb" || it.choice === "safe") continue; // AI 选贪不回头追稳边（免横穿炸弹）
       tLand = (BASKET_Y - it.y) / it.vy;
       if (tLand < -0.05) continue;
       // 道具稍微优先
-      var weighted = (it.type === "note" || it.type === "star") ? tLand : tLand - 0.25;
+      var weighted = it.big ? tLand - 1.2 : ((it.type === "note" || it.type === "star") ? tLand : tLand - 0.25); // AI 提前去贪大星星
       if (weighted < bestT) { bestT = weighted; target = it; }
     }
     if (target) {
@@ -5350,6 +5414,15 @@
       var magnetCatch = magnetT > 0 && isNoteLike &&
         Math.sqrt(Math.pow(it.x - basketX, 2) + Math.pow(BASKET_Y - 12 - it.y, 2)) <= 54;
       // 胶囊形判定区扫掠：高速下落不穿篮漏判；固定适度扩大，哑炮略收窄
+      // 擦弹：记录炸弹穿过判定带时的最近横向距离，穿出后结算（接中则不结算）
+      if (it.type === "bomb" && !it.grazed) {
+        if (Math.abs(it.y - CATCH_CY) <= CATCH_RY + 8)
+          it.minDx = Math.min(it.minDx, Math.abs(it.x - basketX));
+        if (it.y > CATCH_CY + CATCH_RY + 8) {
+          it.grazed = true;
+          if (it.minDx > 44 && it.minDx <= 64) awardGraze(it);
+        }
+      }
       var caughtIt = magnetCatch || capsuleCatch(it, prevY);
       if (caughtIt) {
         items.splice(i, 1);
@@ -5357,7 +5430,8 @@
         if (state !== "playing") return;
       } else if (it.y > H + 34) {
         items.splice(i, 1);
-        if (it.type === "note" || it.type === "star") {
+        if ((it.type === "note" || it.type === "star") && !it.choice) {
+          // 双落点漏掉一边是决策结果，不断连击
           if (combo > 0) { sfxMiss(); if (combo >= 5) haptic(HAPTIC.miss); }
           breakCombo();
         }
@@ -5592,6 +5666,26 @@
   function drawItem(it) {
     ctx.save();
     ctx.translate(it.x, it.y);
+    // 双落点标签：稳/贪一眼可辨（不随道具旋转）
+    if (it.choice === "safe" || it.choice === "greedy") {
+      var tag = it.choice === "greedy" ? "贪 +60" : "稳 +10";
+      ctx.save();
+      ctx.font = "900 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      var tw = ctx.measureText(tag).width + 14;
+      ctx.fillStyle = it.choice === "greedy" ? "rgba(150,105,10,.92)" : "rgba(11,90,82,.92)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-tw / 2, -it.r - 24, tw, 19, 9); else ctx.rect(-tw / 2, -it.r - 24, tw, 19);
+      ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText(tag, 0, -it.r - 14);
+      ctx.restore();
+    }
+    if (it.big && !reducedMotion) { // 大星星呼吸光环
+      ctx.save();
+      ctx.globalAlpha = 0.35 + 0.2 * Math.sin(now * 6);
+      ctx.strokeStyle = "#ffd95e"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, it.r + 6 + 2 * Math.sin(now * 6), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     var isPower = it.type === "magnet" || it.type === "shield" || it.type === "double";
     if (isPower && !reducedMotion) {
       var sc = 1 + 0.09 * Math.sin(now * 6 + it.x);
@@ -5599,8 +5693,8 @@
     }
     ctx.rotate(it.rot);
     var conf = {
-      note:   { bg: "rgba(20,140,135,.92)", ring: "#5ff2df", fg: "#eafffb", ch: "♪", fs: 23 },
-      star:   { bg: "rgba(150,105,10,.92)", ring: "#ffd95e", fg: "#fff6d8", ch: "★", fs: 24 },
+      note:   { bg: "rgba(20,140,135,.92)", ring: "#5ff2df", fg: "#eafffb", ch: "♪", fs: it.choice === "safe" ? 18 : 23 },
+      star:   { bg: "rgba(150,105,10,.92)", ring: "#ffd95e", fg: "#fff6d8", ch: "★", fs: it.big ? 34 : 24 },
       bomb:   { bg: "rgba(90,18,24,.95)",   ring: "#ff7b7b", fg: "#ffd9d9", ch: "✕", fs: 23 },
       magnet: { bg: "rgba(74,32,110,.95)",  ring: "#c792ff", fg: "#f3e8ff", ch: "🧲", fs: 20 },
       shield: { bg: "rgba(14,70,96,.95)",   ring: "#6ee7ff", fg: "#e6fbff", ch: "🛡", fs: 20 },
