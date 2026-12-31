@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>/* WeChat in-app browser: lite mode (set before first paint) */
+if(/MicroMessenger/i.test(navigator.userAgent)){document.documentElement.classList.add("wx-lite","no-anim");window.__wxLite=true;}</script>
 <title>chaosjacker</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://api.github.com" crossorigin>
@@ -589,6 +591,46 @@ a,button,.work-card,.game-star{touch-action:manipulation}
   html[data-theme="dark"] .heatmap,html[data-theme="dark"] .playlist,
   html[data-theme="dark"] .lounge-card,html[data-theme="dark"] header{background:rgba(18,38,56,.94)}
 }
+
+/* ===== WeChat lite 2026-12-31: X5/WMPF scroll-jank degrade =====
+   backdrop blur over many glass cards + fixed canvas + infinite
+   animations are the main cost in WeChat; keep layout/content,
+   drop the expensive paint. Normal browsers unaffected. */
+html.wx-lite{scroll-behavior:auto}
+html.wx-lite body{background-attachment:scroll}
+html.wx-lite *,html.wx-lite *::before,html.wx-lite *::after{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  will-change:auto!important}
+html.wx-lite #silkCanvas,html.wx-lite .bg-layer,html.wx-lite .hero-bg,
+html.wx-lite .marquee,html.wx-lite .shader-modes{display:none!important}
+html.wx-lite .hero{background:linear-gradient(135deg,#e8f7f5,#fff 55%,#ffeef5)}
+html.wx-lite[data-theme="dark"] .hero{background:linear-gradient(135deg,#122638,#0b1622 55%,#2a1830)}
+html.wx-lite header,html.wx-lite .card,html.wx-lite .work-card,
+html.wx-lite .heatmap,html.wx-lite .playlist,html.wx-lite .lounge-card,
+html.wx-lite .magic-marquee,html.wx-lite #overlay{
+  background:rgba(255,255,255,.97);box-shadow:0 2px 10px rgba(23,63,61,.08)}
+html.wx-lite[data-theme="dark"] header,html.wx-lite[data-theme="dark"] .card,
+html.wx-lite[data-theme="dark"] .work-card,html.wx-lite[data-theme="dark"] .heatmap,
+html.wx-lite[data-theme="dark"] .playlist,html.wx-lite[data-theme="dark"] .lounge-card,
+html.wx-lite[data-theme="dark"] .magic-marquee,html.wx-lite[data-theme="dark"] #overlay{
+  background:rgba(18,38,56,.97)}
+html.wx-lite .tag,html.wx-lite .work-tags span,html.wx-lite .track .ttag,
+html.wx-lite .more,html.wx-lite .playlist-head a,html.wx-lite .circle-btn{
+  background:rgba(255,255,255,.95)}
+html.wx-lite[data-theme="dark"] .tag,html.wx-lite[data-theme="dark"] .work-tags span,
+html.wx-lite[data-theme="dark"] .track .ttag,html.wx-lite[data-theme="dark"] .more,
+html.wx-lite[data-theme="dark"] .playlist-head a,html.wx-lite[data-theme="dark"] .circle-btn{
+  background:rgba(18,38,56,.95)}
+/* stop every infinite/decorative animation; keep tap feedback short */
+html.wx-lite .marquee-track,html.wx-lite .magic-marquee .track2,
+html.wx-lite .sec-head h2,html.wx-lite .gh-btn,html.wx-lite .hero::after,
+html.wx-lite .work-feature::after,html.wx-lite .beam::before,
+html.wx-lite .eq.playing i,html.wx-lite #bgmBtn.playing,
+html.wx-lite .split-title span,html.wx-lite .typewriter .cursor{
+  animation:none!important}
+html.wx-lite .reveal,html.wx-lite .stagger-item{opacity:1!important;transform:none!important;transition:none!important}
+html.wx-lite .work-card::before,html.wx-lite .card::after,
+html.wx-lite .playlist::after,html.wx-lite .heatmap::after{display:none!important}
 </style>
 </head>
 <body>
@@ -1169,6 +1211,7 @@ autoFetchGithubData();
 (function(){
   const heroImgs=["moon-banner.jpg","AI_1790003503497.png"];
   const bgImgs=["yachiyo-bg.jpg","torinoaqua_394aa6b23d9042e18c0026784cad3fbf.jpg"];
+  if(window.__wxLite) return; /* WeChat lite: no rotation, no extra preloads */
   const preload=()=>heroImgs.concat(bgImgs).slice(1).forEach(src=>{const i=new Image();i.decoding="async";i.src=src;});
   if("requestIdleCallback" in window) requestIdleCallback(preload,{timeout:4000});
   else addEventListener("load",()=>setTimeout(preload,800),{once:true});
@@ -1194,7 +1237,7 @@ autoFetchGithubData();
 <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>
 (function(){
-  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduced = window.__wxLite || matchMedia("(prefers-reduced-motion: reduce)").matches;
   var hasAnime = typeof anime !== "undefined";
   if (reduced || !hasAnime) document.documentElement.classList.add("no-anim");
   var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
@@ -1335,7 +1378,7 @@ autoFetchGithubData();
 <script>
 /* aesthetic workshop: silk shader + particles + decode + palette + drag */
 (function(){
- var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var reduced=window.__wxLite||matchMedia("(prefers-reduced-motion: reduce)").matches;
  /* palette (chroma-style derive) */
  var palettes={teal:["#39C5BB","#14665e","#e8f7f5"],pink:["#FF7BAC","#c2185b","#ffeef5"],gold:["#F2C14E","#9a6b12","#fdf6e0"]};
  var head=document.querySelector(".head-btns");
