@@ -532,6 +532,40 @@ h1,h2{text-wrap:balance}
     <p>点我一下试试～</p>
   </div>
 
+  <!-- new year countdown -->
+  <section id="countdown" class="reveal" aria-label="跨年倒计时">
+    <div class="sec-head left">
+      <h2>跨年倒计时</h2>
+      <div class="sec-sub" id="countdownSub">距离新的一年</div>
+    </div>
+    <div style="background:linear-gradient(135deg,rgba(57,197,187,.16),rgba(255,255,255,.92));border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);padding:26px 20px;text-align:center">
+      <div id="countdownText" style="font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:2px;color:var(--teal-text);font-variant-numeric:tabular-nums">--:--:--</div>
+      <p id="countdownHint" style="margin-top:8px;color:var(--muted)">在代码与幻想之间，一起等新年的星光。🎆</p>
+    </div>
+    <script>
+    (function(){
+      var el=document.getElementById('countdownText');
+      var sub=document.getElementById('countdownSub');
+      var hint=document.getElementById('countdownHint');
+      function pad(n){return String(n).padStart(2,'0');}
+      function tick(){
+        var now=new Date();
+        var target=new Date(now.getFullYear()+1,0,1,0,0,0);
+        var diff=target-now;
+        if(diff<=0){el.textContent='🎆 新年快乐！';return;}
+        var d=Math.floor(diff/86400000);
+        var h=Math.floor(diff/3600000)%24;
+        var m=Math.floor(diff/60000)%60;
+        var s=Math.floor(diff/1000)%60;
+        el.textContent=(d>0?d+' 天 ':'')+pad(h)+':'+pad(m)+':'+pad(s);
+        sub.textContent='距离 '+(now.getFullYear()+1)+' 年 1 月 1 日';
+        if(d===0&&h<1){hint.textContent='快了快了，准备好迎接新年了吗？🎇';}
+      }
+      tick();setInterval(tick,1000);
+    })();
+    </script>
+  </section>
+
   <!-- profile -->
   <section id="profile" class="reveal">
     <div class="sec-head left">
